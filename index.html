@@ -173,6 +173,28 @@
     }
   </style>
   <style id="dynamic-theme-style"></style>
+  <style id="menu-element-colors-style">
+    #tab-pos .page-header-icon { color: #059669 !important; }
+    #tab-shift .page-header-icon { color: #0284C7 !important; }
+    #tab-inventory .page-header-icon { color: #0D9488 !important; }
+    #tab-masterdata .page-header-icon { color: #4F46E5 !important; }
+    #tab-pengadaan .page-header-icon { color: #D97706 !important; }
+    #tab-pemesanan .page-header-icon { color: #2563EB !important; }
+    #tab-penerimaan .page-header-icon { color: #16A34A !important; }
+    #tab-retur .page-header-icon { color: #E11D48 !important; }
+    #tab-hutangpbf .page-header-icon { color: #DC2626 !important; }
+    #tab-stockcard .page-header-icon { color: #0891B2 !important; }
+    #tab-pinjam .page-header-icon { color: #7C3AED !important; }
+    #tab-opname .page-header-icon { color: #65A30D !important; }
+    #tab-transactions .page-header-icon { color: #EA580C !important; }
+    #tab-finance .page-header-icon { color: #9333EA !important; }
+    #tab-biaya .page-header-icon { color: #DB2777 !important; }
+    #tab-suppliers .page-header-icon { color: #B45309 !important; }
+    #tab-users .page-header-icon { color: #4338CA !important; }
+    #tab-settings .page-header-icon { color: #475569 !important; }
+    #tab-marginproduk .page-header-icon { color: #C026D3 !important; }
+    #tab-backupexcel .page-header-icon { color: #15803D !important; }
+  </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#7FD486]/40 selection:text-[#124E96]">
 
@@ -390,10 +412,10 @@
               <span class="leading-snug truncate">Harga Produk Tertentu</span>
             </span>
           </button>
-<button data-tab="backupexcel" data-label="ekspor &amp; impor excel" onclick="switchTab('backupexcel')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
+<button data-tab="backupexcel" data-label="ekspor &amp; impor data" onclick="switchTab('backupexcel')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
   <span class="flex items-center gap-2.5 min-w-0">
     <span class="nav-icon-box"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i></span>
-    <span class="leading-snug truncate">Ekspor &amp; Impor Excel</span>
+    <span class="leading-snug truncate">Ekspor &amp; Impor Data</span>
   </span>
 </button>
         </nav>
@@ -429,6 +451,9 @@
           <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0">
             <i data-lucide="menu" class="w-4 h-4"></i>
           </button>
+          <span id="topbar-page-icon-wrap" class="w-7 h-7 rounded-lg bg-white/15 border border-white/20 inline-flex items-center justify-center shrink-0">
+            <i id="topbar-page-icon" data-lucide="layout-dashboard" class="w-4 h-4 text-[#7FD486]"></i>
+          </span>
           <span id="topbar-page-title" class="font-bold tracking-wide text-[#F2F7FC] whitespace-nowrap">Dashboard Ringkasan</span>
           <span class="hidden xl:inline text-[#7FD486]/70">•</span>
           <span id="topbar-pharmacy-label" class="hidden xl:inline text-[11px] text-[#7FD486] font-medium whitespace-nowrap">MedikaOne</span>
@@ -605,10 +630,10 @@
 
       <!-- ==================== TAB 2: KASIR ==================== -->
       <section id="tab-pos" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Kasir</h2>
-            <p class="text-xs text-slate-500">Pelayanan resep &amp; penjualan bebas dengan pemotongan stok otomatis</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="shopping-cart" class="page-header-icon w-6 h-6 shrink-0"></i><span>Kasir</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Pelayanan resep &amp; penjualan bebas dengan pemotongan stok otomatis</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start">
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6F4EA] border border-[#7FD486]/60 text-[#124E96] text-[11px] font-bold">
@@ -760,10 +785,10 @@
 
       <!-- ==================== TAB 2B: MANAJEMEN SHIFT ==================== -->
       <section id="tab-shift" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Manajemen Shift</h2>
-            <p class="text-xs text-slate-500">Input biaya operasional kasir dan setoran pendapatan karyawan per shift</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="clock-4" class="page-header-icon w-6 h-6 shrink-0"></i><span>Manajemen Shift</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Input biaya operasional kasir dan setoran pendapatan karyawan per shift</p>
           </div>
           <span id="shift-cloud-sync-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6F4EA] border border-[#7FD486]/60 text-[#124E96] text-[11px] font-bold self-start">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Sinkronisasi Real-Time Aktif
@@ -939,10 +964,10 @@
 
       <!-- ==================== TAB 3: INVENTARIS & STOK OBAT ==================== -->
       <section id="tab-inventory" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Inventaris &amp; Stok Obat</h2>
-            <p class="text-xs text-slate-500">Stok aktif satuan terkecil, nomor batch, tanggal ED, dan harga jual</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="pill" class="page-header-icon w-6 h-6 shrink-0"></i><span>Inventaris &amp; Stok Obat</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Stok aktif satuan terkecil, nomor batch, tanggal ED, dan harga jual</p>
           </div>
           <button onclick="openMedicineModal()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2 self-start">
             <i data-lucide="plus" class="w-4 h-4"></i> Tambah Stok Obat
@@ -997,10 +1022,10 @@
 
       <!-- ==================== TAB 4: MASTER DATA BARANG ==================== -->
       <section id="tab-masterdata" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">MASTER DATA BARANG</h2>
-            <p class="text-xs text-slate-500">Database induk produk &amp; pengaturan konversi satuan terbesar ke satuan terkecil</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="database" class="page-header-icon w-6 h-6 shrink-0"></i><span>MASTER DATA BARANG</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Database induk produk &amp; pengaturan konversi satuan terbesar ke satuan terkecil</p>
           </div>
           <span id="md-code-preview" class="text-xs font-mono font-bold px-3.5 py-1.5 rounded-xl bg-white text-[#124E96] border border-[#D5E5F4] self-start">Kode: Otomatis</span>
         </div>
@@ -1163,10 +1188,10 @@
 
       <!-- ==================== TAB 4B: PENGADAAN / DEFEKTA ==================== -->
       <section id="tab-pengadaan" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">PENGADAAN OBAT (DEFEKTA)</h2>
-            <p class="text-xs text-slate-500">Perencanaan pemesanan otomatis berdasarkan <strong>Stok Minimal</strong> yang dibutuhkan per item</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="clipboard-list" class="page-header-icon w-6 h-6 shrink-0"></i><span>PENGADAAN OBAT (DEFEKTA)</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Perencanaan pemesanan otomatis berdasarkan <strong>Stok Minimal</strong> yang dibutuhkan per item</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start">
             <button type="button" onclick="printDefektaReport()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5">
@@ -1258,9 +1283,9 @@
 
       <!-- ==================== TAB 5: PEMESANAN (SURAT PESANAN / SP) ==================== -->
       <section id="tab-pemesanan" class="tab-section hidden space-y-5">
-        <div>
-          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">PEMESANAN (SURAT PESANAN / SP)</h2>
-          <p class="text-xs text-slate-500">Pembuatan Surat Pesanan resmi ke PBF berdasarkan produk terdaftar di Master Data Barang</p>
+        <div class="bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
+          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="file-plus-2" class="page-header-icon w-6 h-6 shrink-0"></i><span>PEMESANAN (SURAT PESANAN / SP)</span></h2>
+          <p class="text-xs text-slate-500 mt-1">Pembuatan Surat Pesanan resmi ke PBF berdasarkan produk terdaftar di Master Data Barang</p>
         </div>
 
         <form id="order-form" onsubmit="savePurchaseOrder(event)" class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-5">
@@ -1413,9 +1438,9 @@
 
       <!-- ==================== TAB 6: PENERIMAAN PEMESANAN (FAKTUR PBF) ==================== -->
       <section id="tab-penerimaan" class="tab-section hidden space-y-5">
-        <div>
-          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">PENERIMAAN PEMESANAN (FAKTUR PBF)</h2>
-          <p class="text-xs text-slate-500">Verifikasi kedatangan barang dari PBF &amp; konversi otomatis satuan terbesar ke stok satuan terkecil</p>
+        <div class="bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
+          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="package-check" class="page-header-icon w-6 h-6 shrink-0"></i><span>PENERIMAAN PEMESANAN (FAKTUR PBF)</span></h2>
+          <p class="text-xs text-slate-500 mt-1">Verifikasi kedatangan barang dari PBF &amp; konversi otomatis satuan terbesar ke stok satuan terkecil</p>
         </div>
 
         <form id="receiving-form" onsubmit="saveGoodsReceipt(event)" class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-5">
@@ -1522,10 +1547,10 @@
 
       <!-- ==================== TAB 6C: RETUR BARANG ==================== -->
       <section id="tab-retur" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">RETUR BARANG (PBF &amp; PENJUALAN)</h2>
-            <p class="text-xs text-slate-500">Catat pengembalian obat rusak/ED ke PBF (memotong stok &amp; hutang PBF) serta retur/tukar obat dari pasien kasir</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="rotate-ccw" class="page-header-icon w-6 h-6 shrink-0"></i><span>RETUR BARANG (PBF &amp; PENJUALAN)</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Catat pengembalian obat rusak/ED ke PBF (memotong stok &amp; hutang PBF) serta retur/tukar obat dari pasien kasir</p>
           </div>
           <button type="button" onclick="printReturnsReport()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start">
             <i data-lucide="printer" class="w-4 h-4"></i> Cetak Rekap Retur
@@ -1685,10 +1710,10 @@
 
       <!-- ==================== TAB 6D: HUTANG / JATUH TEMPO PBF ==================== -->
       <section id="tab-hutangpbf" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">HUTANG / JATUH TEMPO PBF</h2>
-            <p class="text-xs text-slate-500">Pantau faktur kredit/tempo PBF, tanggal jatuh tempo, dan pelunasan agar arus kas apotek terkontrol</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="credit-card" class="page-header-icon w-6 h-6 shrink-0"></i><span>HUTANG / JATUH TEMPO PBF</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Pantau faktur kredit/tempo PBF, tanggal jatuh tempo, dan pelunasan agar arus kas apotek terkontrol</p>
           </div>
           <button type="button" onclick="openPayableModal()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2 self-start">
             <i data-lucide="plus" class="w-4 h-4"></i> Catat Faktur Hutang PBF
@@ -1753,10 +1778,10 @@
 
       <!-- ==================== TAB 6B: PINJAM MEMINJAM BARANG KE APOTEK LAIN ==================== -->
       <section id="tab-pinjam" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">PINJAM MEMINJAM BARANG ANTAR APOTEK</h2>
-            <p class="text-xs text-slate-500">Pencatatan peminjaman &amp; peminjaman keluar obat/alkes dengan apotek mitra beserta penyesuaian stok &amp; pelunasan otomatis</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="arrow-left-right" class="page-header-icon w-6 h-6 shrink-0"></i><span>PINJAM MEMINJAM BARANG ANTAR APOTEK</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Pencatatan peminjaman &amp; peminjaman keluar obat/alkes dengan apotek mitra beserta penyesuaian stok &amp; pelunasan otomatis</p>
           </div>
           <button type="button" onclick="printPharmacyLoansReport()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start shrink-0">
             <i data-lucide="printer" class="w-4 h-4"></i> Cetak Rekap Pinjam Meminjam
@@ -1912,10 +1937,10 @@
 
       <!-- ==================== TAB 7: STOK OPNAME ==================== -->
       <section id="tab-opname" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Stok Opname &amp; Berita Acara</h2>
-            <p class="text-xs text-slate-500">Pencocokan stok fisik per agenda stok opname, riwayat tersimpan, edit ulang, dan cetak berita acara</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="clipboard-check" class="page-header-icon w-6 h-6 shrink-0"></i><span>Stok Opname &amp; Berita Acara</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Pencocokan stok fisik per agenda stok opname, riwayat tersimpan, edit ulang, dan cetak berita acara</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="startNewOpnameAgenda()" class="px-3.5 py-2.5 rounded-xl bg-[#E6F4EA] hover:bg-[#7FD486]/40 border border-[#7FD486]/60 text-[#124E96] text-xs font-bold flex items-center gap-1.5">
@@ -2033,10 +2058,10 @@
 
       <!-- ==================== TAB 8: RIWAYAT TRANSAKSI ==================== -->
       <section id="tab-transactions" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Riwayat Transaksi Penjualan</h2>
-            <p class="text-xs text-slate-500">Catatan seluruh struk penjualan kasir dan cetak ulang bukti transaksi</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="receipt" class="page-header-icon w-6 h-6 shrink-0"></i><span>Riwayat Transaksi Penjualan</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Catatan seluruh struk penjualan kasir dan cetak ulang bukti transaksi</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <span class="px-3 py-1.5 rounded-xl bg-white border border-[#D5E5F4] text-slate-600 font-semibold">
@@ -2148,10 +2173,10 @@
 
       <!-- ==================== TAB 7B: KARTU STOK (RIWAYAT STOK BARANG) ==================== -->
       <section id="tab-stockcard" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">RIWAYAT STOK BARANG</h2>
-            <p class="text-xs text-slate-500">Pelacakan mutasi masuk &amp; keluar barang berdasarkan periode tanggal, nama barang, arah mutasi, dan jenis transaksi</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="file-text" class="page-header-icon w-6 h-6 shrink-0"></i><span>RIWAYAT STOK BARANG</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Pelacakan mutasi masuk &amp; keluar barang berdasarkan periode tanggal, nama barang, arah mutasi, dan jenis transaksi</p>
           </div>
           <button type="button" onclick="printStockCardReport()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2 self-start">
             <i data-lucide="printer" class="w-4 h-4"></i> Cetak Riwayat Stok
@@ -2252,10 +2277,10 @@
 
       <!-- ==================== TAB 8B: LAPORAN KEUANGAN ==================== -->
       <section id="tab-finance" class="tab-section hidden space-y-5">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Laporan Keuangan</h2>
-            <p class="text-xs text-slate-500">Rekapitulasi penghasilan / omzet penjualan (tersinkronisasi retur pasien), HPP, biaya operasional &amp; laba bersih</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="bar-chart-3" class="page-header-icon w-6 h-6 shrink-0"></i><span>Laporan Keuangan</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Rekapitulasi penghasilan / omzet penjualan (tersinkronisasi retur pasien), HPP, biaya operasional &amp; laba bersih</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start">
             <select id="fin-period-mode" onchange="onFinancePeriodModeChange()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]">
@@ -2374,10 +2399,10 @@
 
       <!-- ==================== TAB 8C: BIAYA OPERASIONAL APOTEK ==================== -->
       <section id="tab-biaya" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">BIAYA OPERASIONAL APOTEK</h2>
-            <p class="text-xs text-slate-500">Catat pengeluaran rutin di luar pembelian obat (listrik, gaji, sewa, kemasan/plastik, kebersihan) untuk hitung laba bersih</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="wallet-cards" class="page-header-icon w-6 h-6 shrink-0"></i><span>BIAYA OPERASIONAL APOTEK</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Catat pengeluaran rutin di luar pembelian obat (listrik, gaji, sewa, kemasan/plastik, kebersihan) untuk hitung laba bersih</p>
           </div>
           <button type="button" onclick="printOperatingExpensesReport()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start">
             <i data-lucide="printer" class="w-4 h-4"></i> Cetak Rekap Biaya
@@ -2573,10 +2598,10 @@
 
       <!-- ==================== TAB 9: SUPPLIER (PBF) ==================== -->
       <section id="tab-suppliers" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Data Supplier / Pedagang Besar Farmasi (PBF)</h2>
-            <p class="text-xs text-slate-500">Daftar mitra PBF resmi untuk penerbitan Surat Pesanan</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="truck" class="page-header-icon w-6 h-6 shrink-0"></i><span>Data Supplier / Pedagang Besar Farmasi (PBF)</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Daftar mitra PBF resmi untuk penerbitan Surat Pesanan</p>
           </div>
           <button onclick="openSupplierModal()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2 self-start">
             <i data-lucide="plus" class="w-4 h-4"></i> Tambah Supplier (PBF) Baru
@@ -2588,10 +2613,10 @@
 
       <!-- ==================== TAB 10: PENGGUNA & HAK AKSES ==================== -->
       <section id="tab-users" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Manajemen Pengguna &amp; Hak Akses</h2>
-            <p class="text-xs text-slate-500">Pengaturan akun karyawan dan pembatasan menu operasional oleh Pemilik Apotek</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="shield-check" class="page-header-icon w-6 h-6 shrink-0"></i><span>Manajemen Pengguna &amp; Hak Akses</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Pengaturan akun karyawan dan pembatasan menu operasional oleh Pemilik Apotek</p>
           </div>
           <button onclick="openUserModal()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2 self-start">
             <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Akun Karyawan
@@ -2603,9 +2628,9 @@
 
       <!-- ==================== TAB 11: PENGATURAN APOTEK & MARGIN ==================== -->
       <section id="tab-settings" class="tab-section hidden space-y-6">
-        <div>
-          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">Pengaturan Apotek, Margin &amp; Profil</h2>
-          <p class="text-xs text-slate-500">Konfigurasi identitas apotek, Apoteker Penanggung Jawab, margin keuntungan default, serta akun pemilik</p>
+        <div class="bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
+          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="settings" class="page-header-icon w-6 h-6 shrink-0"></i><span>Pengaturan Apotek, Margin &amp; Profil</span></h2>
+          <p class="text-xs text-slate-500 mt-1">Konfigurasi identitas apotek, Apoteker Penanggung Jawab, margin keuntungan default, serta akun pemilik</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -3019,10 +3044,10 @@
 
       <!-- ==================== TAB 12: HARGA PRODUK TERTENTU ==================== -->
       <section id="tab-marginproduk" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight">HARGA PRODUK TERTENTU</h2>
-            <p class="text-xs text-slate-500">Edit harga beli &amp; harga jual secara langsung untuk seluruh item produk, atau atur harga otomatis berdasarkan margin yang diinginkan (default <strong id="mp-default-margin-label">25%</strong>)</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="tags" class="page-header-icon w-6 h-6 shrink-0"></i><span>HARGA PRODUK TERTENTU</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Edit harga beli &amp; harga jual secara langsung untuk seluruh item produk, atau atur harga otomatis berdasarkan margin yang diinginkan (default <strong id="mp-default-margin-label">25%</strong>)</p>
           </div>
           <button type="button" onclick="saveAllEditedProductPrices()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-2 self-start shadow-xs shrink-0">
             <i data-lucide="save" class="w-4 h-4"></i> Simpan Semua Perubahan Harga
@@ -3165,15 +3190,15 @@
           </div>
         </div>
       </section>
-<!-- ==================== TAB 13: EKSPOR & IMPOR EXCEL ==================== -->
+<!-- ==================== TAB 13: EKSPOR & IMPOR DATA ==================== -->
       <section id="tab-backupexcel" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-base font-extrabold text-[#0D2E54] flex items-center gap-2">
-              <i data-lucide="file-spreadsheet" class="w-5 h-5 text-[#3F9B46]"></i>
-              Ekspor &amp; Impor Data (Excel .xlsx)
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5">
+              <i data-lucide="file-spreadsheet" class="page-header-icon w-6 h-6 shrink-0"></i>
+              <span>Ekspor &amp; Impor Data (Excel .xlsx)</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">
+            <p class="text-xs text-slate-500 mt-1">
               Cadangkan seluruh database ke file Excel multi-sheet, ekspor per modul, unduh template input, atau impor data dari Excel.
             </p>
           </div>
@@ -3271,24 +3296,68 @@
           </div>
 
           <div class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-3.5">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-xl bg-[#E6F4EA] text-[#3F9B46] flex items-center justify-center shrink-0">
-                <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-[#E6F4EA] text-[#3F9B46] flex items-center justify-center shrink-0">
+                  <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-extrabold text-[#0D2E54]">4. Unduh Seluruh Template Default Excel</h3>
+                  <p class="text-[11px] text-slate-500">Pilih template modul di bawah atau unduh semua 16 template default sekaligus, lalu impor dengan mode <strong>Gabung</strong></p>
+                </div>
               </div>
-              <div>
-                <h3 class="text-sm font-extrabold text-[#0D2E54]">4. Unduh Template Input Excel</h3>
-                <p class="text-[11px] text-slate-500">Isi data obat/supplier di Excel lalu impor kembali menggunakan mode <strong>Gabung</strong></p>
-              </div>
+              <button type="button" onclick="downloadAllDefaultExcelTemplates()" class="px-3.5 py-2 rounded-xl bg-[#3F9B46] hover:bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition-colors">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Semua Template (1 File)
+              </button>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="downloadExcelTemplate('Master_Barang')" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Template Master Barang
+            <div id="excel-default-templates-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" onclick="downloadExcelTemplate('Master_Barang')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Master Barang</span>
               </button>
-              <button type="button" onclick="downloadExcelTemplate('Inventaris_Stok')" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Template Stok Obat
+              <button type="button" onclick="downloadExcelTemplate('Inventaris_Stok')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Inventaris Stok</span>
               </button>
-              <button type="button" onclick="downloadExcelTemplate('Supplier_PBF')" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Template Supplier (PBF)
+              <button type="button" onclick="downloadExcelTemplate('Supplier_PBF')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Supplier (PBF)</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Transaksi_Kasir')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Transaksi Kasir</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Pemesanan_SP')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Pemesanan (SP)</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Penerimaan_Barang')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Penerimaan (LPB)</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Retur_Barang')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Retur Barang</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Hutang_PBF')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Hutang PBF</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Kartu_Stok')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Kartu Stok</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Pinjam_Apotek')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Pinjam Apotek</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Stok_Opname')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Stok Opname</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Biaya_Operasional')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Biaya Operasional</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Biaya_Rutin')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Biaya Rutin</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Tutup_Kasir_Shift')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Manajemen Shift</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Pengguna_Akses')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Pengguna &amp; Akses</span>
+              </button>
+              <button type="button" onclick="downloadExcelTemplate('Pengaturan_Apotek')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Pengaturan Apotek</span>
               </button>
             </div>
           </div>
@@ -4056,7 +4125,7 @@
       { key: 'suppliers', label: 'Supplier (PBF)' },
       { key: 'settings', label: 'Pengaturan Apotek' },
       { key: 'marginproduk', label: 'Harga Produk Tertentu' },
-      { key: 'backupexcel', label: 'Ekspor & Impor Excel' },
+      { key: 'backupexcel', label: 'Ekspor & Impor Data' },
       { key: 'discount', label: 'Beri Diskon Kasir' }
     ];
 
@@ -4786,10 +4855,63 @@
         users: 'Pengguna & Hak Akses',
         settings: 'Pengaturan Apotek',
         marginproduk: 'Harga Produk Tertentu',
-        backupexcel: 'Ekspor & Impor Excel'
+        backupexcel: 'Ekspor & Impor Data'
+      };
+      const TAB_ICONS = {
+        dashboard: 'layout-dashboard',
+        pos: 'shopping-cart',
+        shift: 'clock-4',
+        inventory: 'pill',
+        masterdata: 'database',
+        pengadaan: 'clipboard-list',
+        pemesanan: 'file-plus-2',
+        penerimaan: 'package-check',
+        retur: 'rotate-ccw',
+        hutangpbf: 'credit-card',
+        stockcard: 'file-text',
+        pinjam: 'arrow-left-right',
+        opname: 'clipboard-check',
+        transactions: 'receipt',
+        finance: 'bar-chart-3',
+        biaya: 'wallet-cards',
+        suppliers: 'truck',
+        users: 'shield-check',
+        settings: 'settings',
+        marginproduk: 'tags',
+        backupexcel: 'file-spreadsheet'
       };
       const topTitleEl = document.getElementById('topbar-page-title');
       if (topTitleEl) topTitleEl.textContent = TAB_TITLES[tabName] || 'Sistem Manajemen Apotek';
+      const TAB_TOPBAR_COLORS = {
+        dashboard: '#6EE7B7',
+        pos: '#6EE7B7',
+        shift: '#7DD3FC',
+        inventory: '#5EEAD4',
+        masterdata: '#A5B4FC',
+        pengadaan: '#FCD34D',
+        pemesanan: '#93C5FD',
+        penerimaan: '#86EFAC',
+        retur: '#FDA4AF',
+        hutangpbf: '#FCA5A5',
+        stockcard: '#67E8F9',
+        pinjam: '#C4B5FD',
+        opname: '#BEF264',
+        transactions: '#FDBA74',
+        finance: '#D8B4FE',
+        biaya: '#F9A8D4',
+        suppliers: '#FBBF24',
+        users: '#A5B4FC',
+        settings: '#CBD5E1',
+        marginproduk: '#F0ABFC',
+        backupexcel: '#86EFAC'
+      };
+      const topIconWrap = document.getElementById('topbar-page-icon-wrap');
+      if (topIconWrap) {
+        const iconName = TAB_ICONS[tabName] || 'layout-dashboard';
+        const iconColor = TAB_TOPBAR_COLORS[tabName] || '#7FD486';
+        topIconWrap.style.color = iconColor;
+        topIconWrap.innerHTML = `<i id="topbar-page-icon" data-lucide="${iconName}" class="w-4 h-4"></i>`;
+      }
 
       document.querySelectorAll('.nav-item').forEach(btn => {
         const btnTab = btn.getAttribute('data-tab');
@@ -14542,12 +14664,9 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
     }
 
-    function downloadExcelTemplate(sheetName) {
-      if (typeof XLSX === 'undefined') {
-        showToast('Library Excel belum termuat. Pastikan koneksi internet aktif.', 'error');
-        return;
-      }
-      const templates = {
+    function getDefaultExcelTemplatesMap() {
+      const today = new Date().toISOString().slice(0, 10);
+      return {
         Master_Barang: [
           { code: '159601', name: 'Contoh Paracetamol 500mg', midCode: 'OBT-GEN', largestUnit: 'BOX', smallestUnit: 'Strip', conversion: 10, manufacturer: 'PT Kimia Farma Tbk', subCategory: 'OBAT', drugClass: 'Bebas', status: 'Aktif' }
         ],
@@ -14556,10 +14675,60 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         ],
         Supplier_PBF: [
           { name: 'PT Contoh PBF Nusantara', contact: 'Nama Sales / PIC', phone: '0812-0000-0000', address: 'Jl. Contoh Alamat No. 1' }
+        ],
+        Transaksi_Kasir: [
+          { invoiceNo: 'INV/20261201/0001', date: today + 'T09:00:00.000Z', customer: 'Umum / Tunai', serviceType: 'Swamedikasi / Umum', cashier: 'Pemilik Apotek', paymentMethod: 'Tunai', subtotal: 16000, discount: 0, tuslah: 0, ppnAmount: 0, rounding: 0, grandTotal: 16000, cashReceived: 20000, change: 4000, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qty":2,"unit":"Strip","price":8000,"buyPrice":6000,"subtotal":16000}]' }
+        ],
+        Pemesanan_SP: [
+          { poNumber: 'SP/REG/202612/001', date: today, supplier: 'PT Bina San Prima', category: 'Obat Reguler', spType: 'SP Reguler', notes: 'Pengiriman reguler', status: 'Menunggu Penerimaan', totalAmount: 600000, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qty":10,"largestUnit":"BOX","smallestUnit":"Strip","conversion":10,"price":60000,"discount":0,"ppn":11,"total":666000}]' }
+        ],
+        Penerimaan_Barang: [
+          { lpbNumber: 'LPB/202612/001', invoiceNo: 'FKT-2026-001', poNumber: 'SP/REG/202612/001', supplier: 'PT Bina San Prima', date: today, dueDate: today, totalAmount: 666000, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qtyReceived":10,"conversion":10,"stockAdded":100,"batch":"BTH-2601A","expiry":"2028-12-31","buyPriceLarge":60000}]' }
+        ],
+        Retur_Barang: [
+          { returnNo: 'RET/202612/001', date: today, type: 'PBF', partner: 'PT Bina San Prima', itemName: 'Contoh Paracetamol 500mg', qty: 2, unit: 'Strip', unitPrice: 6000, totalAmount: 12000, reason: 'Barang Rusak / Kemasan Cacat', notes: 'Kemasan sobek' }
+        ],
+        Hutang_PBF: [
+          { invoiceNo: 'FKT-2026-001', supplier: 'PT Bina San Prima', invoiceDate: today, dueDate: today, amount: 666000, returnedAmount: 0, status: 'UNPAID', notes: 'Termin 30 hari' }
+        ],
+        Kartu_Stok: [
+          { _itemKey: 'contoh paracetamol 500mg', date: today + 'T09:00:00.000Z', itemName: 'Contoh Paracetamol 500mg', type: 'Input Stok Awal', qtyIn: 50, qtyOut: 0, balance: 50, supplier: 'PT Bina San Prima', refNo: 'INIT-001', batch: 'BTH-2601A', expiry: '2028-12-31', note: 'Stok awal' }
+        ],
+        Pinjam_Apotek: [
+          { docNo: 'PJM/202612/001', date: today, type: 'MEMINJAM', partner: 'Apotek Sehat Bersama', itemName: 'Contoh Paracetamol 500mg', qty: 5, unit: 'Strip', pic: 'apt. Rekanan', notes: 'Dikembalikan setelah faktur PBF datang', status: 'BELUM' }
+        ],
+        Stok_Opname: [
+          { agendaNo: 'SO/202612/001', title: 'Stok Opname Bulanan', date: today, officer: 'Pemilik Apotek', notes: 'Pemeriksaan rak utama', totalItems: 1, diffItems: 0, totalDiffValue: 0, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","batch":"BTH-2601A","expiry":"2028-12-31","systemStock":50,"physicalStock":50,"diff":0,"note":"Sesuai"}]' }
+        ],
+        Biaya_Operasional: [
+          { date: today, category: 'Listrik & Air', amount: 250000, note: 'Pembayaran token listrik', user: 'Pemilik Apotek' }
+        ],
+        Biaya_Rutin: [
+          { category: 'Internet & ATK', dayOfMonth: 1, amount: 350000, note: 'Tagihan internet bulanan', active: true }
+        ],
+        Tutup_Kasir_Shift: [
+          { date: today, cashier: 'Kasir Shift Pagi', cashInput: 500000, nonCashInput: 250000, totalInput: 750000, appSales: 750000, opexTotal: 0, diff: 0, status: 'Sesuai', note: 'Shift Pagi' }
+        ],
+        Pengguna_Akses: [
+          { name: 'Contoh Kasir', title: 'Kasir / TTK', username: 'kasir1', password: 'password123', role: 'kasir', active: true, permissions: '__JSON__["dashboard","pos","shift","transactions"]' }
+        ],
+        Pengaturan_Apotek: [
+          { pharmacyName: 'MedikaOne', tagline: 'Satu Solusi Untuk Apotek Modern', address: 'Jl. Kesehatan Raya No. 45', phone: '(021) 555-0192', sia: '503/SIA/2026/001', apjName: 'apt. Nama Apoteker, S.Farm', sipa: 'SIPA-2026-001', stra: 'STRA-2026-001', profitMargin: 25, ppn: 11, specialPatientDiscount: 10, footerText: 'Terima kasih atas kunjungan Anda. Semoga lekas sembuh.' }
         ]
       };
+    }
+
+    function downloadExcelTemplate(sheetName) {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat. Pastikan koneksi internet aktif.', 'error');
+        return;
+      }
+      const templates = getDefaultExcelTemplatesMap();
       const sampleRows = templates[sheetName];
-      if (!sampleRows) return;
+      if (!sampleRows) {
+        showToast(`Template untuk modul ${sheetName} tidak ditemukan.`, 'error');
+        return;
+      }
       try {
         const wb = XLSX.utils.book_new();
         const ws = XLSX.utils.json_to_sheet(sampleRows);
@@ -14570,6 +14739,27 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       } catch (err) {
         console.error(err);
         showToast('Gagal membuat template Excel: ' + err.message, 'error');
+      }
+    }
+
+    function downloadAllDefaultExcelTemplates() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat. Pastikan koneksi internet aktif.', 'error');
+        return;
+      }
+      try {
+        const templates = getDefaultExcelTemplatesMap();
+        const wb = XLSX.utils.book_new();
+        Object.entries(templates).forEach(([sheetName, sampleRows]) => {
+          const ws = XLSX.utils.json_to_sheet(sampleRows);
+          ws['!cols'] = Object.keys(sampleRows[0]).map(k => ({ wch: Math.max(k.length + 6, 18) }));
+          XLSX.utils.book_append_sheet(wb, ws, sheetName);
+        });
+        XLSX.writeFile(wb, 'Template_Lengkap_Default_MedikaOne.xlsx');
+        showToast('Seluruh 16 template default berhasil diunduh dalam 1 file Excel (.xlsx)!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal membuat file template lengkap: ' + err.message, 'error');
       }
     }
 
