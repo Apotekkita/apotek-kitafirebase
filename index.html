@@ -515,10 +515,17 @@
           <!-- 3. Jam Real-time -->
           <span id="topbar-live-clock" class="hidden md:inline-block font-mono text-[11px] font-bold text-[#F2F7FC] bg-black/20 px-2.5 py-1.5 rounded-xl shrink-0">00:00:00</span>
 
-          <!-- 4. Nama Pengguna Aktif (Tampil Penuh Tanpa Terpotong) -->
-          <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            <span id="current-user-name" class="text-xs font-bold text-white whitespace-nowrap">Pemilik Apotek</span>
+          <!-- 4. Nama Pengguna Aktif & Ubah Password -->
+          <div class="inline-flex items-center gap-1.5 shrink-0">
+            <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 shrink-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span id="current-user-name" class="text-xs font-bold text-white whitespace-nowrap">Pemilik Apotek</span>
+            </div>
+            <button type="button" onclick="openChangePasswordModal()" title="Ubah Password Akun Anda"
+              class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer">
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-[#7FD486]"></i>
+              <span class="hidden xl:inline text-[11px]">Ubah Password</span>
+            </button>
           </div>
 
           <!-- 5. Tombol Keluar Paling Pojok Kanan -->
@@ -2909,30 +2916,9 @@
               </div>
             </div>
 
-            <div id="owner-profile-card" class="hidden bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-4" style="display:none;">
-              <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                <h3 class="text-sm font-extrabold text-[#124E96]">3. Profil Akun Pemilik (Owner)</h3>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F4EA] text-[#124E96]">Khusus Pemilik</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pemilik</label>
-                  <input id="set-owner-name" type="text" disabled readonly autocomplete="off" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold outline-none focus:border-[#124E96]" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Username Login</label>
-                  <input id="set-owner-username" type="text" disabled readonly autocomplete="off" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono outline-none focus:border-[#124E96]" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Password Login</label>
-                  <input id="set-owner-password" type="text" disabled readonly autocomplete="off" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono outline-none focus:border-[#124E96]" />
-                </div>
-              </div>
-            </div>
-
             <div class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-4">
               <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h3 id="settings-theme-heading" class="text-sm font-extrabold text-[#124E96]">4. Tema &amp; Warna Tampilan Aplikasi</h3>
+                <h3 id="settings-theme-heading" class="text-sm font-extrabold text-[#124E96]">3. Tema &amp; Warna Tampilan Aplikasi</h3>
                 <button type="button" onclick="resetThemeToDefault()" class="text-[11px] font-bold text-slate-500 hover:text-[#124E96] hover:underline">Reset Tema Default</button>
               </div>
 
@@ -3028,7 +3014,7 @@
             <div id="owner-tenant-card" class="hidden bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-4" style="display:none;">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <h3 class="text-sm font-extrabold text-[#124E96] flex items-center gap-2">
-                  <i data-lucide="database" class="w-4 h-4 text-[#3F9B46]"></i> 5. Database &amp; Isolasi Apotek (Multi-Apotek)
+                  <i data-lucide="database" class="w-4 h-4 text-[#3F9B46]"></i> 4. Database &amp; Isolasi Apotek (Multi-Apotek)
                 </h3>
                 <div class="flex items-center gap-1.5">
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96]">Khusus Pemilik</span>
@@ -3789,6 +3775,76 @@
         <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Tidak, Kembali</button>
         <button type="button" id="confirm-modal-ok-btn" class="px-5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold shadow-xs">Ya, Lanjutkan</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Ubah Password Akun Sendiri -->
+  <div id="change-password-modal" class="hidden fixed inset-0 z-[65] bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-[#D5E5F4] shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#E6F4EA] text-[#124E96] flex items-center justify-center shrink-0">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-[#124E96]">Ubah Password Akun</h3>
+            <p id="cp-account-subtitle" class="text-[11px] text-slate-500">Perbarui password login akun Anda</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeChangePasswordModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <form id="change-password-form" onsubmit="saveOwnPasswordChange(event)" class="space-y-3.5 text-xs">
+        <div class="rounded-2xl bg-[#F2F7FC] border border-[#D5E5F4] px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Akun Login Aktif</p>
+            <p id="cp-user-name" class="text-xs font-extrabold text-[#124E96] mt-0.5">-</p>
+          </div>
+          <span id="cp-user-username" class="px-2.5 py-1 rounded-lg bg-white border border-[#D5E5F4] font-mono font-bold text-[11px] text-slate-700">-</span>
+        </div>
+
+        <div>
+          <label for="cp-old-password" class="block font-bold text-slate-700 mb-1">Password Lama <span class="text-rose-600">*</span></label>
+          <div class="relative">
+            <input id="cp-old-password" type="password" required autocomplete="current-password" placeholder="Masukkan password saat ini"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white font-mono outline-none focus:border-[#124E96]" />
+            <button type="button" onclick="toggleInputPasswordEye('cp-old-password', 'cp-eye-old')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#124E96]">
+              <i id="cp-eye-old" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="cp-new-password" class="block font-bold text-slate-700 mb-1">Password Baru <span class="text-rose-600">*</span></label>
+          <div class="relative">
+            <input id="cp-new-password" type="password" required autocomplete="new-password" placeholder="Minimal 3 karakter"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white font-mono outline-none focus:border-[#124E96]" />
+            <button type="button" onclick="toggleInputPasswordEye('cp-new-password', 'cp-eye-new')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#124E96]">
+              <i id="cp-eye-new" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="cp-confirm-password" class="block font-bold text-slate-700 mb-1">Konfirmasi Password Baru <span class="text-rose-600">*</span></label>
+          <div class="relative">
+            <input id="cp-confirm-password" type="password" required autocomplete="new-password" placeholder="Ketik ulang password baru"
+              class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white font-mono outline-none focus:border-[#124E96]" />
+            <button type="button" onclick="toggleInputPasswordEye('cp-confirm-password', 'cp-eye-confirm')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#124E96]">
+              <i id="cp-eye-confirm" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="cp-error-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] font-semibold text-rose-700"></div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white font-bold flex items-center gap-1.5 shadow-2xs">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Password Baru
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -4710,9 +4766,7 @@
         if (!isOwner && el.tagName !== 'SELECT') el.value = '';
       });
       if (themeHeading) {
-        themeHeading.textContent = isOwner
-          ? '4. Tema & Warna Tampilan Aplikasi'
-          : '3. Tema & Warna Tampilan Aplikasi';
+        themeHeading.textContent = '3. Tema & Warna Tampilan Aplikasi';
       }
       [nameEl, userEl, passEl].forEach(el => {
         if (!el) return;
@@ -13736,11 +13790,165 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       return ACCOUNT_ROLE_META.staff;
     }
 
+    function escapeUserCardHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toggleUserCardPasswordVisibility(userId) {
+      const valEl = document.getElementById('usr-card-pwd-' + userId);
+      const btnEl = document.getElementById('usr-card-pwd-btn-' + userId);
+      if (!valEl) return;
+      const isHidden = valEl.dataset.masked === '1';
+      if (isHidden) {
+        valEl.textContent = valEl.dataset.raw || '';
+        valEl.dataset.masked = '0';
+        if (btnEl) btnEl.innerHTML = '<i data-lucide="eye-off" class="w-3.5 h-3.5"></i>';
+      } else {
+        valEl.textContent = '••••••••';
+        valEl.dataset.masked = '1';
+        if (btnEl) btnEl.innerHTML = '<i data-lucide="eye" class="w-3.5 h-3.5"></i>';
+      }
+      safeRefreshIcons();
+    }
+
+    function copyUserCardPassword(userId) {
+      const target = users.find(u => u.id === userId);
+      if (!target) return;
+      const pwd = String(target.password || '');
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(pwd).then(() => {
+          showToast(`Password akun "${target.username}" berhasil disalin.`, 'success');
+        }).catch(() => {
+          showToast(`Password akun "${target.username}": ${pwd}`, 'info');
+        });
+      } else {
+        showToast(`Password akun "${target.username}": ${pwd}`, 'info');
+      }
+    }
+
+    function toggleInputPasswordEye(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const ic = document.getElementById(iconId);
+      if (!inp) return;
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      if (ic) ic.setAttribute('data-lucide', isPwd ? 'eye-off' : 'eye');
+      safeRefreshIcons();
+    }
+
+    function openChangePasswordModal() {
+      if (!currentUser) {
+        showToast('Silakan login terlebih dahulu.', 'warning');
+        return;
+      }
+      const modal = document.getElementById('change-password-modal');
+      if (!modal) return;
+      const form = document.getElementById('change-password-form');
+      if (form) form.reset();
+
+      ['cp-old-password', 'cp-new-password', 'cp-confirm-password'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        if (el) el.type = 'password';
+        const eyeId = ['cp-eye-old', 'cp-eye-new', 'cp-eye-confirm'][idx];
+        const eyeEl = document.getElementById(eyeId);
+        if (eyeEl) eyeEl.setAttribute('data-lucide', 'eye');
+      });
+
+      const errBox = document.getElementById('cp-error-box');
+      if (errBox) {
+        errBox.textContent = '';
+        errBox.classList.add('hidden');
+      }
+
+      const nameEl = document.getElementById('cp-user-name');
+      const userEl = document.getElementById('cp-user-username');
+      const subEl = document.getElementById('cp-account-subtitle');
+      const roleMeta = getAccountRoleMeta(currentUser.role);
+      if (nameEl) nameEl.textContent = currentUser.name || '-';
+      if (userEl) userEl.textContent = '@' + (currentUser.username || '-');
+      if (subEl) subEl.textContent = `${currentUser.title || roleMeta.label} (${roleMeta.label})`;
+
+      modal.classList.remove('hidden');
+      safeRefreshIcons();
+      setTimeout(() => document.getElementById('cp-old-password')?.focus(), 50);
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById('change-password-modal')?.classList.add('hidden');
+    }
+
+    function saveOwnPasswordChange(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const errBox = document.getElementById('cp-error-box');
+      const showErr = (msg) => {
+        if (errBox) {
+          errBox.textContent = msg;
+          errBox.classList.remove('hidden');
+        } else {
+          showToast(msg, 'error');
+        }
+      };
+
+      const oldPwd = (document.getElementById('cp-old-password')?.value || '').trim();
+      const newPwd = (document.getElementById('cp-new-password')?.value || '').trim();
+      const confirmPwd = (document.getElementById('cp-confirm-password')?.value || '').trim();
+
+      const idx = users.findIndex(u => u.id === currentUser.id || (u.username || '').toLowerCase() === (currentUser.username || '').toLowerCase());
+      if (idx === -1) {
+        showErr('Data akun tidak ditemukan. Silakan login ulang.');
+        return;
+      }
+
+      if (String(users[idx].password || '') !== oldPwd) {
+        showErr('Password lama tidak sesuai. Silakan periksa kembali.');
+        return;
+      }
+      if (newPwd.length < 3) {
+        showErr('Password baru minimal harus terdiri dari 3 karakter.');
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        showErr('Konfirmasi password baru tidak cocok.');
+        return;
+      }
+      if (newPwd === oldPwd) {
+        showErr('Password baru harus berbeda dari password lama.');
+        return;
+      }
+
+      const nowIso = new Date().toISOString();
+      users[idx].password = newPwd;
+      users[idx].passwordUpdatedAt = nowIso;
+      users[idx].passwordChangedBySelf = true;
+      currentUser = users[idx];
+
+      saveState(STORAGE_KEYS.USERS, users);
+      try {
+        saveState(STORAGE_KEYS.SESSION, currentUser.id);
+      } catch (_) {}
+
+      const ownerPwdInput = document.getElementById('set-owner-password');
+      if (ownerPwdInput && isCurrentUserOwner()) {
+        ownerPwdInput.value = newPwd;
+      }
+
+      closeChangePasswordModal();
+      if (currentTab === 'users') renderUsersGrid();
+      showToast('Password akun berhasil diubah! Gunakan password baru pada login berikutnya.', 'success');
+    }
+
     function renderUsersGrid() {
       const grid = document.getElementById('users-list-grid');
       if (!grid) return;
 
       const ownerCount = users.filter(x => String(x.role || '').toLowerCase() === 'owner').length;
+      const viewerIsOwner = isCurrentUserOwner();
 
       grid.innerHTML = users.map(u => {
         const isOwner = String(u.role || '').toLowerCase() === 'owner';
@@ -13748,15 +13956,19 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const canDelete = !isSelf && !(isOwner && ownerCount <= 1) && u.id !== 'usr-owner';
         const canToggleActive = !isSelf && !(isOwner && ownerCount <= 1) && u.id !== 'usr-owner';
         const roleMeta = getAccountRoleMeta(u.role);
+        const safePwd = escapeUserCardHtml(u.password || '');
+        const updatedLabel = u.passwordUpdatedAt
+          ? new Date(u.passwordUpdatedAt).toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : '';
         return `
           <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-sm font-extrabold text-slate-900">${u.name}</h3>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${roleMeta.cls}">${roleMeta.label}</span>
+                  <h3 class="text-sm font-extrabold text-slate-900">${escapeUserCardHtml(u.name)}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${roleMeta.cls}">${escapeUserCardHtml(roleMeta.label)}</span>
                 </div>
-                <p class="text-xs text-slate-500">${u.title} • Username: <strong class="font-mono">${u.username}</strong></p>
+                <p class="text-xs text-slate-500">${escapeUserCardHtml(u.title)} • Username: <strong class="font-mono">${escapeUserCardHtml(u.username)}</strong></p>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" onclick="openUserModal('${u.id}')" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50" title="Edit Akun &amp; Tipe"><i data-lucide="pencil" class="w-4 h-4"></i></button>
@@ -13764,6 +13976,27 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
                 ${canDelete ? `<button type="button" onclick="deleteUserAccount('${u.id}')" class="p-1.5 rounded-lg text-rose-700 hover:bg-rose-50" title="Hapus Akun"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
               </div>
             </div>
+            ${viewerIsOwner ? `
+              <div class="rounded-2xl bg-[#F2F7FC]/85 border border-[#D5E5F4] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                  <span class="inline-flex items-center gap-1 text-[10.5px] font-bold text-slate-500">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-[#124E96]"></i> Password:
+                  </span>
+                  <code id="usr-card-pwd-${u.id}" data-raw="${safePwd}" data-masked="0" class="px-2 py-0.5 rounded-lg bg-white border border-[#D5E5F4] font-mono font-extrabold text-[#124E96] text-[11.5px] break-all">${safePwd}</code>
+                  ${updatedLabel ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[9.5px] font-bold">${u.passwordChangedBySelf ? 'Diubah akun' : 'Diperbarui'} • ${updatedLabel}</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" id="usr-card-pwd-btn-${u.id}" onclick="toggleUserCardPasswordVisibility('${u.id}')" title="Sembunyikan / Tampilkan Password"
+                    class="p-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 transition-colors cursor-pointer">
+                    <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="copyUserCardPassword('${u.id}')" title="Salin Password"
+                    class="p-1 rounded-lg bg-white hover:bg-[#E6F4EA] border border-slate-200 text-[#124E96] transition-colors cursor-pointer">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            ` : ''}
             <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
               ${isOwner
                 ? `<span class="text-[11px] font-semibold text-[#124E96]">Akses Penuh ke Seluruh Sistem &amp; Pengaturan</span>`
@@ -13866,12 +14099,16 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         return;
       }
 
+      const nextPassword = document.getElementById('usr-password').value.trim();
+      const pwdWasChangedByOwner = Boolean(existing && String(existing.password || '') !== nextPassword);
       const payload = {
         id: id || ('usr-' + Date.now()),
         name: document.getElementById('usr-name').value.trim(),
         title: document.getElementById('usr-title').value.trim(),
         username,
-        password: document.getElementById('usr-password').value.trim(),
+        password: nextPassword,
+        passwordUpdatedAt: pwdWasChangedByOwner ? new Date().toISOString() : (existing?.passwordUpdatedAt || ''),
+        passwordChangedBySelf: pwdWasChangedByOwner ? false : Boolean(existing?.passwordChangedBySelf),
         role: selectedRole,
         active: existing ? existing.active : true,
         permissions
@@ -14524,14 +14761,6 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       document.getElementById('set-footer').value = settings.footerText || '';
 
       syncOwnerProfileCardVisibility();
-      if (isCurrentUserOwner()) {
-        const owner = users.find(u => String(u.role || '').trim().toLowerCase() === 'owner');
-        if (owner) {
-          document.getElementById('set-owner-name').value = owner.name || '';
-          document.getElementById('set-owner-username').value = owner.username || '';
-          document.getElementById('set-owner-password').value = owner.password || '';
-        }
-      }
 
       const logoPrev = document.getElementById('set-logo-preview');
       if (logoPrev) logoPrev.src = getPharmacyLogoUri();
@@ -14816,20 +15045,6 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         customCategories: Array.isArray(settings.customCategories) ? settings.customCategories : []
       };
       saveState(STORAGE_KEYS.SETTINGS, settings);
-
-      if (isCurrentUserOwner()) {
-        const owner = users.find(u => String(u.role || '').trim().toLowerCase() === 'owner');
-        if (owner) {
-          owner.name = document.getElementById('set-owner-name').value.trim() || owner.name;
-          owner.username = document.getElementById('set-owner-username').value.trim() || owner.username;
-          owner.password = document.getElementById('set-owner-password').value.trim() || owner.password;
-          currentUser = owner;
-          saveState(STORAGE_KEYS.USERS, users);
-          document.getElementById('current-user-name').textContent = owner.name;
-          const sbUsrEl = document.getElementById('sidebar-user-name');
-          if (sbUsrEl) sbUsrEl.textContent = owner.name;
-        }
-      }
 
       applyBranding();
       regenerateOrderNumber();
