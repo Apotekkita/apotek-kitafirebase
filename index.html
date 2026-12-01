@@ -184,6 +184,7 @@
     #tab-retur .page-header-icon { color: #E11D48 !important; }
     #tab-hutangpbf .page-header-icon { color: #DC2626 !important; }
     #tab-stockcard .page-header-icon { color: #0891B2 !important; }
+    #tab-stockout .page-header-icon { color: #E11D48 !important; }
     #tab-pinjam .page-header-icon { color: #7C3AED !important; }
     #tab-opname .page-header-icon { color: #65A30D !important; }
     #tab-transactions .page-header-icon { color: #EA580C !important; }
@@ -351,6 +352,12 @@
             <span class="flex items-center gap-2.5 min-w-0">
               <span class="nav-icon-box"><i data-lucide="file-text" class="w-4 h-4"></i></span>
               <span class="leading-snug truncate">Kartu Stok</span>
+            </span>
+          </button>
+          <button data-tab="stockout" data-label="pengeluaran stok obat terjual" onclick="switchTab('stockout')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon-box"><i data-lucide="package-minus" class="w-4 h-4"></i></span>
+              <span class="leading-snug truncate">Pengeluaran Stok</span>
             </span>
           </button>
           <button data-tab="pinjam" data-label="pinjam meminjam apotek" onclick="switchTab('pinjam')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
@@ -2275,6 +2282,119 @@
         </div>
       </section>
 
+      <!-- ==================== TAB 7C: PENGELUARAN STOK (OBAT TERJUAL) ==================== -->
+      <section id="tab-stockout" class="tab-section hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
+          <div>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5">
+              <i data-lucide="package-minus" class="page-header-icon w-6 h-6 shrink-0"></i>
+              <span>PENGELUARAN STOK (OBAT TERJUAL)</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">Daftar lengkap obat yang terjual melalui Kasir maupun Penerimaan Resep secara real-time</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E6F4EA] border border-[#7FD486]/60 text-[#15803D] text-[11px] font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Real-Time
+            </span>
+            <button type="button" onclick="printStockOutReport()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-colors">
+              <i data-lucide="printer" class="w-4 h-4"></i> Cetak Pengeluaran Stok
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Kartu KPI Pengeluaran Stok -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-4 border border-[#D5E5F4] shadow-2xs">
+            <p class="text-[11px] font-bold text-slate-500">Total Unit Obat Terjual</p>
+            <p id="so-kpi-units" class="text-xl font-extrabold text-[#124E96] mt-1">0 Unit</p>
+            <p id="so-kpi-rows" class="text-[10.5px] text-slate-400 mt-0.5">0 baris pengeluaran</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-[#D5E5F4] shadow-2xs">
+            <p class="text-[11px] font-bold text-slate-500">Jenis Obat Terjual</p>
+            <p id="so-kpi-sku" class="text-xl font-extrabold text-slate-900 mt-1">0 Obat</p>
+            <p class="text-[10.5px] text-slate-400 mt-0.5">Produk berbeda pada filter aktif</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-[#D5E5F4] shadow-2xs">
+            <p class="text-[11px] font-bold text-slate-500">Total Nilai Penjualan</p>
+            <p id="so-kpi-total" class="text-xl font-extrabold text-emerald-700 mt-1">Rp 0</p>
+            <p class="text-[10.5px] text-slate-400 mt-0.5">Akumulasi omzet item terjual</p>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-[#D5E5F4] shadow-2xs">
+            <p class="text-[11px] font-bold text-slate-500">Obat Terlaris</p>
+            <p id="so-kpi-top-name" class="text-base font-extrabold text-amber-700 mt-1 truncate">-</p>
+            <p id="so-kpi-top-qty" class="text-[10.5px] text-slate-400 mt-0.5">0 unit terjual</p>
+          </div>
+        </div>
+
+        <!-- Filter & Tabel Pengeluaran Stok -->
+        <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] shadow-2xs space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end text-xs">
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal Mulai</label>
+              <input id="so-date-start" type="date" onchange="renderStockOutView()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 font-medium outline-none focus:border-[#124E96]" />
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal Akhir</label>
+              <input id="so-date-end" type="date" onchange="renderStockOutView()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 font-medium outline-none focus:border-[#124E96]" />
+            </div>
+            <div class="lg:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Cari Nama Obat / Invoice / Pasien</label>
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="so-search" type="search" oninput="renderStockOutView()" placeholder="Ketik nama obat, No. Invoice, batch, atau pasien..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-[#124E96]" />
+              </div>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Sumber Penjualan</label>
+              <select id="so-source-filter" onchange="renderStockOutView()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold outline-none focus:border-[#124E96]">
+                <option value="ALL">Semua Sumber</option>
+                <option value="KASIR">Kasir</option>
+                <option value="RESEP">Resep Dokter</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2 flex items-end gap-1.5">
+              <div class="flex-1 min-w-0">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Tampilan</label>
+                <select id="so-view-mode" onchange="renderStockOutView()"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-semibold outline-none focus:border-[#124E96]">
+                  <option value="DETAIL">Detail Transaksi</option>
+                  <option value="SUMMARY">Rekap Per Obat</option>
+                </select>
+              </div>
+              <button type="button" onclick="resetStockOutFilters()" title="Reset filter pengeluaran stok"
+                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs shrink-0 transition-colors">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse min-w-[980px]">
+              <thead id="so-table-thead">
+                <tr class="bg-[#124E96] text-white text-[10.5px] font-bold uppercase tracking-wider">
+                  <th class="py-2.5 px-3 text-center w-12">NO</th>
+                  <th class="py-2.5 px-3">WAKTU</th>
+                  <th class="py-2.5 px-3">NO. INVOICE / RESEP</th>
+                  <th class="py-2.5 px-3 text-center">SUMBER</th>
+                  <th class="py-2.5 px-3">NAMA OBAT</th>
+                  <th class="py-2.5 px-3">NO. BATCH</th>
+                  <th class="py-2.5 px-3 text-center">EXPIRE DATE</th>
+                  <th class="py-2.5 px-3 text-center">QTY KELUAR</th>
+                  <th class="py-2.5 px-3 text-right">HARGA SATUAN</th>
+                  <th class="py-2.5 px-3 text-right">SUBTOTAL</th>
+                  <th class="py-2.5 px-3">PASIEN / PETUGAS</th>
+                </tr>
+              </thead>
+              <tbody id="so-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== TAB 8B: LAPORAN KEUANGAN ==================== -->
       <section id="tab-finance" class="tab-section hidden space-y-5">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
@@ -3522,17 +3642,37 @@
             <label class="block font-semibold mb-1">Password *</label>
             <input id="usr-password" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono" />
           </div>
-          <div class="sm:col-span-2">
-            <label for="usr-role" class="block font-semibold mb-1">Tipe Akun *</label>
-            <select id="usr-role" onchange="onUserRoleSelectChange()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-[#124E96] outline-none focus:border-[#124E96]">
-              <option value="staff">Karyawan</option>
-              <option value="apoteker">Apoteker</option>
-              <option value="admin">Kepala Shift / Admin</option>
-              <option value="kasir">Kasir</option>
-              <option value="gudang">Admin Gudang</option>
-              <option value="owner">Pemilik (Owner — Akses Penuh)</option>
-            </select>
-            <p id="usr-role-hint" class="text-[10.5px] text-slate-500 mt-1">Tipe selain Pemilik mengikuti hak akses menu yang dicentang di bawah.</p>
+          <div class="sm:col-span-2 space-y-1.5">
+            <label for="usr-role" class="block font-semibold text-[#124E96]">Tipe Akun *</label>
+            <div class="flex items-center gap-2">
+              <select id="usr-role" onchange="onUserRoleSelectChange()" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-[#124E96] outline-none focus:border-[#124E96]">
+                <option value="staff">Karyawan</option>
+                <option value="apoteker">Apoteker</option>
+                <option value="dokter">Dokter</option>
+                <option value="admin">Kepala Shift / Admin</option>
+                <option value="kasir">Kasir</option>
+                <option value="gudang">Admin Gudang</option>
+                <option value="owner">Pemilik (Owner — Akses Penuh)</option>
+              </select>
+              <button type="button" id="btn-add-user-role" onclick="toggleManualUserRoleInput()" title="Tambah tipe akun baru secara manual"
+                class="px-3 py-2 rounded-xl bg-[#E6F4EA] hover:bg-[#7FD486]/45 border border-[#7FD486]/70 text-[#124E96] text-xs font-bold shrink-0 transition-colors cursor-pointer">
+                + Tipe
+              </button>
+            </div>
+            <div id="usr-manual-role-wrap" class="hidden flex items-center gap-1.5 pt-0.5">
+              <input id="usr-manual-role-input" type="text" placeholder="Ketik nama tipe akun baru (mis. TTK / Farmasi Klinis)..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); addManualUserRole();}"
+                class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-[#124E96]/50 bg-[#F2F7FC]/60 text-xs font-semibold outline-none focus:bg-white focus:border-[#124E96]" />
+              <button type="button" onclick="addManualUserRole()"
+                class="px-3 py-1.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-[11px] font-bold shrink-0">
+                Tambah
+              </button>
+              <button type="button" onclick="toggleManualUserRoleInput(false)"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold shrink-0">
+                Batal
+              </button>
+            </div>
+            <p id="usr-role-hint" class="text-[10.5px] text-slate-500">Tipe selain Pemilik mengikuti hak akses menu yang dicentang di bawah.</p>
           </div>
         </div>
 
@@ -4117,6 +4257,7 @@
       { key: 'retur', label: 'Retur Barang' },
       { key: 'hutangpbf', label: 'Hutang / Jatuh Tempo PBF' },
       { key: 'stockcard', label: 'Kartu Stok' },
+      { key: 'stockout', label: 'Pengeluaran Stok' },
       { key: 'pinjam', label: 'Pinjam Meminjam Apotek' },
       { key: 'opname', label: 'Stok Opname' },
       { key: 'transactions', label: 'Riwayat Transaksi' },
@@ -4184,7 +4325,8 @@
         profitMargin: 25,
         specialPatientDiscount: 10,
         ppnRate: 11,
-        footerText: 'Terima kasih atas kunjungan Anda. Semoga lekas sembuh.'
+        footerText: 'Terima kasih atas kunjungan Anda. Semoga lekas sembuh.',
+        customUserRoles: []
       };
     }
 
@@ -4218,7 +4360,7 @@
           password: '123456',
           role: 'staff',
           active: true,
-          permissions: ['dashboard', 'inventory', 'masterdata', 'pengadaan', 'pemesanan', 'penerimaan', 'retur', 'hutangpbf', 'stockcard', 'pinjam', 'opname', 'suppliers']
+          permissions: ['dashboard', 'inventory', 'masterdata', 'pengadaan', 'pemesanan', 'penerimaan', 'retur', 'hutangpbf', 'stockcard', 'stockout', 'pinjam', 'opname', 'suppliers']
         }
       ];
     }
@@ -4609,7 +4751,7 @@
       });
 
       const opTabs = ['pos', 'shift'];
-      const gudangTabs = ['inventory', 'masterdata', 'pengadaan', 'pemesanan', 'penerimaan', 'retur', 'hutangpbf', 'stockcard', 'pinjam', 'opname'];
+      const gudangTabs = ['inventory', 'masterdata', 'pengadaan', 'pemesanan', 'penerimaan', 'retur', 'hutangpbf', 'stockcard', 'stockout', 'pinjam', 'opname'];
       const laporanTabs = ['transactions', 'finance', 'biaya', 'suppliers', 'users', 'settings', 'marginproduk', 'backupexcel'];
 
       const grpOp = document.getElementById('nav-group-operasional');
@@ -4673,7 +4815,7 @@
 
       processRecurringOperatingExpenses(false);
       applyBranding();
-      const firstAllowedTab = ['dashboard', 'pos', 'shift', 'inventory', 'masterdata', 'pengadaan', 'pemesanan', 'penerimaan', 'retur', 'hutangpbf', 'stockcard', 'pinjam', 'opname', 'transactions', 'finance', 'biaya', 'suppliers', 'settings', 'marginproduk', 'backupexcel']
+      const firstAllowedTab = ['dashboard', 'pos', 'shift', 'inventory', 'masterdata', 'pengadaan', 'pemesanan', 'penerimaan', 'retur', 'hutangpbf', 'stockcard', 'stockout', 'pinjam', 'opname', 'transactions', 'finance', 'biaya', 'suppliers', 'settings', 'marginproduk', 'backupexcel']
         .find(t => hasPermission(t));
       if (firstAllowedTab) {
         switchTab(firstAllowedTab);
@@ -4797,7 +4939,7 @@
       const input = document.getElementById('sidebar-menu-search');
       const q = (input ? input.value : '').trim().toLowerCase();
       const opTabs = ['pos', 'shift'];
-      const gudangTabs = ['inventory', 'masterdata', 'pengadaan', 'pemesanan', 'penerimaan', 'retur', 'hutangpbf', 'stockcard', 'pinjam', 'opname'];
+      const gudangTabs = ['inventory', 'masterdata', 'pengadaan', 'pemesanan', 'penerimaan', 'retur', 'hutangpbf', 'stockcard', 'stockout', 'pinjam', 'opname'];
       const laporanTabs = ['transactions', 'finance', 'biaya', 'suppliers', 'users', 'settings', 'marginproduk', 'backupexcel'];
 
       const visibleTabs = new Set();
@@ -4846,6 +4988,7 @@
         retur: 'Retur Barang',
         hutangpbf: 'Hutang / Jatuh Tempo PBF',
         stockcard: 'Kartu Stok',
+        stockout: 'Pengeluaran Stok (Obat Terjual)',
         pinjam: 'Pinjam Meminjam Apotek',
         opname: 'Stok Opname',
         transactions: 'Riwayat Transaksi',
@@ -4869,6 +5012,7 @@
         retur: 'rotate-ccw',
         hutangpbf: 'credit-card',
         stockcard: 'file-text',
+        stockout: 'package-minus',
         pinjam: 'arrow-left-right',
         opname: 'clipboard-check',
         transactions: 'receipt',
@@ -4894,6 +5038,7 @@
         retur: '#FDA4AF',
         hutangpbf: '#FCA5A5',
         stockcard: '#67E8F9',
+        stockout: '#FDA4AF',
         pinjam: '#C4B5FD',
         opname: '#BEF264',
         transactions: '#FDBA74',
@@ -4956,6 +5101,7 @@
       if (currentTab === 'retur') initReturnsView();
       if (currentTab === 'hutangpbf') renderPayablesTable();
       if (currentTab === 'stockcard') initStockCardView();
+      if (currentTab === 'stockout') renderStockOutView();
       if (currentTab === 'pinjam') initPharmacyLoansView();
       if (currentTab === 'opname') initOpnameView();
       if (currentTab === 'transactions') renderTransactionsTable();
@@ -5836,7 +5982,7 @@ function renderDashboardCharts() {
           balanceAfter: nextStock,
           date: nowIso
         });
-        return { ...item, buyPrice: buyPriceSnap };
+        return { ...item, buyPrice: buyPriceSnap, batch: med ? (med.batch || '-') : (item.batch || '-'), expiry: med ? (med.expiry || '-') : (item.expiry || '-') };
       });
       saveState(STORAGE_KEYS.INVENTORY, inventory);
 
@@ -12118,6 +12264,329 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       safeRefreshIcons();
     }
 
+    // ==================== PENGELUARAN STOK (OBAT TERJUAL) ====================
+    function resetStockOutFilters() {
+      ['so-date-start', 'so-date-end', 'so-search'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const srcEl = document.getElementById('so-source-filter');
+      if (srcEl) srcEl.value = 'ALL';
+      const viewEl = document.getElementById('so-view-mode');
+      if (viewEl) viewEl.value = 'DETAIL';
+      renderStockOutView();
+    }
+
+    function openReceiptPrintModalById(trxId) {
+      const trx = transactions.find(t => t.id === trxId);
+      if (trx) openReceiptPrintModal(trx);
+    }
+
+    function getFilteredStockOutRows() {
+      const startDate = document.getElementById('so-date-start')?.value || '';
+      const endDate = document.getElementById('so-date-end')?.value || '';
+      const q = (document.getElementById('so-search')?.value || '').trim().toLowerCase();
+      const sourceFilter = document.getElementById('so-source-filter')?.value || 'ALL';
+
+      const rows = [];
+      (transactions || []).forEach(trx => {
+        const trxDateIso = (trx.date || '').slice(0, 10);
+        if (startDate && trxDateIso < startDate) return;
+        if (endDate && trxDateIso > endDate) return;
+
+        const isResep = String(trx.serviceType || '').toLowerCase().includes('resep');
+        const sourceCode = isResep ? 'RESEP' : 'KASIR';
+        const sourceLabel = isResep ? 'Resep Dokter' : 'Kasir';
+        if (sourceFilter !== 'ALL' && sourceCode !== sourceFilter) return;
+
+        (trx.items || []).forEach(it => {
+          const qty = Number(it.qty || 0);
+          if (qty <= 0) return;
+          const medMatch = inventory.find(m => m.id === it.id) ||
+            inventory.find(m => (m.name || '').trim().toLowerCase() === (it.name || '').trim().toLowerCase());
+          const batch = (it.batch && it.batch !== '-') ? it.batch : (medMatch?.batch || '-');
+          const expiry = (it.expiry && it.expiry !== '-') ? it.expiry : (medMatch?.expiry || '-');
+          const unit = it.unit || medMatch?.unit || 'Unit';
+          const price = Number(it.price || 0);
+          const subtotal = price * qty;
+
+          if (q) {
+            const hay = `${it.name || ''} ${trx.invoiceNo || ''} ${batch} ${trx.customer || ''} ${trx.cashier || ''}`.toLowerCase();
+            if (!hay.includes(q)) return;
+          }
+
+          rows.push({
+            trxId: trx.id,
+            date: trx.date,
+            invoiceNo: trx.invoiceNo || '-',
+            sourceCode,
+            sourceLabel,
+            name: it.name || '-',
+            batch,
+            expiry,
+            qty,
+            unit,
+            price,
+            subtotal,
+            customer: trx.customer || 'Umum / Tunai',
+            cashier: trx.cashier || '-'
+          });
+        });
+      });
+
+      rows.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+      return rows;
+    }
+
+    function renderStockOutView() {
+      const thead = document.getElementById('so-table-thead');
+      const tbody = document.getElementById('so-table-tbody');
+      if (!tbody) return;
+
+      const rows = getFilteredStockOutRows();
+      const viewMode = document.getElementById('so-view-mode')?.value || 'DETAIL';
+
+      const totalUnits = rows.reduce((s, r) => s + r.qty, 0);
+      const totalValue = rows.reduce((s, r) => s + r.subtotal, 0);
+      const byMedicine = new Map();
+      rows.forEach(r => {
+        const key = (r.name || '').trim().toLowerCase();
+        if (!byMedicine.has(key)) {
+          byMedicine.set(key, {
+            name: r.name,
+            unit: r.unit,
+            trxCount: 0,
+            totalQty: 0,
+            totalValue: 0,
+            lastDate: r.date
+          });
+        }
+        const agg = byMedicine.get(key);
+        agg.trxCount += 1;
+        agg.totalQty += r.qty;
+        agg.totalValue += r.subtotal;
+        if (new Date(r.date || 0) > new Date(agg.lastDate || 0)) agg.lastDate = r.date;
+      });
+
+      const summaryList = Array.from(byMedicine.values()).sort((a, b) => b.totalQty - a.totalQty || b.totalValue - a.totalValue);
+      const topItem = summaryList[0] || null;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('so-kpi-units', `${totalUnits} Unit`);
+      setTxt('so-kpi-rows', `${rows.length} baris pengeluaran`);
+      setTxt('so-kpi-sku', `${summaryList.length} Obat`);
+      setTxt('so-kpi-total', formatRupiah(totalValue));
+      setTxt('so-kpi-top-name', topItem ? topItem.name : '-');
+      setTxt('so-kpi-top-qty', topItem ? `${topItem.totalQty} ${topItem.unit} terjual` : '0 unit terjual');
+
+      if (viewMode === 'SUMMARY') {
+        if (thead) {
+          thead.innerHTML = `
+            <tr class="bg-[#124E96] text-white text-[10.5px] font-bold uppercase tracking-wider">
+              <th class="py-2.5 px-3 text-center w-12">NO</th>
+              <th class="py-2.5 px-3">NAMA OBAT</th>
+              <th class="py-2.5 px-3 text-center">JML TRANSAKSI</th>
+              <th class="py-2.5 px-3 text-center">TOTAL QTY KELUAR</th>
+              <th class="py-2.5 px-3 text-right">RATA-RATA HARGA</th>
+              <th class="py-2.5 px-3 text-right">TOTAL NILAI PENJUALAN</th>
+              <th class="py-2.5 px-3 text-center">TERAKHIR TERJUAL</th>
+            </tr>
+          `;
+        }
+        if (summaryList.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data pengeluaran stok sesuai filter.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = summaryList.map((item, idx) => {
+          const avgPrice = item.totalQty > 0 ? Math.round(item.totalValue / item.totalQty) : 0;
+          return `
+            <tr class="hover:bg-[#F2F7FC]/60">
+              <td class="py-3 px-3 text-center font-semibold text-slate-500">${idx + 1}</td>
+              <td class="py-3 px-3 font-bold text-slate-900">${item.name}</td>
+              <td class="py-3 px-3 text-center font-semibold text-slate-700">${item.trxCount}x</td>
+              <td class="py-3 px-3 text-center font-extrabold text-rose-700">-${item.totalQty} ${item.unit}</td>
+              <td class="py-3 px-3 text-right text-slate-700">${formatRupiah(avgPrice)}</td>
+              <td class="py-3 px-3 text-right font-extrabold text-[#124E96]">${formatRupiah(item.totalValue)}</td>
+              <td class="py-3 px-3 text-center text-slate-600">${item.lastDate ? new Date(item.lastDate).toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'}</td>
+            </tr>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (thead) {
+        thead.innerHTML = `
+          <tr class="bg-[#124E96] text-white text-[10.5px] font-bold uppercase tracking-wider">
+            <th class="py-2.5 px-3 text-center w-12">NO</th>
+            <th class="py-2.5 px-3">WAKTU</th>
+            <th class="py-2.5 px-3">NO. INVOICE / RESEP</th>
+            <th class="py-2.5 px-3 text-center">SUMBER</th>
+            <th class="py-2.5 px-3">NAMA OBAT</th>
+            <th class="py-2.5 px-3">NO. BATCH</th>
+            <th class="py-2.5 px-3 text-center">EXPIRE DATE</th>
+            <th class="py-2.5 px-3 text-center">QTY KELUAR</th>
+            <th class="py-2.5 px-3 text-right">HARGA SATUAN</th>
+            <th class="py-2.5 px-3 text-right">SUBTOTAL</th>
+            <th class="py-2.5 px-3">PASIEN / PETUGAS</th>
+          </tr>
+        `;
+      }
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">Belum ada data pengeluaran stok obat terjual sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        const dtText = r.date
+          ? new Date(r.date).toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : '-';
+        const srcBadge = r.sourceCode === 'RESEP'
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'bg-sky-50 text-sky-700 border border-sky-200';
+        return `
+          <tr class="hover:bg-[#F2F7FC]/60">
+            <td class="py-3 px-3 text-center font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-3 whitespace-nowrap text-slate-700">${dtText}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <button type="button" onclick="openReceiptPrintModalById('${r.trxId}')" title="Lihat / Cetak Struk"
+                class="font-mono font-bold text-[#124E96] hover:underline cursor-pointer">${r.invoiceNo}</button>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${srcBadge}">${r.sourceLabel}</span>
+            </td>
+            <td class="py-3 px-3 font-bold text-slate-900">${r.name}</td>
+            <td class="py-3 px-3 font-mono text-slate-600">${r.batch}</td>
+            <td class="py-3 px-3 text-center font-mono text-slate-600">${r.expiry}</td>
+            <td class="py-3 px-3 text-center font-extrabold text-rose-700 whitespace-nowrap">-${r.qty} ${r.unit}</td>
+            <td class="py-3 px-3 text-right text-slate-700 whitespace-nowrap">${formatRupiah(r.price)}</td>
+            <td class="py-3 px-3 text-right font-extrabold text-slate-900 whitespace-nowrap">${formatRupiah(r.subtotal)}</td>
+            <td class="py-3 px-3">
+              <p class="font-bold text-slate-800 leading-tight">${r.customer}</p>
+              <p class="text-[10.5px] text-slate-400 leading-tight mt-0.5">${r.cashier}</p>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function printStockOutReport() {
+      const rows = getFilteredStockOutRows();
+      const viewMode = document.getElementById('so-view-mode')?.value || 'DETAIL';
+      const startDate = document.getElementById('so-date-start')?.value || 'Awal';
+      const endDate = document.getElementById('so-date-end')?.value || 'Sekarang';
+      const srcVal = document.getElementById('so-source-filter')?.value || 'ALL';
+      const srcText = srcVal === 'KASIR' ? 'Kasir' : (srcVal === 'RESEP' ? 'Resep Dokter' : 'Semua Sumber');
+      const totalUnits = rows.reduce((s, r) => s + r.qty, 0);
+      const totalValue = rows.reduce((s, r) => s + r.subtotal, 0);
+
+      let tableHtml = '';
+      if (viewMode === 'SUMMARY') {
+        const map = new Map();
+        rows.forEach(r => {
+          const k = (r.name || '').trim().toLowerCase();
+          if (!map.has(k)) map.set(k, { name: r.name, unit: r.unit, trxCount: 0, totalQty: 0, totalValue: 0 });
+          const a = map.get(k);
+          a.trxCount += 1;
+          a.totalQty += r.qty;
+          a.totalValue += r.subtotal;
+        });
+        const list = Array.from(map.values()).sort((a, b) => b.totalQty - a.totalQty);
+        tableHtml = `
+          <table class="w-full border-collapse border border-slate-300 text-[11px]">
+            <thead>
+              <tr class="bg-slate-100 font-bold">
+                <th class="border border-slate-300 py-1.5 px-2 text-center w-8">No</th>
+                <th class="border border-slate-300 py-1.5 px-2 text-left">Nama Obat</th>
+                <th class="border border-slate-300 py-1.5 px-2 text-center">Jml Trx</th>
+                <th class="border border-slate-300 py-1.5 px-2 text-center">Total Qty Keluar</th>
+                <th class="border border-slate-300 py-1.5 px-2 text-right">Total Nilai Penjualan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.length === 0
+                ? `<tr><td colspan="5" class="border border-slate-300 py-4 text-center text-slate-400">Belum ada pengeluaran stok pada filter ini.</td></tr>`
+                : list.map((it, idx) => `
+                  <tr>
+                    <td class="border border-slate-300 py-1 px-2 text-center">${idx + 1}</td>
+                    <td class="border border-slate-300 py-1 px-2 font-semibold">${it.name}</td>
+                    <td class="border border-slate-300 py-1 px-2 text-center">${it.trxCount}x</td>
+                    <td class="border border-slate-300 py-1 px-2 text-center font-bold text-rose-700">-${it.totalQty} ${it.unit}</td>
+                    <td class="border border-slate-300 py-1 px-2 text-right font-bold">${formatRupiah(it.totalValue)}</td>
+                  </tr>
+                `).join('')
+              }
+            </tbody>
+          </table>
+        `;
+      } else {
+        tableHtml = `
+          <table class="w-full border-collapse border border-slate-300 text-[10.5px]">
+            <thead>
+              <tr class="bg-slate-100 font-bold">
+                <th class="border border-slate-300 py-1.5 px-1.5 text-center w-7">No</th>
+                <th class="border border-slate-300 py-1.5 px-1.5 text-left">Waktu</th>
+                <th class="border border-slate-300 py-1.5 px-1.5 text-left">No. Invoice</th>
+                <th class="border border-slate-300 py-1.5 px-1.5 text-center">Sumber</th>
+                <th class="border border-slate-300 py-1.5 px-1.5 text-left">Nama Obat</th>
+                <th class="border border-slate-300 py-1.5 px-1.5 text-left">Batch</th>
+                <th class="border border-slate-300 py-1.5 px-1.5 text-center">ED</th>
+                <th class="border border-slate-300 py-1.5 px-1.5 text-center">Qty</th>
+                <th class="border border-slate-300 py-1.5 px-1.5 text-right">Harga</th>
+                <th class="border border-slate-300 py-1.5 px-1.5 text-right">Subtotal</th>
+                <th class="border border-slate-300 py-1.5 px-1.5 text-left">Pasien / Petugas</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.length === 0
+                ? `<tr><td colspan="11" class="border border-slate-300 py-4 text-center text-slate-400">Belum ada pengeluaran stok pada filter ini.</td></tr>`
+                : rows.map((r, idx) => `
+                  <tr>
+                    <td class="border border-slate-300 py-1 px-1.5 text-center">${idx + 1}</td>
+                    <td class="border border-slate-300 py-1 px-1.5">${r.date ? new Date(r.date).toLocaleString('id-ID') : '-'}</td>
+                    <td class="border border-slate-300 py-1 px-1.5 font-mono">${r.invoiceNo}</td>
+                    <td class="border border-slate-300 py-1 px-1.5 text-center">${r.sourceLabel}</td>
+                    <td class="border border-slate-300 py-1 px-1.5 font-semibold">${r.name}</td>
+                    <td class="border border-slate-300 py-1 px-1.5 font-mono">${r.batch}</td>
+                    <td class="border border-slate-300 py-1 px-1.5 text-center">${r.expiry}</td>
+                    <td class="border border-slate-300 py-1 px-1.5 text-center font-bold text-rose-700">-${r.qty} ${r.unit}</td>
+                    <td class="border border-slate-300 py-1 px-1.5 text-right">${formatRupiah(r.price)}</td>
+                    <td class="border border-slate-300 py-1 px-1.5 text-right font-bold">${formatRupiah(r.subtotal)}</td>
+                    <td class="border border-slate-300 py-1 px-1.5">${r.customer} (${r.cashier})</td>
+                  </tr>
+                `).join('')
+              }
+            </tbody>
+          </table>
+        `;
+      }
+
+      document.getElementById('print-modal-title').textContent = 'Laporan Pengeluaran Stok (Obat Terjual)';
+      document.getElementById('print-area').innerHTML = `
+        <div class="space-y-4 text-xs">
+          ${getPharmacyKopHtml('LAPORAN PENGELUARAN STOK (OBAT TERJUAL)', `
+            <p class="text-[10.5px] text-slate-600 mt-1">Periode: <strong>${startDate}</strong> s.d <strong>${endDate}</strong> • Sumber: <strong>${srcText}</strong> • Mode: <strong>${viewMode === 'SUMMARY' ? 'Rekap Per Obat' : 'Detail Transaksi'}</strong></p>
+          `)}
+          <div class="grid grid-cols-3 gap-2 text-[11px] bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <div><span class="text-slate-500">Total Unit Keluar:</span> <strong class="text-rose-700">${totalUnits} Unit</strong></div>
+            <div><span class="text-slate-500">Baris Pengeluaran:</span> <strong>${rows.length} Baris</strong></div>
+            <div class="text-right"><span class="text-slate-500">Total Nilai Penjualan:</span> <strong class="text-[#124E96]">${formatRupiah(totalValue)}</strong></div>
+          </div>
+          ${tableHtml}
+          <div class="flex justify-end pt-4 text-[11px]">
+            <div class="text-center">
+              <p>Apoteker Penanggung Jawab,</p>
+              <div class="h-14"></div>
+              <p class="font-bold underline">${settings.apjName || '-'}</p>
+              <p class="text-[10px] text-slate-500">SIPA: ${settings.sipa || '-'}</p>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('document-print-modal').classList.remove('hidden');
+      safeRefreshIcons();
+    }
+
     // ==================== LAPORAN KEUANGAN (HARIAN / TANGGAL / BULAN / TAHUN) ====================
     function initFinanceView() {
       const now = new Date();
@@ -13174,15 +13643,97 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     const ACCOUNT_ROLE_META = {
       owner: { label: 'Pemilik', cls: 'bg-[#E6F4EA] text-[#124E96]' },
       apoteker: { label: 'Apoteker', cls: 'bg-sky-100 text-sky-800' },
+      dokter: { label: 'Dokter', cls: 'bg-emerald-100 text-emerald-800' },
       admin: { label: 'Kepala Shift / Admin', cls: 'bg-purple-100 text-purple-800' },
       kasir: { label: 'Kasir', cls: 'bg-amber-100 text-amber-800' },
       gudang: { label: 'Admin Gudang', cls: 'bg-teal-100 text-teal-800' },
       staff: { label: 'Karyawan', cls: 'bg-slate-100 text-slate-700' }
     };
 
+    function getCustomUserRolesList() {
+      const raw = Array.isArray(settings?.customUserRoles) ? settings.customUserRoles : [];
+      return raw.filter(r => r && r.value && r.label);
+    }
+
+    function getAllAccountRoleOptions() {
+      const defaultsBeforeOwner = [
+        { value: 'staff', label: 'Karyawan' },
+        { value: 'apoteker', label: 'Apoteker' },
+        { value: 'dokter', label: 'Dokter' },
+        { value: 'admin', label: 'Kepala Shift / Admin' },
+        { value: 'kasir', label: 'Kasir' },
+        { value: 'gudang', label: 'Admin Gudang' }
+      ];
+      const existingKeys = new Set(defaultsBeforeOwner.map(x => x.value).concat(['owner']));
+      const customs = getCustomUserRolesList().filter(c => !existingKeys.has(c.value));
+      return [
+        ...defaultsBeforeOwner,
+        ...customs,
+        { value: 'owner', label: 'Pemilik (Owner — Akses Penuh)' }
+      ];
+    }
+
+    function populateUserRoleDropdown(selectedValue = 'staff') {
+      const roleSel = document.getElementById('usr-role');
+      if (!roleSel) return;
+      const opts = getAllAccountRoleOptions();
+      roleSel.innerHTML = opts.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+      const target = String(selectedValue || 'staff').trim().toLowerCase();
+      if (opts.some(o => o.value === target)) {
+        roleSel.value = target;
+      } else {
+        roleSel.value = 'staff';
+      }
+    }
+
+    function toggleManualUserRoleInput(forceShow) {
+      const wrap = document.getElementById('usr-manual-role-wrap');
+      const inp = document.getElementById('usr-manual-role-input');
+      if (!wrap) return;
+      const shouldShow = typeof forceShow === 'boolean' ? forceShow : wrap.classList.contains('hidden');
+      wrap.classList.toggle('hidden', !shouldShow);
+      if (shouldShow && inp) {
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    function addManualUserRole() {
+      const inp = document.getElementById('usr-manual-role-input');
+      const rawLabel = (inp ? inp.value : '').trim();
+      if (!rawLabel) {
+        showToast('Ketik nama tipe akun baru terlebih dahulu.', 'warning');
+        return;
+      }
+      const slug = rawLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      if (!slug) {
+        showToast('Nama tipe akun tidak valid.', 'error');
+        return;
+      }
+      const allOpts = getAllAccountRoleOptions();
+      const dup = allOpts.find(o => o.value === slug || o.label.toLowerCase() === rawLabel.toLowerCase());
+      if (dup) {
+        populateUserRoleDropdown(dup.value);
+        onUserRoleSelectChange();
+        toggleManualUserRoleInput(false);
+        showToast(`Tipe akun "${dup.label}" sudah tersedia dan dipilih.`, 'info');
+        return;
+      }
+      if (!Array.isArray(settings.customUserRoles)) settings.customUserRoles = [];
+      settings.customUserRoles.push({ value: slug, label: rawLabel });
+      saveState(STORAGE_KEYS.SETTINGS, settings);
+      populateUserRoleDropdown(slug);
+      onUserRoleSelectChange();
+      toggleManualUserRoleInput(false);
+      showToast(`Tipe akun "${rawLabel}" berhasil ditambahkan!`, 'success');
+    }
+
     function getAccountRoleMeta(role) {
       const key = String(role || 'staff').trim().toLowerCase();
-      return ACCOUNT_ROLE_META[key] || ACCOUNT_ROLE_META.staff;
+      if (ACCOUNT_ROLE_META[key]) return ACCOUNT_ROLE_META[key];
+      const custom = getCustomUserRolesList().find(c => c.value === key);
+      if (custom) return { label: custom.label, cls: 'bg-indigo-100 text-indigo-800' };
+      return ACCOUNT_ROLE_META.staff;
     }
 
     function renderUsersGrid() {
@@ -13259,11 +13810,14 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       document.getElementById('usr-password').value = existing ? existing.password : '';
 
       const roleSel = document.getElementById('usr-role');
+      const addRoleBtn = document.getElementById('btn-add-user-role');
+      toggleManualUserRoleInput(false);
       if (roleSel) {
         const curRole = existing ? String(existing.role || 'staff').toLowerCase() : 'staff';
-        roleSel.value = ACCOUNT_ROLE_META[curRole] ? curRole : 'staff';
+        populateUserRoleDropdown(curRole);
         roleSel.disabled = isSoleOwner;
       }
+      if (addRoleBtn) addRoleBtn.disabled = isSoleOwner;
 
       const activePerms = existing ? (existing.permissions || []) : ['dashboard', 'pos', 'inventory'];
       permGrid.innerHTML = ALL_PERMISSIONS.map(p => `
