@@ -990,7 +990,7 @@
 
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="inv-search" type="search" oninput="renderInventoryTable()" placeholder="Cari nama obat atau batch..."
+            <input id="inv-search" type="search" oninput="renderInventoryTable()" placeholder="Cari nama obat, batch, atau supplier..."
               class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
             <select id="inv-category-filter" onchange="renderInventoryTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white outline-none">
               <option value="ALL">Semua Golongan</option>
@@ -1014,13 +1014,14 @@
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[900px]">
+            <table class="w-full text-left border-collapse min-w-[1020px]">
               <thead>
                 <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
                   <th class="py-3 px-3 text-center w-12">No</th>
                   <th class="py-3 px-3">Nama Obat &amp; Satuan</th>
                   <th class="py-3 px-3">Golongan</th>
                   <th class="py-3 px-3">Batch &amp; ED</th>
+                  <th class="py-3 px-3">Supplier (PBF)</th>
                   <th class="py-3 px-3 text-right">Harga Beli</th>
                   <th class="py-3 px-3 text-right">Harga Jual</th>
                   <th class="py-3 px-3 text-center">Stok</th>
@@ -3528,9 +3529,9 @@
           </div>
           <div class="relative">
             <label class="block font-semibold mb-1">Supplier (PBF)</label>
-            <input id="med-supplier" type="search" autocomplete="off" placeholder="Cari PBF..."
-              onfocus="renderSupplierSearchDropdown('med-supplier', 'med-supplier-dropdown')"
-              oninput="renderSupplierSearchDropdown('med-supplier', 'med-supplier-dropdown')"
+            <input id="med-supplier" type="search" autocomplete="off" placeholder="Cari / pilih Supplier (PBF)..."
+              onfocus="renderSupplierSearchDropdown('med-supplier', 'med-supplier-dropdown', true)"
+              oninput="renderSupplierSearchDropdown('med-supplier', 'med-supplier-dropdown', false)"
               class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-[#124E96]" />
             <div id="med-supplier-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D5E5F4] rounded-xl shadow-xl max-h-48 overflow-y-auto custom-scroll z-30 divide-y divide-slate-100"></div>
           </div>
@@ -6186,19 +6187,23 @@ function renderDashboardCharts() {
 
       const filtered = inventory.filter(m => {
         const st = getMedicineStatus(m).code;
-        const matchQ = m.name.toLowerCase().includes(q) || (m.batch || '').toLowerCase().includes(q);
+        const linkedMaster = masterItems.find(x => (x.name || '').toLowerCase() === (m.name || '').toLowerCase());
+        const supName = (m.supplier || linkedMaster?.manufacturer || '').toLowerCase();
+        const matchQ = m.name.toLowerCase().includes(q) || (m.batch || '').toLowerCase().includes(q) || supName.includes(q);
         const matchCat = cat === 'ALL' || m.category === cat;
         const matchSt = statusFilter === 'ALL' || st === statusFilter;
         return matchQ && matchCat && matchSt;
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada data obat yang sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada data obat yang sesuai filter.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map((m, idx) => {
         const st = getMedicineStatus(m);
+        const linkedMaster = masterItems.find(x => (x.name || '').toLowerCase() === (m.name || '').toLowerCase());
+        const supLabel = (m.supplier || '').trim() || (linkedMaster?.manufacturer || '').trim() || '-';
         return `
           <tr class="hover:bg-[#F2F7FC]/50 transition-colors">
             <td class="py-3 px-3 text-center font-mono font-bold text-slate-600">${idx + 1}</td>
@@ -6211,6 +6216,7 @@ function renderDashboardCharts() {
               <p class="font-mono font-semibold">${m.batch}</p>
               <p class="text-[11px] text-slate-500">ED: ${m.expiry}</p>
             </td>
+            <td class="py-3 px-3 text-slate-700 font-medium">${supLabel}</td>
             <td class="py-3 px-3 text-right">${formatRupiah(m.buyPrice)}</td>
             <td class="py-3 px-3 text-right font-bold text-[#124E96]">${formatRupiah(m.sellPrice)}</td>
             <td class="py-3 px-3 text-center font-extrabold">${m.stock}</td>
@@ -6256,7 +6262,7 @@ function renderDashboardCharts() {
             <div class="min-w-0">
               <p class="font-bold text-slate-900 truncate">${m.name}</p>
               <p class="text-[10.5px] text-slate-500 truncate">
-                Kode: <span class="font-mono font-semibold">${m.code}</span> • ${m.drugClass || 'Bebas'} • Satuan: <strong>${m.smallestUnit}</strong>
+                Kode: <span class="font-mono font-semibold">${m.code}</span> • ${m.drugClass || 'Bebas'} • Satuan: <strong>${m.smallestUnit}</strong>${m.manufacturer ? ` • PBF: <strong>${m.manufacturer}</strong>` : ''}
               </p>
             </div>
             <span class="px-2 py-0.5 rounded-md bg-[#E6F4EA] text-[#124E96] text-[10px] font-bold shrink-0">Pilih</span>
@@ -6276,6 +6282,11 @@ function renderDashboardCharts() {
         document.getElementById('med-master-id').value = exact.id;
         document.getElementById('med-category').value = exact.drugClass || 'Bebas';
         document.getElementById('med-unit').value = exact.smallestUnit || 'Strip';
+        const supEl = document.getElementById('med-supplier');
+        if (supEl) {
+          const refInv = inventory.find(inv => inv.name.toLowerCase() === exact.name.toLowerCase());
+          supEl.value = (exact.manufacturer || '').trim() || (refInv?.supplier || '');
+        }
         if (badge) {
           badge.textContent = `Master: ${exact.code}`;
           badge.classList.remove('hidden');
@@ -6307,10 +6318,12 @@ function renderDashboardCharts() {
       const buyEl = document.getElementById('med-buy-price');
       const sellEl = document.getElementById('med-sell-price');
       const supEl = document.getElementById('med-supplier');
+      if (supEl) {
+        supEl.value = (m.manufacturer || '').trim() || (refInv?.supplier || '');
+      }
       if (refInv) {
         if (buyEl && !buyEl.value) buyEl.value = refInv.buyPrice ? formatNumberDots(refInv.buyPrice) : '';
         if (sellEl && !sellEl.value) sellEl.value = refInv.sellPrice ? formatNumberDots(refInv.sellPrice) : '';
-        if (supEl && !supEl.value) supEl.value = refInv.supplier || '';
       }
 
       document.getElementById('med-master-dropdown')?.classList.add('hidden');
@@ -7699,12 +7712,13 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       renderPurchaseOrdersHistory();
     }
 
-    function renderSupplierSearchDropdown(inputId, dropId) {
+    function renderSupplierSearchDropdown(inputId, dropId, showAllOnFocus = false) {
       const inputEl = document.getElementById(inputId);
       const dropEl = document.getElementById(dropId);
       if (!inputEl || !dropEl) return;
 
-      const q = (inputEl.value || '').trim().toLowerCase();
+      const rawVal = (inputEl.value || '').trim().toLowerCase();
+      const q = showAllOnFocus ? '' : rawVal;
       const supMap = new Map();
       suppliers.forEach(s => {
         if (!s.name) return;
