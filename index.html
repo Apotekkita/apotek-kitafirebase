@@ -502,7 +502,31 @@
         animation: none !important;
       }
     }
+    .sp-ket-editable {
+      outline: none;
+      min-height: 18px;
+      cursor: text;
+      border-radius: 4px;
+      transition: background-color 0.15s ease;
+    }
+    .sp-ket-editable:hover, .sp-ket-editable:focus {
+      background-color: #F2F7FC;
+      box-shadow: inset 0 0 0 1px #93C5FD;
+    }
+    .sp-ket-editable:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 11px;
+    }
     @media print {
+      .sp-ket-editable, .sp-ket-editable:hover, .sp-ket-editable:focus {
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      .sp-ket-editable:empty::before {
+        content: '' !important;
+      }
       @page { margin: 12mm; }
       html, body {
         background: #ffffff !important;
@@ -1554,6 +1578,12 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
+                <label class="text-xs font-semibold text-slate-700">Zat Aktif</label>
+                <input id="md-active-ingredient" type="text" placeholder="Contoh: Diazepam 2 mg / Paracetamol 500 mg"
+                  class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
                 <label class="text-xs font-semibold text-slate-700">Supplier (PBF) <span class="text-rose-600">*</span></label>
                 <div class="sm:col-span-2 relative">
                   <div class="relative">
@@ -1578,6 +1608,10 @@
                     <button type="button" onclick="toggleManualCategoryInput()" title="Tambah kategori baru secara manual"
                       class="px-2.5 py-2 rounded-xl bg-[#E6F4EA] hover:bg-[#7FD486]/50 border border-[#7FD486]/60 text-[#124E96] text-[11px] font-bold shrink-0 transition-colors">
                       + Kategori
+                    </button>
+                    <button type="button" onclick="openCategoryManagerModal()" title="Edit atau hapus daftar kategori"
+                      class="px-2.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-[11px] font-bold shrink-0 transition-colors inline-flex items-center gap-1">
+                      <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Kelola
                     </button>
                   </div>
                   <div id="md-manual-cat-wrap" class="hidden flex items-center gap-1.5">
@@ -1650,6 +1684,32 @@
                   <p id="md-conversion-preview" class="text-[11px] font-semibold text-[#124E96]">Simulasi: Pemesanan 1 BOX = masuk 10 Strip ke stok</p>
                 </div>
               </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2">
+                <label class="text-xs font-semibold text-slate-700">Pabrik</label>
+                <div class="sm:col-span-2">
+                  <input id="md-factory" list="md-factory-datalist" type="text" autocomplete="off"
+                    placeholder="Contoh: Bernofarm, Dexa Medica, Fahrenheit, Otto..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-medium outline-none focus:border-[#124E96]" />
+                  <datalist id="md-factory-datalist">
+                    <option value="Bernofarm"></option>
+                    <option value="Dexa Medica"></option>
+                    <option value="Fahrenheit"></option>
+                    <option value="Otto"></option>
+                    <option value="Sanbe Farma"></option>
+                    <option value="Kalbe Farma"></option>
+                    <option value="Kimia Farma"></option>
+                    <option value="Pharos"></option>
+                    <option value="Novell Pharmaceutical"></option>
+                    <option value="Interbat"></option>
+                    <option value="Lapi Laboratories"></option>
+                    <option value="Hexpharm Jaya"></option>
+                    <option value="Ferron Par Pharmaceuticals"></option>
+                    <option value="Meprofarm"></option>
+                    <option value="Ifars"></option>
+                  </datalist>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1667,21 +1727,23 @@
             </div>
             <div class="relative w-full sm:max-w-md">
               <i data-lucide="search" class="w-4 h-4 text-[#124E96]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="md-search-input" type="search" oninput="renderMasterDataTable()" placeholder="Cari nama barang, kode, supplier (PBF), atau kategori..."
+              <input id="md-search-input" type="search" oninput="renderMasterDataTable()" placeholder="Cari nama barang, zat aktif, pabrik, kode, supplier (PBF), atau kategori..."
                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#D5E5F4] bg-[#F2F7FC]/60 focus:bg-white text-xs font-medium outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#7FD486]/40 transition-all" />
             </div>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[950px]">
-              <thead>
-                <tr class="bg-slate-600 text-white text-[10.5px] font-bold uppercase tracking-wider">
+          <div class="overflow-x-auto overflow-y-auto max-h-[62vh] custom-scroll border border-slate-200 rounded-2xl relative">
+            <table class="w-full text-left border-collapse min-w-[1220px]">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-slate-600 text-white text-[10.5px] font-bold uppercase tracking-wider shadow-xs">
                   <th class="py-2.5 px-3 text-center w-12">NO</th>
                   <th class="py-2.5 px-3 w-24">KODE</th>
-                  <th class="py-2.5 px-3 min-w-[220px]">NAMA</th>
+                  <th class="py-2.5 px-3 min-w-[200px]">NAMA</th>
+                  <th class="py-2.5 px-3 min-w-[160px]">ZAT AKTIF</th>
                   <th class="py-2.5 px-3 text-center">SATUAN TERBESAR</th>
                   <th class="py-2.5 px-3 text-center">SATUAN TERKECIL</th>
                   <th class="py-2.5 px-3 text-center">KONVERSI</th>
+                  <th class="py-2.5 px-3 min-w-[130px]">PABRIK</th>
                   <th class="py-2.5 px-3">SUPPLIER (PBF)</th>
                   <th class="py-2.5 px-3">KATEGORI</th>
                   <th class="py-2.5 px-3 text-center">STATUS</th>
@@ -1799,7 +1861,7 @@
         <form id="order-form" onsubmit="savePurchaseOrder(event)" class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-5">
           <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
             <h3 class="text-sm font-extrabold text-slate-800">Form Pemesanan</h3>
-            <span class="text-[11px] font-semibold text-[#124E96]">Penanggung Jawab: <span id="sp-form-apj-label">apt. Diah Suci Ramadhani, S.Farm</span></span>
+            <span class="text-[11px] font-semibold text-[#124E96]">Apoteker Penanggung Jawab: <span id="sp-form-apj-label">apt. Diah Suci Ramadhani, S.Farm</span></span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3.5">
@@ -1860,33 +1922,14 @@
           </div>
 
           <div class="space-y-3 pt-2">
-            <div class="bg-[#F2F7FC]/80 border border-[#D5E5F4] rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-6 h-6 rounded-lg bg-[#124E96] text-white flex items-center justify-center shrink-0">
-                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
-                  </span>
-                  <div>
-                    <p class="text-xs font-extrabold text-[#124E96]">Cari &amp; Tambah Produk dari Master Data</p>
-                    <p class="text-[10.5px] text-slate-500">Ketik nama barang, kode, golongan, atau supplier — tekan <kbd class="px-1 py-0.5 rounded bg-white border border-slate-200 font-mono text-[9.5px]">↑</kbd> <kbd class="px-1 py-0.5 rounded bg-white border border-slate-200 font-mono text-[9.5px]">↓</kbd> &amp; <kbd class="px-1 py-0.5 rounded bg-white border border-slate-200 font-mono text-[9.5px]">Enter</kbd></p>
-                  </div>
-                </div>
-                <button type="button" onclick="addOrderRow()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#E6F4EA] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto shrink-0 shadow-2xs transition-colors">
-                  <i data-lucide="plus" class="w-3.5 h-3.5 text-[#3F9B46]"></i> Tambah Baris Kosong
-                </button>
-              </div>
-
-              <div class="relative" id="po-quick-search-wrap">
-                <i data-lucide="search" class="w-4 h-4 text-[#124E96]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="po-quick-product-search" type="search" autocomplete="off"
-                  placeholder="Cari produk Master Data (nama obat, kode, kategori, atau PBF)..."
-                  onfocus="renderPoQuickSearchDropdown()"
-                  oninput="renderPoQuickSearchDropdown()"
-                  onkeydown="handlePoQuickSearchKeydown(event)"
-                  class="w-full pl-10 pr-24 py-2.5 rounded-xl border border-[#D5E5F4] bg-white text-xs font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#7FD486]/40 shadow-2xs transition-all" />
-                <span id="po-quick-search-count" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-lg bg-[#E6F4EA] text-[#124E96] text-[10px] font-bold absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">0 Produk</span>
-                <div id="po-quick-search-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white border border-[#D5E5F4] rounded-2xl shadow-2xl max-h-72 overflow-y-auto custom-scroll z-50 divide-y divide-slate-100"></div>
-              </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <p class="text-xs font-bold text-[#124E96] flex items-center gap-1.5">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-[#3F9B46]"></i>
+                <span>Ketik langsung pada kolom pencarian <strong>Nama Packing Barang</strong> di tabel untuk memilih produk dari Master Data</span>
+              </p>
+              <button type="button" onclick="addOrderRow()" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#E6F4EA] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto shrink-0 shadow-2xs transition-colors">
+                <i data-lucide="plus" class="w-3.5 h-3.5 text-[#3F9B46]"></i> Tambah Baris Barang
+              </button>
               <datalist id="master-product-datalist"></datalist>
             </div>
 
@@ -3967,6 +4010,41 @@
 
 
   <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal Kelola Kategori (Edit & Hapus) -->
+  <div id="category-manager-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border border-[#D5E5F4] shadow-xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+        <div>
+          <h3 class="text-base font-extrabold text-[#124E96]">Kelola Kategori Barang</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">Edit nama kategori (otomatis memperbarui data barang) atau hapus kategori yang tidak terpakai</p>
+        </div>
+        <button type="button" onclick="closeCategoryManagerModal()" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="cat-mgr-search" type="search" oninput="renderCategoryManagerList()" placeholder="Cari kategori..."
+            class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input id="cat-mgr-new-input" type="text" placeholder="Kategori baru..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault(); addCategoryFromManager();}"
+            class="w-36 sm:w-40 px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
+          <button type="button" onclick="addCategoryFromManager()"
+            class="px-3 py-2 rounded-xl bg-[#3F9B46] hover:bg-[#2E7D32] text-white text-xs font-bold shrink-0">+ Tambah</button>
+        </div>
+      </div>
+
+      <div id="cat-mgr-list" class="flex-1 overflow-y-auto custom-scroll divide-y divide-slate-100 border border-slate-200 rounded-2xl text-xs"></div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 shrink-0">
+        <span id="cat-mgr-count" class="text-[11px] font-semibold text-slate-500">0 Kategori</span>
+        <button type="button" onclick="closeCategoryManagerModal()" class="px-4 py-2 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold">Selesai</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Tambah / Edit Obat Inventaris -->
   <div id="medicine-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
@@ -6699,6 +6777,8 @@ function renderDashboardCharts() {
       renderPosSummary();
     }
 
+    let pendingCheckoutDraft = null;
+
     function processCheckout() {
       // Bersihkan item dengan jumlah 0 atau kosong sebelum checkout
       posCart = posCart.filter(c => Math.max(0, Number(c.qty || 0)) > 0);
@@ -6712,14 +6792,67 @@ function renderDashboardCharts() {
         return;
       }
 
+      // Bunyi "cekring" mesin kasir saat klik Bayar
+      if (typeof window.playCashRegisterSound === 'function') {
+        window.playCashRegisterSound();
+      }
+
       const invoiceNo = 'INV/' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '/' + String(transactions.length + 1).padStart(4, '0');
       const nowIso = new Date().toISOString();
       const customerVal = (document.getElementById('pos-customer').value || '').trim() || 'Umum / Tunai';
       const serviceTypeVal = document.getElementById('pos-service-type').value;
 
-      const enrichedItems = posCart.map(item => {
+      const draftItems = posCart.map(item => {
         const med = inventory.find(m => m.id === item.id);
         const buyPriceSnap = med ? Number(med.buyPrice || 0) : 0;
+        return {
+          ...item,
+          buyPrice: buyPriceSnap,
+          batch: med ? (med.batch || '-') : (item.batch || '-'),
+          expiry: med ? (med.expiry || '-') : (item.expiry || '-')
+        };
+      });
+
+      const draftTrx = {
+        id: 'TRX-' + Date.now(),
+        invoiceNo,
+        date: nowIso,
+        customer: customerVal,
+        serviceType: serviceTypeVal,
+        cashier: currentUser.name,
+        items: draftItems,
+        ...calc
+      };
+
+      pendingCheckoutDraft = {
+        trx: draftTrx,
+        customerVal,
+        serviceTypeVal,
+        calc
+      };
+
+      openReceiptPrintModal(draftTrx, { isPendingConfirmation: true });
+    }
+
+    function cancelPendingCheckout() {
+      pendingCheckoutDraft = null;
+      const printBtn = document.querySelector('#document-print-modal button[onclick="printCurrentDocument()"]');
+      if (printBtn) printBtn.classList.remove('hidden');
+      document.getElementById('document-print-modal').classList.add('hidden');
+      showToast('Pembayaran dibatalkan. Data tidak masuk ke Riwayat Transaksi.', 'info');
+    }
+
+    function confirmPendingCheckout() {
+      if (!pendingCheckoutDraft || !pendingCheckoutDraft.trx) return;
+      const { trx, customerVal, serviceTypeVal } = pendingCheckoutDraft;
+
+      // Pastikan nomor invoice tetap unik saat konfirmasi
+      const invoiceNo = 'INV/' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '/' + String(transactions.length + 1).padStart(4, '0');
+      const nowIso = new Date().toISOString();
+
+      const enrichedItems = (trx.items || []).map(item => {
+        const med = inventory.find(m => m.id === item.id);
+        const buyPriceSnap = med ? Number(med.buyPrice || 0) : Number(item.buyPrice || 0);
         let nextStock = 0;
         if (med) {
           med.stock = Math.max(0, Number(med.stock) - Number(item.qty));
@@ -6738,19 +6871,21 @@ function renderDashboardCharts() {
       });
       saveState(STORAGE_KEYS.INVENTORY, inventory);
 
-      const trx = {
+      const finalTrx = {
+        ...trx,
         id: 'TRX-' + Date.now(),
         invoiceNo,
         date: nowIso,
-        customer: customerVal,
-        serviceType: serviceTypeVal,
-        cashier: currentUser.name,
-        items: enrichedItems,
-        ...calc
+        items: enrichedItems
       };
 
-      transactions.unshift(trx);
+      transactions.unshift(finalTrx);
       saveState(STORAGE_KEYS.TRANSACTIONS, transactions);
+      pendingCheckoutDraft = null;
+
+      if (typeof window.playCashRegisterSound === 'function') {
+        window.playCashRegisterSound();
+      }
 
       posCart = [];
       document.getElementById('pos-discount').value = 0;
@@ -6773,11 +6908,12 @@ function renderDashboardCharts() {
       renderPosCatalog();
       renderPosCart();
       updateAlertBadges();
-      showToast('Transaksi berhasil disimpan!', 'success');
-      openReceiptPrintModal(trx);
+      showToast('Pembayaran sesuai & berhasil masuk ke Riwayat Transaksi!', 'success');
+      openReceiptPrintModal(finalTrx, { isPendingConfirmation: false });
     }
 
-    function openReceiptPrintModal(trx) {
+    function openReceiptPrintModal(trx, options = {}) {
+      const isPending = Boolean(options && options.isPendingConfirmation);
       const rc = getActiveReceiptConfig();
       const metaRows = [];
       if (rc.showInvoiceNo) metaRows.push(`<div class="flex justify-between"><span>No:</span><span>${trx.invoiceNo}</span></div>`);
@@ -6785,9 +6921,43 @@ function renderDashboardCharts() {
       if (rc.showCustomer) metaRows.push(`<div class="flex justify-between"><span>Pasien:</span><span>${trx.customer} (${trx.serviceType})</span></div>`);
       if (rc.showCashier) metaRows.push(`<div class="flex justify-between"><span>Kasir:</span><span>${trx.cashier}</span></div>`);
 
-      document.getElementById('print-modal-title').textContent = `Struk Penjualan — ${trx.invoiceNo}`;
+      const printBtn = document.querySelector('#document-print-modal button[onclick="printCurrentDocument()"]');
+      if (printBtn) {
+        if (isPending) printBtn.classList.add('hidden');
+        else printBtn.classList.remove('hidden');
+      }
+
+      document.getElementById('print-modal-title').textContent = isPending
+        ? `Konfirmasi Struk Pembayaran — ${trx.invoiceNo}`
+        : `Struk Penjualan — ${trx.invoiceNo}`;
+
+      const confirmBannerHtml = isPending ? `
+        <div class="no-print mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-sans text-[11px] leading-snug">
+          <p class="font-extrabold text-amber-800">Konfirmasi Ulang Pembayaran</p>
+          <p class="mt-0.5">Transaksi ini <strong>belum masuk ke Riwayat Transaksi</strong> dan stok belum terpotong. Periksa kembali struk di bawah, lalu klik <strong>Sesuai &amp; Simpan</strong> atau <strong>Batalkan Pembayaran</strong>.</p>
+        </div>
+      ` : '';
+
+      const actionFooterHtml = isPending ? `
+        <div class="pt-3 grid grid-cols-2 gap-2 font-sans no-print">
+          <button type="button" onclick="cancelPendingCheckout()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="x-circle" class="w-4 h-4"></i> Batalkan
+          </button>
+          <button type="button" onclick="confirmPendingCheckout()" class="py-2.5 px-3 rounded-xl bg-[#3F9B46] hover:bg-[#2E7D32] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Sesuai &amp; Simpan
+          </button>
+        </div>
+      ` : `
+        <div class="pt-3 text-center print:hidden">
+          <button type="button" onclick="closePrintModal(); openTransactionEtiketModal('${trx.id}');" class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-sans font-bold text-xs">
+            Atur &amp; Cetak Etiket Obat
+          </button>
+        </div>
+      `;
+
       document.getElementById('print-area').innerHTML = `
         <div class="max-w-xs mx-auto font-mono text-[11px] space-y-2">
+          ${confirmBannerHtml}
           <div class="text-center border-b border-dashed border-slate-400 pb-2.5">
             ${rc.showLogo ? `<div class="mb-1.5 flex justify-center"><img src="${getPharmacyLogoUri()}" alt="Logo Apotek" class="w-12 h-12 object-contain" /></div>` : ''}
             <p class="text-sm font-extrabold text-[#124E96] uppercase">${settings.pharmacyName}</p>
@@ -6819,11 +6989,7 @@ function renderDashboardCharts() {
             ${trx.method === 'Tunai' ? `<div class="flex justify-between"><span>Kembalian</span><span>${formatRupiah(trx.change)}</span></div>` : ''}
           </div>
           ${rc.showFooter && settings.footerText ? `<p class="text-center text-[10px] pt-3 border-t border-dashed border-slate-400">${settings.footerText}</p>` : ''}
-          <div class="pt-3 text-center print:hidden">
-            <button type="button" onclick="closePrintModal(); openTransactionEtiketModal('${trx.id}');" class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-sans font-bold text-xs">
-              Atur &amp; Cetak Etiket Obat
-            </button>
-          </div>
+          ${actionFooterHtml}
         </div>
       `;
       document.getElementById('document-print-modal').classList.remove('hidden');
@@ -6831,6 +6997,12 @@ function renderDashboardCharts() {
     }
 
     function closePrintModal() {
+      if (pendingCheckoutDraft) {
+        pendingCheckoutDraft = null;
+        showToast('Konfirmasi pembayaran ditutup. Data belum disimpan ke Riwayat Transaksi.', 'info');
+      }
+      const printBtn = document.querySelector('#document-print-modal button[onclick="printCurrentDocument()"]');
+      if (printBtn) printBtn.classList.remove('hidden');
       document.getElementById('document-print-modal').classList.add('hidden');
     }
 
@@ -7653,8 +7825,16 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
     ];
 
     function getAllProductCategories() {
+      const hiddenSet = new Set(
+        (Array.isArray(settings?.hiddenCategories) ? settings.hiddenCategories : [])
+          .map(x => String(x || '').trim().toLowerCase())
+          .filter(Boolean)
+      );
       const map = new Map();
-      DEFAULT_PRODUCT_CATEGORIES.forEach(c => map.set(c.value.toLowerCase(), c));
+      DEFAULT_PRODUCT_CATEGORIES.forEach(c => {
+        const key = c.value.toLowerCase();
+        if (!hiddenSet.has(key)) map.set(key, c);
+      });
       const extras = [
         ...(Array.isArray(settings?.customCategories) ? settings.customCategories : []),
         ...(Array.isArray(masterItems) ? masterItems.map(m => m?.drugClass || m?.subCategory) : []),
@@ -7664,6 +7844,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
         const clean = String(raw || '').trim();
         if (!clean || clean === '__ADD_NEW__') return;
         const key = clean.toLowerCase();
+        if (hiddenSet.has(key)) return;
         if (!map.has(key)) {
           map.set(key, { value: clean, label: clean });
         }
@@ -7741,6 +7922,9 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       if (!Array.isArray(settings.customCategories)) {
         settings.customCategories = [];
       }
+      if (Array.isArray(settings.hiddenCategories)) {
+        settings.hiddenCategories = settings.hiddenCategories.filter(x => String(x || '').trim().toLowerCase() !== raw.toLowerCase());
+      }
       const existing = getAllProductCategories().find(c => c.value.toLowerCase() === raw.toLowerCase());
       const finalVal = existing ? existing.value : raw;
       if (!existing) {
@@ -7753,6 +7937,228 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       showToast(existing
         ? `Kategori "${finalVal}" sudah tersedia dan langsung dipilih.`
         : `Kategori baru "${finalVal}" berhasil ditambahkan & disimpan.`);
+    }
+
+    let editingCategoryKey = null;
+
+    function openCategoryManagerModal() {
+      editingCategoryKey = null;
+      const searchEl = document.getElementById('cat-mgr-search');
+      if (searchEl) searchEl.value = '';
+      const newEl = document.getElementById('cat-mgr-new-input');
+      if (newEl) newEl.value = '';
+      document.getElementById('category-manager-modal')?.classList.remove('hidden');
+      renderCategoryManagerList();
+    }
+
+    function closeCategoryManagerModal() {
+      editingCategoryKey = null;
+      document.getElementById('category-manager-modal')?.classList.add('hidden');
+    }
+
+    function addCategoryFromManager() {
+      const inp = document.getElementById('cat-mgr-new-input');
+      const raw = (inp?.value || '').trim();
+      if (!raw) {
+        showToast('Ketik nama kategori baru terlebih dahulu.', 'warning');
+        inp?.focus();
+        return;
+      }
+      if (!Array.isArray(settings.customCategories)) settings.customCategories = [];
+      if (Array.isArray(settings.hiddenCategories)) {
+        settings.hiddenCategories = settings.hiddenCategories.filter(x => String(x || '').trim().toLowerCase() !== raw.toLowerCase());
+      }
+      const existing = getAllProductCategories().find(c => c.value.toLowerCase() === raw.toLowerCase());
+      if (existing) {
+        showToast(`Kategori "${existing.value}" sudah ada.`, 'warning');
+        return;
+      }
+      settings.customCategories.push(raw);
+      saveState(STORAGE_KEYS.SETTINGS, settings);
+      if (inp) inp.value = '';
+      populateAllCategoryDropdowns();
+      renderCategoryManagerList();
+      showToast(`Kategori "${raw}" berhasil ditambahkan.`);
+    }
+
+    function startEditCategory(catValue) {
+      editingCategoryKey = String(catValue || '').toLowerCase();
+      renderCategoryManagerList();
+      const inp = document.getElementById('cat-mgr-edit-input');
+      if (inp) {
+        inp.focus();
+        inp.select();
+      }
+    }
+
+    function cancelEditCategory() {
+      editingCategoryKey = null;
+      renderCategoryManagerList();
+    }
+
+    function saveEditedCategory(oldValue) {
+      const inp = document.getElementById('cat-mgr-edit-input');
+      const newName = (inp?.value || '').trim();
+      if (!newName) {
+        showToast('Nama kategori tidak boleh kosong.', 'error');
+        inp?.focus();
+        return;
+      }
+      const oldKey = String(oldValue || '').trim().toLowerCase();
+      const newKey = newName.toLowerCase();
+
+      if (!Array.isArray(settings.customCategories)) settings.customCategories = [];
+      if (!Array.isArray(settings.hiddenCategories)) settings.hiddenCategories = [];
+
+      // Update customCategories
+      settings.customCategories = settings.customCategories.filter(x => String(x || '').trim().toLowerCase() !== oldKey);
+      if (!settings.customCategories.some(x => String(x || '').trim().toLowerCase() === newKey)) {
+        settings.customCategories.push(newName);
+      }
+      // If old was a default category and name changed, hide old default
+      if (oldKey !== newKey && DEFAULT_PRODUCT_CATEGORIES.some(d => d.value.toLowerCase() === oldKey)) {
+        if (!settings.hiddenCategories.includes(oldKey)) settings.hiddenCategories.push(oldKey);
+      }
+      // Unhide new name if it was previously hidden
+      settings.hiddenCategories = settings.hiddenCategories.filter(x => String(x || '').trim().toLowerCase() !== newKey);
+
+      // Update all masterItems & inventory referencing old category
+      let masterUpdated = 0;
+      masterItems.forEach(item => {
+        const dc = String(item.drugClass || '').trim().toLowerCase();
+        const sc = String(item.subCategory || '').trim().toLowerCase();
+        if (dc === oldKey || sc === oldKey) {
+          item.drugClass = newName;
+          item.subCategory = newName;
+          masterUpdated++;
+        }
+      });
+      let invUpdated = 0;
+      inventory.forEach(med => {
+        if (String(med.category || '').trim().toLowerCase() === oldKey) {
+          med.category = newName;
+          invUpdated++;
+        }
+      });
+
+      saveState(STORAGE_KEYS.SETTINGS, settings);
+      if (masterUpdated > 0) saveState(STORAGE_KEYS.MASTER_ITEMS, masterItems);
+      if (invUpdated > 0) saveState(STORAGE_KEYS.INVENTORY, inventory);
+
+      editingCategoryKey = null;
+      populateAllCategoryDropdowns(newName);
+      renderCategoryManagerList();
+      renderMasterDataTable();
+      renderInventoryTable();
+      renderPosCatalog();
+      showToast(`Kategori "${oldValue}" berhasil diubah menjadi "${newName}".`);
+    }
+
+    function deleteCategoryItem(catValue) {
+      const targetKey = String(catValue || '').trim().toLowerCase();
+      const masterCount = masterItems.filter(m => String(m.drugClass || m.subCategory || '').trim().toLowerCase() === targetKey).length;
+      const invCount = inventory.filter(m => String(m.category || '').trim().toLowerCase() === targetKey).length;
+      const extraWarn = (masterCount > 0 || invCount > 0)
+        ? `
+
+Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invCount} item di Inventaris. Kategori pada barang tersebut akan dikosongkan.`
+        : '';
+
+      showConfirmModal(
+        'Hapus Kategori Barang',
+        `Yakin ingin menghapus kategori "${catValue}" dari daftar kategori?${extraWarn}`,
+        () => {
+          if (!Array.isArray(settings.customCategories)) settings.customCategories = [];
+          if (!Array.isArray(settings.hiddenCategories)) settings.hiddenCategories = [];
+
+          settings.customCategories = settings.customCategories.filter(x => String(x || '').trim().toLowerCase() !== targetKey);
+          if (DEFAULT_PRODUCT_CATEGORIES.some(d => d.value.toLowerCase() === targetKey)) {
+            if (!settings.hiddenCategories.includes(targetKey)) settings.hiddenCategories.push(targetKey);
+          }
+
+          let masterChanged = false;
+          masterItems.forEach(item => {
+            if (String(item.drugClass || '').trim().toLowerCase() === targetKey) { item.drugClass = ''; masterChanged = true; }
+            if (String(item.subCategory || '').trim().toLowerCase() === targetKey) { item.subCategory = ''; masterChanged = true; }
+          });
+          let invChanged = false;
+          inventory.forEach(med => {
+            if (String(med.category || '').trim().toLowerCase() === targetKey) { med.category = 'Bebas'; invChanged = true; }
+          });
+
+          saveState(STORAGE_KEYS.SETTINGS, settings);
+          if (masterChanged) saveState(STORAGE_KEYS.MASTER_ITEMS, masterItems);
+          if (invChanged) saveState(STORAGE_KEYS.INVENTORY, inventory);
+
+          populateAllCategoryDropdowns();
+          renderCategoryManagerList();
+          renderMasterDataTable();
+          renderInventoryTable();
+          renderPosCatalog();
+          showToast(`Kategori "${catValue}" berhasil dihapus.`);
+        }
+      );
+    }
+
+    function renderCategoryManagerList() {
+      const container = document.getElementById('cat-mgr-list');
+      const countEl = document.getElementById('cat-mgr-count');
+      if (!container) return;
+
+      const q = (document.getElementById('cat-mgr-search')?.value || '').trim().toLowerCase();
+      const allCats = getAllProductCategories();
+      const filtered = allCats.filter(c => !q || c.value.toLowerCase().includes(q) || c.label.toLowerCase().includes(q));
+
+      if (countEl) countEl.textContent = `${filtered.length} dari ${allCats.length} Kategori`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-slate-400">Tidak ada kategori yang sesuai.</div>`;
+        return;
+      }
+
+      const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const escJs = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+      container.innerHTML = filtered.map(c => {
+        const key = c.value.toLowerCase();
+        const isEditing = editingCategoryKey === key;
+        const usedMaster = masterItems.filter(m => String(m.drugClass || m.subCategory || '').trim().toLowerCase() === key).length;
+        const safeJs = escJs(c.value);
+
+        if (isEditing) {
+          return `
+            <div class="p-2.5 bg-[#F2F7FC] flex items-center gap-2">
+              <input id="cat-mgr-edit-input" type="text" value="${escHtml(c.value)}"
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); saveEditedCategory('${safeJs}');} else if(event.key==='Escape'){cancelEditCategory();}"
+                class="flex-1 px-3 py-1.5 rounded-xl border border-[#124E96] bg-white font-bold text-slate-900 outline-none" />
+              <button type="button" onclick="saveEditedCategory('${safeJs}')"
+                class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shrink-0">Simpan</button>
+              <button type="button" onclick="cancelEditCategory()"
+                class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 font-semibold shrink-0">Batal</button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-[#F2F7FC]/60 transition-colors">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-800 truncate">${escHtml(c.value)}</p>
+              <p class="text-[10.5px] text-slate-400">${usedMaster} barang di Master Data</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="startEditCategory('${safeJs}')" title="Edit nama kategori"
+                class="px-2.5 py-1.5 rounded-lg text-amber-700 hover:bg-amber-50 font-bold inline-flex items-center gap-1 transition-colors">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+              </button>
+              <button type="button" onclick="deleteCategoryItem('${safeJs}')" title="Hapus kategori"
+                class="px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 font-bold inline-flex items-center gap-1 transition-colors">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      safeRefreshIcons();
     }
 
     function resetMasterDataForm() {
@@ -7779,6 +8185,8 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       e.preventDefault();
       const id = document.getElementById('md-id').value;
       const name = document.getElementById('md-name').value.trim();
+      const activeIngredient = (document.getElementById('md-active-ingredient')?.value || '').trim();
+      const factory = (document.getElementById('md-factory')?.value || '').trim();
       const manufacturer = document.getElementById('md-manufacturer').value.trim();
       const drugClass = (document.getElementById('md-drug-class').value || '').trim();
       const subCategory = drugClass;
@@ -7807,7 +8215,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       if (id) {
         const idx = masterItems.findIndex(x => x.id === id);
         if (idx !== -1) {
-          masterItems[idx] = { ...masterItems[idx], name, manufacturer, subCategory, drugClass, status, largestUnit, smallestUnit, conversion };
+          masterItems[idx] = { ...masterItems[idx], name, activeIngredient, factory, manufacturer, subCategory, drugClass, status, largestUnit, smallestUnit, conversion };
         }
         showToast('Master Data Barang berhasil diperbarui.');
       } else {
@@ -7816,6 +8224,8 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
           id: 'mst-' + Date.now(),
           code: nextCode,
           name,
+          activeIngredient,
+          factory,
           largestUnit,
           smallestUnit,
           conversion,
@@ -7839,6 +8249,10 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       document.getElementById('md-form-title').textContent = `Edit Master Data Barang (${item.code})`;
       document.getElementById('md-code-preview').textContent = `Kode: ${item.code}`;
       document.getElementById('md-name').value = item.name;
+      const zatEl = document.getElementById('md-active-ingredient');
+      if (zatEl) zatEl.value = item.activeIngredient || '';
+      const facEl = document.getElementById('md-factory');
+      if (facEl) facEl.value = item.factory || '';
       document.getElementById('md-manufacturer').value = item.manufacturer || '';
       populateAllCategoryDropdowns(item.drugClass || item.subCategory || 'Bebas');
       document.getElementById('md-status').value = item.status || 'Aktif';
@@ -7894,6 +8308,8 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       const filtered = masterItems.filter(item => {
         if (!q) return true;
         return (item.name || '').toLowerCase().includes(q) ||
+          (item.activeIngredient || '').toLowerCase().includes(q) ||
+          (item.factory || '').toLowerCase().includes(q) ||
           (item.code || '').toLowerCase().includes(q) ||
           (item.manufacturer || '').toLowerCase().includes(q) ||
           (item.drugClass || '').toLowerCase().includes(q) ||
@@ -7909,7 +8325,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       }
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Belum ada data master barang yang sesuai.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">Belum ada data master barang yang sesuai.</td></tr>`;
         return;
       }
 
@@ -7920,9 +8336,11 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
             <td class="py-2.5 px-3 text-center font-semibold text-slate-600">${idx + 1}</td>
             <td class="py-2.5 px-3 font-mono font-bold text-slate-700">${item.code}</td>
             <td class="py-2.5 px-3 font-bold text-slate-900">${item.name}</td>
+            <td class="py-2.5 px-3 text-slate-700 font-medium">${item.activeIngredient ? item.activeIngredient : '<span class="text-slate-400 italic">-</span>'}</td>
             <td class="py-2.5 px-3 text-center font-semibold text-slate-700">${item.largestUnit}</td>
             <td class="py-2.5 px-3 text-center font-semibold text-slate-700">${item.smallestUnit}</td>
             <td class="py-2.5 px-3 text-center font-extrabold text-[#124E96]">${item.conversion}</td>
+            <td class="py-2.5 px-3 text-slate-700 font-medium">${item.factory ? item.factory : '<span class="text-slate-400 italic">-</span>'}</td>
             <td class="py-2.5 px-3 text-slate-600">${item.manufacturer || '-'}</td>
             <td class="py-2.5 px-3 font-semibold text-slate-700">${item.drugClass || item.subCategory || '-'}</td>
             <td class="py-2.5 px-3 text-center">
@@ -8660,7 +9078,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
           if (target) addProductFromQuickSearch(target.id);
         }
       } else if (e.key === 'Escape') {
-        dropEl?.classList.add('hidden');
+        hideAllPoProductDropdowns();
       }
     }
 
@@ -8707,29 +9125,70 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       document.getElementById('po-quick-search-dropdown')?.classList.add('hidden');
     }
 
+    let activePoDropdownRowId = null;
+
+    function getOrCreatePoFloatingPortal() {
+      let portal = document.getElementById('po-prod-floating-portal');
+      if (!portal) {
+        portal = document.createElement('div');
+        portal.id = 'po-prod-floating-portal';
+        portal.className = 'po-prod-dropdown hidden fixed bg-white border border-[#D5E5F4] rounded-2xl shadow-2xl max-h-64 overflow-y-auto custom-scroll z-[9999] divide-y divide-slate-100';
+        document.body.appendChild(portal);
+      }
+      return portal;
+    }
+
+    function hideAllPoProductDropdowns() {
+      activePoDropdownRowId = null;
+      document.querySelectorAll('.po-prod-dropdown').forEach(el => el.classList.add('hidden'));
+    }
+
     function positionFloatingOrderDropdown(inputEl, dropEl) {
+      if (!inputEl || !dropEl) return;
       const rect = inputEl.getBoundingClientRect();
-      const dropWidth = Math.max(rect.width, 360);
-      const maxLeft = Math.max(8, window.innerWidth - dropWidth - 12);
-      dropEl.style.width = Math.min(dropWidth, window.innerWidth - 16) + 'px';
-      dropEl.style.left = Math.min(rect.left, maxLeft) + 'px';
+      // Sembunyikan jika input sudah tergulir keluar layar
+      if (rect.bottom < 0 || rect.top > window.innerHeight || rect.width === 0) {
+        dropEl.classList.add('hidden');
+        return;
+      }
+      const dropWidth = Math.min(Math.max(rect.width, 340), window.innerWidth - 16);
+      const maxLeft = Math.max(8, window.innerWidth - dropWidth - 8);
+      const clampedLeft = Math.max(8, Math.min(rect.left, maxLeft));
+      dropEl.style.width = dropWidth + 'px';
+      dropEl.style.left = clampedLeft + 'px';
+
       const spaceBelow = window.innerHeight - rect.bottom;
-      if (spaceBelow < 240 && rect.top > 260) {
+      const spaceAbove = rect.top;
+      if (spaceBelow < 220 && spaceAbove > spaceBelow) {
         dropEl.style.top = 'auto';
-        dropEl.style.bottom = (window.innerHeight - rect.top + 6) + 'px';
+        dropEl.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+        dropEl.style.maxHeight = Math.min(260, Math.max(120, spaceAbove - 14)) + 'px';
       } else {
         dropEl.style.bottom = 'auto';
-        dropEl.style.top = (rect.bottom + 6) + 'px';
+        dropEl.style.top = (rect.bottom + 4) + 'px';
+        dropEl.style.maxHeight = Math.min(260, Math.max(120, spaceBelow - 14)) + 'px';
       }
     }
 
+    function syncActivePoDropdownPosition() {
+      if (!activePoDropdownRowId) return;
+      const portal = document.getElementById('po-prod-floating-portal');
+      const inputEl = document.getElementById('po-prod-input-' + activePoDropdownRowId);
+      if (!portal || portal.classList.contains('hidden') || !inputEl) return;
+      positionFloatingOrderDropdown(inputEl, portal);
+    }
+
+    if (!window.__poDropdownScrollBound) {
+      window.__poDropdownScrollBound = true;
+      window.addEventListener('scroll', syncActivePoDropdownPosition, { capture: true, passive: true });
+      window.addEventListener('resize', syncActivePoDropdownPosition, { passive: true });
+    }
+
     function renderOrderRowProductDropdown(rowId) {
-      document.querySelectorAll('.po-prod-dropdown').forEach(el => {
-        if (el.id !== 'po-prod-drop-' + rowId) el.classList.add('hidden');
-      });
       const inputEl = document.getElementById('po-prod-input-' + rowId);
-      const dropEl = document.getElementById('po-prod-drop-' + rowId);
-      if (!inputEl || !dropEl) return;
+      if (!inputEl) return;
+      const dropEl = getOrCreatePoFloatingPortal();
+      activePoDropdownRowId = rowId;
 
       const q = (inputEl.value || '').trim();
       const filtered = filterActiveMasterProducts(q);
@@ -8739,7 +9198,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
         dropEl.innerHTML = `
           <div class="p-3 text-center space-y-1.5">
             <p class="text-[11px] text-slate-500">Produk tidak ditemukan di Master Data aktif.</p>
-            <button type="button" onclick="document.getElementById('po-prod-drop-${rowId}')?.classList.add('hidden'); switchTab('masterdata');"
+            <button type="button" onclick="hideAllPoProductDropdowns(); switchTab('masterdata');"
               class="text-[11px] font-bold text-[#124E96] hover:underline">+ Tambah di Master Data Barang</button>
           </div>`;
       } else {
@@ -8747,8 +9206,8 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
           buildMasterProductOptionHtml(m, q, `selectOrderRowProduct('${rowId}', '${m.id}')`, idx === activeIdx, 'row')
         ).join('');
       }
-      positionFloatingOrderDropdown(inputEl, dropEl);
       dropEl.classList.remove('hidden');
+      positionFloatingOrderDropdown(inputEl, dropEl);
     }
 
     function handleOrderRowSearchKeydown(e, rowId) {
@@ -8783,7 +9242,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
     function selectOrderRowProduct(rowId, masterId) {
       const m = masterItems.find(x => x.id === masterId);
       if (!m) return;
-      document.getElementById('po-prod-drop-' + rowId)?.classList.add('hidden');
+      hideAllPoProductDropdowns();
       onOrderRowProductChange(rowId, m.name);
     }
 
@@ -8843,14 +9302,16 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
           <tr class="hover:bg-[#F2F7FC]/40">
             <td class="py-2 px-2.5 text-center font-bold text-slate-600">${index + 1}</td>
             <td class="py-2 px-2.5 relative">
-              <div class="relative">
-                <i data-lucide="search" class="w-3.5 h-3.5 ${isLinked ? 'text-emerald-600' : 'text-slate-400'} absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <div class="relative group">
+                <span class="w-6 h-6 rounded-lg ${isLinked ? 'bg-emerald-100 text-emerald-700' : 'bg-[#F2F7FC] text-[#124E96]'} flex items-center justify-center absolute left-1.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors">
+                  <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                </span>
                 <input id="po-prod-input-${row.rowId}" type="search" autocomplete="off" value="${row.name.replace(/"/g, '&quot;')}"
                   onfocus="renderOrderRowProductDropdown('${row.rowId}')"
                   oninput="onOrderRowSearchInput('${row.rowId}', this.value)"
                   onkeydown="handleOrderRowSearchKeydown(event, '${row.rowId}')"
-                  placeholder="Cari produk Master Data..."
-                  class="w-full pl-8 pr-2.5 py-1.5 rounded-lg border ${isLinked ? 'border-emerald-300 bg-emerald-50/30 text-slate-900' : 'border-slate-200 bg-white'} text-xs font-semibold outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#7FD486]/30 transition-all" />
+                  placeholder="Cari nama barang / zat aktif..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border ${isLinked ? 'border-emerald-300 bg-emerald-50/40 text-slate-900 shadow-2xs' : 'border-[#D5E5F4] bg-[#F2F7FC]/40 hover:bg-white focus:bg-white'} text-xs font-semibold outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#7FD486]/40 transition-all" />
                 <div id="po-prod-drop-${row.rowId}" class="po-prod-dropdown hidden fixed bg-white border border-[#D5E5F4] rounded-2xl shadow-2xl max-h-64 overflow-y-auto custom-scroll z-[60] divide-y divide-slate-100"></div>
               </div>
               ${!isLinked && row.name ? '<p class="text-[10px] text-rose-600 mt-0.5">Produk belum terdaftar/aktif di Master Data Barang!</p>' : ''}
@@ -8889,6 +9350,7 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
 
       const gtEl = document.getElementById('order-draft-grand-total');
       if (gtEl) gtEl.textContent = formatRupiah(grandTotal);
+      safeRefreshIcons();
     }
 
     function resetOrderForm() {
@@ -8920,11 +9382,18 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
         return;
       }
 
+      const spTypeVal = document.getElementById('po-sp-type').value || 'SP Reguler';
+      const spTypeUpper = spTypeVal.toUpperCase();
+      const requiresActiveIngredient = spTypeUpper.includes('NARKOTIKA') || spTypeUpper.includes('PSIKOTROPIKA') || spTypeUpper.includes('PREKURSOR') || spTypeUpper.includes('OOT');
+
       const items = validRows.map(r => {
         const calc = calculateOrderRowTotals(r);
+        const masterObj = masterItems.find(m => m.id === r.masterId || String(m.name || '').trim().toLowerCase() === String(r.name || '').trim().toLowerCase());
+        const activeIngredient = String((masterObj && masterObj.activeIngredient) || '').trim();
         return {
           masterId: r.masterId,
           name: r.name,
+          activeIngredient,
           qtyOrdered: Number(r.qty),
           qtyReceived: 0,
           price: Number(r.price),
@@ -8937,6 +9406,14 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
           drugClass: r.drugClass || 'Bebas'
         };
       });
+
+      if (requiresActiveIngredient) {
+        const missingZat = items.find(it => !it.activeIngredient);
+        if (missingZat) {
+          showToast(`Zat Aktif untuk "${missingZat.name}" masih kosong! Silakan isi kolom Zat Aktif di menu Master Data Barang terlebih dahulu.`, 'error');
+          return;
+        }
+      }
 
       const totalValue = items.reduce((s, i) => s + i.total, 0);
       const po = {
@@ -9016,68 +9493,342 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       }).join('');
     }
 
+    function saveSpPrintNotes(poId, showFeedback = true) {
+      const po = purchaseOrders.find(x => x.id === poId);
+      if (!po || !Array.isArray(po.items)) return;
+      let changed = false;
+
+      const dateEl = document.querySelector('#print-area .sp-date-editable');
+      if (dateEl) {
+        const dateVal = (dateEl.innerText || '').replace(/\r?\n/g, ' ').trim();
+        if (!Object.prototype.hasOwnProperty.call(po, 'printDate') || String(po.printDate ?? '') !== dateVal) {
+          po.printDate = dateVal;
+          changed = true;
+        }
+      }
+
+      const cells = document.querySelectorAll('#print-area .sp-ket-editable[data-item-idx]');
+      cells.forEach(cell => {
+        const idx = Number(cell.getAttribute('data-item-idx'));
+        if (!Number.isNaN(idx) && po.items[idx]) {
+          const val = (cell.innerText || '').trim();
+          if (!Object.prototype.hasOwnProperty.call(po.items[idx], 'printNote') || String(po.items[idx].printNote ?? '') !== val) {
+            po.items[idx].printNote = val;
+            po.items[idx].keterangan = val;
+            changed = true;
+          }
+        }
+      });
+      if (changed || showFeedback) {
+        saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
+        if (showFeedback) {
+          showToast('Tanggal & keterangan pada Surat Pesanan berhasil disimpan.');
+        }
+      }
+    }
+
+    function clearSpPrintDate(poId) {
+      const dateEl = document.querySelector('#print-area .sp-date-editable');
+      if (dateEl) {
+        dateEl.innerText = '';
+      }
+      saveSpPrintNotes(poId, false);
+      showToast('Tanggal pada Surat Pesanan dikosongkan.');
+    }
+
+    function clearAllSpPrintNotes(poId) {
+      const cells = document.querySelectorAll('#print-area .sp-ket-editable[data-item-idx]');
+      cells.forEach(cell => {
+        cell.innerText = '';
+      });
+      saveSpPrintNotes(poId, false);
+      showToast('Semua keterangan pada Surat Pesanan dikosongkan.');
+    }
+
     function openSpPrintModalById(poId) {
       const po = purchaseOrders.find(x => x.id === poId);
       if (po) openSpPrintModal(po);
     }
 
+    function numberToTerbilangId(num) {
+      const n = Math.floor(Math.abs(Number(num) || 0));
+      if (n === 0) return 'Nol';
+      const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+      const conv = (x) => {
+        if (x < 12) return satuan[x];
+        if (x < 20) return conv(x - 10) + ' Belas';
+        if (x < 100) return conv(Math.floor(x / 10)) + ' Puluh' + (x % 10 ? ' ' + conv(x % 10) : '');
+        if (x < 200) return 'Seratus' + (x - 100 ? ' ' + conv(x - 100) : '');
+        if (x < 1000) return conv(Math.floor(x / 100)) + ' Ratus' + (x % 100 ? ' ' + conv(x % 100) : '');
+        if (x < 2000) return 'Seribu' + (x - 1000 ? ' ' + conv(x - 1000) : '');
+        if (x < 1000000) return conv(Math.floor(x / 1000)) + ' Ribu' + (x % 1000 ? ' ' + conv(x % 1000) : '');
+        if (x < 1000000000) return conv(Math.floor(x / 1000000)) + ' Juta' + (x % 1000000 ? ' ' + conv(x % 1000000) : '');
+        return String(x);
+      };
+      return conv(n).replace(/\s+/g, ' ').trim();
+    }
+
+    function formatIndoLongDate(dateStr) {
+      if (!dateStr) return '-';
+      const parts = String(dateStr).split('-');
+      if (parts.length !== 3) return dateStr;
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const y = parts[0];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      if (isNaN(mIdx) || mIdx < 0 || mIdx > 11 || isNaN(d)) return dateStr;
+      return `${d} ${months[mIdx]} ${y}`;
+    }
+
     function openSpPrintModal(po) {
       document.getElementById('print-modal-title').textContent = `Surat Pesanan — ${po.poNumber}`;
-      document.getElementById('print-area').innerHTML = `
-        <div class="space-y-4 text-xs text-slate-800">
-          ${getPharmacyKopHtml(po.spType, `
-            <p class="font-mono font-bold text-[11px] mt-1.5 text-slate-800">${po.poNumber}</p>
-            <p class="text-[10.5px] text-slate-500">Tanggal: ${po.date}</p>
-          `)}
 
-          <div class="grid grid-cols-2 gap-4 bg-[#F2F7FC]/60 p-3 rounded-xl border border-[#D5E5F4]">
+      const escHtml = (val) => String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const pharmName = settings?.pharmacyName || 'MedikaOne';
+      const pharmAddress = settings?.address || '-';
+      const pharmPhone = settings?.phone || '-';
+      const pharmSia = settings?.sia || '-';
+      const apjName = settings?.apjName || '-';
+      const apjSipa = settings?.sipa || '-';
+      const logoSrc = (settings && settings.logoDataUri) ? settings.logoDataUri : APP_LOGO_DATA_URI;
+
+      const supObj = (Array.isArray(suppliers) ? suppliers : []).find(
+        s => String(s.name || '').trim().toLowerCase() === String(po.supplier || '').trim().toLowerCase()
+      );
+      const supName = po.supplier || '-';
+      const supAddress = supObj?.address || '-';
+      const supPhone = supObj?.phone || '';
+
+      const kopSuratHtml = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:8px;">
+          <div style="width:80px;height:80px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            <img src="${logoSrc}" alt="Logo Apotek" style="max-width:76px;max-height:76px;object-fit:contain;" />
+          </div>
+          <div style="flex:1;text-align:center;line-height:1.35;">
+            <div style="font-size:22px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:#111827;">${escHtml(pharmName)}</div>
+            <div style="font-size:13px;color:#1e293b;margin-top:3px;">${escHtml(pharmAddress)}</div>
+            <div style="font-size:12px;color:#334155;margin-top:2px;">Telp: ${escHtml(pharmPhone)} &nbsp;|&nbsp; SIA: ${escHtml(pharmSia)}</div>
+          </div>
+          <div style="width:80px;flex-shrink:0;"></div>
+        </div>
+        <div style="border-top:3px solid #1e293b;border-bottom:1.2px solid #1e293b;height:5px;margin-bottom:16px;"></div>
+      `;
+
+      const signatureHtml = `
+        <div style="display:flex;justify-content:flex-end;margin-top:26px;">
+          <div style="text-align:center;min-width:230px;">
+            <div style="font-size:12px;">Apoteker Penanggung Jawab</div>
+            <div style="height:64px;"></div>
+            <div style="font-size:12px;font-weight:700;text-decoration:underline;">${escHtml(apjName)}</div>
+            <div style="font-size:11.5px;margin-top:2px;">${escHtml(apjSipa)}</div>
+          </div>
+        </div>
+      `;
+
+      const spTypeUpper = String(po.spType || 'SP Reguler').toUpperCase();
+      const isSpecialSp = spTypeUpper.includes('NARKOTIKA') || spTypeUpper.includes('PSIKOTROPIKA') || spTypeUpper.includes('PREKURSOR') || spTypeUpper.includes('OOT');
+      const hasCustomPrintDate = Object.prototype.hasOwnProperty.call(po, 'printDate');
+      const printDateVal = hasCustomPrintDate ? String(po.printDate ?? '') : formatIndoLongDate(po.date);
+
+      let bodyHtml = '';
+
+      if (!isSpecialSp) {
+        // ==================== FORMAT 1: SP REGULER ====================
+        const safePoId = String(po.id || '').replace(/'/g, "\\'");
+        const rowsHtml = (po.items || []).map((it, idx) => {
+          const qty = Number(it.qtyOrdered || 0);
+          const unitLabel = it.largestUnit || it.smallestUnit || '-';
+          const ketVal = String(it.printNote || it.keterangan || '').trim();
+          return `
+            <tr>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${idx + 1}.</td>
+              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(it.name)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${escHtml(unitLabel)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${qty}</td>
+              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(numberToTerbilangId(qty))}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">
+                <div class="sp-ket-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-item-idx="${idx}" data-placeholder="Ketik keterangan..." onblur="saveSpPrintNotes('${safePoId}', false)">${escHtml(ketVal)}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        bodyHtml = `
+          <div style="text-align:center;margin-bottom:16px;">
+            <div style="font-size:13.5px;font-weight:700;text-decoration:underline;text-transform:uppercase;">SURAT PESANAN ${escHtml(pharmName)}</div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;font-size:12px;line-height:1.45;">
             <div>
-              <p class="text-[10px] uppercase font-bold text-slate-500">Kepada Yth. PBF:</p>
-              <p class="font-extrabold text-sm text-slate-900">${po.supplier}</p>
+              <div style="font-weight:700;text-decoration:underline;">SP REGULER</div>
+              <div>${escHtml(po.poNumber)}</div>
             </div>
-            <div>
-              <p class="text-[10px] uppercase font-bold text-slate-500">Kategori Pesanan:</p>
-              <p class="font-bold text-slate-800">${po.category}</p>
+            <div style="min-width:210px;">
+              <div>
+                <div class="sp-ket-editable sp-date-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-placeholder="Tanggal (boleh dikosongkan)..." onblur="saveSpPrintNotes('${safePoId}', false)" style="display:inline-block;min-width:150px;padding:1px 4px;margin-left:-4px;">${escHtml(printDateVal)}</div>
+              </div>
+              <div>Kepada Yth :</div>
+              <div style="font-weight:700;padding-top:2px;">${escHtml(supName)}</div>
             </div>
           </div>
 
-          <p class="text-[11px]">Dengan hormat, mohon dikirimkan sediaan farmasi / perbekalan kesehatan berikut ini:</p>
+          <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:10px;background:#F2F7FC;border:1px solid #D5E5F4;font-family:'Inter',sans-serif;font-size:11px;color:#334155;">
+            <span>Klik <strong>Tanggal</strong> atau kolom <strong>Keterangan</strong> untuk mengedit / mengosongkan sebelum mencetak.</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button type="button" onclick="clearSpPrintDate('${safePoId}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Tanggal</button>
+              <button type="button" onclick="clearAllSpPrintNotes('${safePoId}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Keterangan</button>
+              <button type="button" onclick="saveSpPrintNotes('${safePoId}', true)" style="padding:5px 12px;border-radius:8px;background:#3F9B46;color:#ffffff;font-weight:700;font-size:11px;border:none;cursor:pointer;">Simpan Perubahan</button>
+            </div>
+          </div>
 
-          <table class="w-full border-collapse border border-slate-300 text-[11px]">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
-              <tr class="bg-slate-100 font-bold">
-                <th class="border border-slate-300 py-1.5 px-2 text-center">No</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-left">Nama Barang</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-center">Jumlah Pesan</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-center">Satuan</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-center">Konversi Stok</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-right">Estimasi Total</th>
+              <tr>
+                <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:38px;font-weight:400;">No.</th>
+                <th style="border:1px solid #000;padding:5px 8px;text-align:center;font-weight:400;">Nama Obat</th>
+                <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:95px;font-weight:400;">Bentuk Sediaan</th>
+                <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:62px;font-weight:400;">Jumlah</th>
+                <th style="border:1px solid #000;padding:5px 8px;text-align:center;width:130px;font-weight:400;">Terbilang</th>
+                <th style="border:1px solid #000;padding:5px 8px;text-align:center;width:140px;font-weight:400;">Keterangan</th>
               </tr>
             </thead>
-            <tbody>
-              ${po.items.map((it, idx) => `
-                <tr>
-                  <td class="border border-slate-300 py-1.5 px-2 text-center">${idx + 1}</td>
-                  <td class="border border-slate-300 py-1.5 px-2 font-semibold">${it.name}</td>
-                  <td class="border border-slate-300 py-1.5 px-2 text-center font-bold">${it.qtyOrdered}</td>
-                  <td class="border border-slate-300 py-1.5 px-2 text-center">${it.largestUnit}</td>
-                  <td class="border border-slate-300 py-1.5 px-2 text-center">${it.qtyOrdered * it.conversion} ${it.smallestUnit}</td>
-                  <td class="border border-slate-300 py-1.5 px-2 text-right">${formatRupiah(it.total)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
+            <tbody>${rowsHtml}</tbody>
           </table>
+        `;
+      } else {
+        // ==================== FORMAT 2-5: NARKOTIKA / PSIKOTROPIKA / PREKURSOR / OOT ====================
+        let spConfig = {
+          title: 'SURAT PESANAN NARKOTIKA',
+          supNameLabel: 'Nama Perusahaan',
+          supAddrLabel: 'Alamat',
+          supPhoneLabel: 'No. Telepon',
+          introItems: 'Jenis obat narkotika yang dipesan adalah :',
+          footerIntro: 'Obat narkotika tersebut akan digunakan untuk memenuhi kebutuhan :'
+        };
+        if (spTypeUpper.includes('PSIKOTROPIKA')) {
+          spConfig = {
+            title: 'SURAT PESANAN PSIKOTROPIKA',
+            supNameLabel: 'Nama PBF',
+            supAddrLabel: 'Alamat Lengkap',
+            supPhoneLabel: 'Telp',
+            introItems: 'Jenis obat psikotropika yang dipesan adalah :',
+            footerIntro: 'Obat psikotropika tersebut akan digunakan untuk memenuhi kebutuhan :'
+          };
+        } else if (spTypeUpper.includes('PREKURSOR')) {
+          spConfig = {
+            title: 'SURAT PESANAN PREKURSOR',
+            supNameLabel: 'Nama Perusahaan',
+            supAddrLabel: 'Alamat',
+            supPhoneLabel: 'No. Telepon',
+            introItems: 'Jenis obat prekursor yang dipesan adalah :',
+            footerIntro: 'Obat prekursor tersebut akan digunakan untuk memenuhi kebutuhan :'
+          };
+        } else if (spTypeUpper.includes('OOT')) {
+          spConfig = {
+            title: 'SURAT PESANAN OBAT – OBAT TERTENTU',
+            supNameLabel: 'Nama Sarana',
+            supAddrLabel: 'Alamat Lengkap',
+            supPhoneLabel: 'Telp',
+            introItems: 'Jenis obat - obat tertentu yang dipesan adalah :',
+            footerIntro: 'Obat – obat tertentu tersebut akan digunakan untuk memenuhi kebutuhan :'
+          };
+        }
 
-          ${po.notes ? `<p class="text-[11px] text-slate-600"><strong>Catatan:</strong> ${po.notes}</p>` : ''}
+        const safePoIdSpecial = String(po.id || '').replace(/'/g, "\\'");
+        const rowsHtml = (po.items || []).map((it, idx) => {
+          const qty = Number(it.qtyOrdered || 0);
+          const unitLabel = it.largestUnit || it.smallestUnit || '-';
+          const linkedMaster = (Array.isArray(masterItems) ? masterItems : []).find(
+            m => (it.masterId && m.id === it.masterId) || String(m.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
+          );
+          const zatAktif = String((linkedMaster && linkedMaster.activeIngredient) || it.activeIngredient || it.zatAktif || '').trim() || '-';
+          const hasSavedNote = Object.prototype.hasOwnProperty.call(it, 'printNote') || Object.prototype.hasOwnProperty.call(it, 'keterangan');
+          const ketVal = hasSavedNote ? String(it.printNote ?? it.keterangan ?? '').trim() : numberToTerbilangId(qty);
+          return `
+            <tr>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${idx + 1}.</td>
+              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(it.name)}</td>
+              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(zatAktif)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${escHtml(unitLabel)}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${qty}</td>
+              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">
+                <div class="sp-ket-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-item-idx="${idx}" data-placeholder="Ketik keterangan..." onblur="saveSpPrintNotes('${safePoIdSpecial}', false)">${escHtml(ketVal)}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
 
-          <div class="flex justify-end pt-6">
-            <div class="text-center w-64">
-              <p class="text-[11px]">Pemesan / Apoteker Penanggung Jawab,</p>
-              <div class="h-16"></div>
-              <p class="font-extrabold underline text-slate-900">${settings.apjName}</p>
-              <p class="text-[10px] text-slate-600">SIPA: ${settings.sipa}</p>
+        bodyHtml = `
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;">
+            <div style="width:175px;flex-shrink:0;"></div>
+            <div style="flex:1;text-align:center;">
+              <div style="font-size:13.5px;font-weight:700;text-decoration:underline;">${spConfig.title}</div>
+              <div style="font-size:12.5px;font-weight:700;margin-top:2px;">No SP: ${escHtml(po.poNumber)}</div>
+            </div>
+            <div style="width:175px;flex-shrink:0;text-align:right;font-size:12px;padding-top:1px;">
+              <div class="sp-ket-editable sp-date-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-placeholder="Tanggal (boleh dikosongkan)..." onblur="saveSpPrintNotes('${safePoIdSpecial}', false)" style="display:inline-block;min-width:140px;text-align:right;padding:1px 4px;">${escHtml(printDateVal)}</div>
             </div>
           </div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;margin-bottom:12px;">
+            <tr><td style="width:185px;padding:1px 0;">Yang bertanda tangan dibawah ini</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;"></td></tr>
+            <tr><td style="padding:1px 0;">Nama</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(apjName)}</td></tr>
+            <tr><td style="padding:1px 0;vertical-align:top;">Alamat lengkap</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(pharmAddress)}</td></tr>
+            <tr><td style="padding:1px 0;">Jabatan</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">Apoteker Penanggung Jawab</td></tr>
+          </table>
+
+          <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;margin-bottom:14px;">
+            <tr><td style="width:185px;padding:1px 0;">Mengajukan permohonan Kepada</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;"></td></tr>
+            <tr><td style="padding:1px 0;">${spConfig.supNameLabel}</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(supName)}</td></tr>
+            <tr><td style="padding:1px 0;vertical-align:top;">${spConfig.supAddrLabel}</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(supAddress)}</td></tr>
+            <tr><td style="padding:1px 0;">${spConfig.supPhoneLabel}</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(supPhone)}</td></tr>
+          </table>
+
+          <div style="font-size:12px;margin-bottom:6px;">${spConfig.introItems}</div>
+
+          <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:10px;background:#F2F7FC;border:1px solid #D5E5F4;font-family:'Inter',sans-serif;font-size:11px;color:#334155;">
+            <span>Klik <strong>Tanggal</strong> (kanan atas) atau kolom <strong>Keterangan</strong> untuk mengedit / mengosongkan sebelum mencetak.</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button type="button" onclick="clearSpPrintDate('${safePoIdSpecial}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Tanggal</button>
+              <button type="button" onclick="clearAllSpPrintNotes('${safePoIdSpecial}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Keterangan</button>
+              <button type="button" onclick="saveSpPrintNotes('${safePoIdSpecial}', true)" style="padding:5px 12px;border-radius:8px;background:#3F9B46;color:#ffffff;font-weight:700;font-size:11px;border:none;cursor:pointer;">Simpan Perubahan</button>
+            </div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
+            <thead>
+              <tr>
+                <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:38px;font-weight:700;">No.</th>
+                <th style="border:1px solid #000;padding:4px 8px;text-align:center;font-weight:700;">Nama Barang</th>
+                <th style="border:1px solid #000;padding:4px 8px;text-align:center;font-weight:700;">Zat Aktif</th>
+                <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:78px;font-weight:700;">Satuan</th>
+                <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:68px;font-weight:700;">Jumlah</th>
+                <th style="border:1px solid #000;padding:4px 8px;text-align:center;width:130px;font-weight:700;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+
+          <div style="font-size:12px;margin-bottom:4px;">${spConfig.footerIntro}</div>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;">
+            <tr><td style="width:185px;padding:1px 0;">Nama Sarana</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(pharmName)}</td></tr>
+            <tr><td style="padding:1px 0;vertical-align:top;">Alamat Lengkap</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(pharmAddress)}</td></tr>
+            <tr><td style="padding:1px 0;">Nomor Izin Sarana</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(pharmSia)}</td></tr>
+          </table>
+        `;
+      }
+
+      document.getElementById('print-area').innerHTML = `
+        <div style="font-family:'Times New Roman', Times, serif;color:#000;padding:6px 10px;">
+          ${kopSuratHtml}
+          ${bodyHtml}
+          ${po.notes ? `<div style="font-size:11px;margin-top:10px;"><strong>Catatan:</strong> ${escHtml(po.notes)}</div>` : ''}
+          ${signatureHtml}
         </div>
       `;
       document.getElementById('document-print-modal').classList.remove('hidden');
@@ -16725,12 +17476,59 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       triggerMenuClickAnimation(menuBtn);
     }, { passive: true });
 
+    function playCashRegisterSound() {
+      try {
+        const ctx = warmUpMenuAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // 1. Klik mekanis laci kasir ("cek-")
+        const clickOsc = ctx.createOscillator();
+        const clickGain = ctx.createGain();
+        clickOsc.type = 'triangle';
+        clickOsc.frequency.setValueAtTime(1100, now);
+        clickOsc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+        clickGain.gain.setValueAtTime(0.001, now);
+        clickGain.gain.linearRampToValueAtTime(0.16, now + 0.005);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        clickOsc.connect(clickGain);
+        clickGain.connect(ctx.destination);
+        clickOsc.start(now);
+        clickOsc.stop(now + 0.055);
+
+        // 2. Dering lonceng logam terang ("-ring!") dengan harmonik ganda
+        const bellStart = now + 0.055;
+        const partials = [
+          { freq: 1567.98, gain: 0.14, dur: 0.58 }, // G6
+          { freq: 2093.00, gain: 0.16, dur: 0.65 }, // C7
+          { freq: 3135.96, gain: 0.09, dur: 0.48 }, // G7
+          { freq: 4186.01, gain: 0.06, dur: 0.36 }  // C8
+        ];
+        partials.forEach(p => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(p.freq, bellStart);
+          gain.gain.setValueAtTime(0.001, bellStart);
+          gain.gain.linearRampToValueAtTime(p.gain, bellStart + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0008, bellStart + p.dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(bellStart);
+          osc.stop(bellStart + p.dur + 0.02);
+        });
+      } catch (err) {
+        // Abaikan jika browser membatasi Web Audio API
+      }
+    }
+
     // Ekspos fungsi audio ke global window agar bisa dipanggil dari script non-module (handleLogin, dll.)
     window.warmUpMenuAudio = warmUpMenuAudio;
     window.playLoginSuccessSound = playLoginSuccessSound;
     window.playLoginErrorSound = playLoginErrorSound;
     window.playLogoutSound = playLogoutSound;
     window.playMenuClickSound = playMenuClickSound;
+    window.playCashRegisterSound = playCashRegisterSound;
 
     // Fallback untuk navigasi keyboard (Enter/Space) tanpa ganda saat klik mouse/sentuh
     document.addEventListener('click', function(e) {
