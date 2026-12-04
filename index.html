@@ -601,6 +601,51 @@
         padding-right: 0 !important;
       }
     }
+    /* ==================== PENGATURAN ANIMASI KUSTOM ==================== */
+    body.medika-no-anim-all *,
+    body.medika-no-anim-all *::before,
+    body.medika-no-anim-all *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    body.medika-no-anim-nav .nav-item.menu-click-pop,
+    body.medika-no-anim-nav .nav-item.menu-click-pop .nav-icon-box,
+    body.medika-no-anim-nav .tab-section.tab-enter-anim {
+      animation: none !important;
+    }
+    body.medika-no-anim-nav .sidebar-nav-btn,
+    body.medika-no-anim-nav .sidebar-nav-btn .nav-icon-box,
+    body.medika-no-anim-nav header .nav-item {
+      transition: none !important;
+      transform: none !important;
+    }
+    body.medika-no-anim-auth .login-card-shell,
+    body.medika-no-anim-auth .login-stagger-1,
+    body.medika-no-anim-auth .login-stagger-2,
+    body.medika-no-anim-auth .login-stagger-3,
+    body.medika-no-anim-auth .login-stagger-4,
+    body.medika-no-anim-auth .login-shake,
+    body.medika-no-anim-auth .login-error-pop,
+    body.medika-no-anim-auth .login-card-exit,
+    body.medika-no-anim-auth .login-screen-exit,
+    body.medika-no-anim-auth .login-screen-reenter,
+    body.medika-no-anim-auth .app-shell-enter,
+    body.medika-no-anim-auth .app-shell-exit,
+    body.medika-no-anim-auth #login-success-overlay,
+    body.medika-no-anim-auth #login-success-overlay *,
+    body.medika-no-anim-auth #logout-transition-overlay,
+    body.medika-no-anim-auth #logout-transition-overlay * {
+      animation: none !important;
+      transition: none !important;
+    }
+    body.medika-no-anim-ambient .login-orb,
+    body.medika-no-anim-ambient .login-top-accent,
+    body.medika-no-anim-ambient .login-logo-ring,
+    body.medika-no-anim-ambient .login-logo-ring::before,
+    body.medika-no-anim-ambient .animate-pulse,
+    body.medika-no-anim-ambient .animate-spin {
+      animation: none !important;
+    }
   </style>
   <style id="dynamic-theme-style"></style>
   <style id="menu-element-colors-style">
@@ -959,7 +1004,7 @@
             <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-4 ring-emerald-400/25 shrink-0"></div>
             <div class="min-w-0 flex-1">
               <p id="sidebar-user-name" class="text-xs font-bold leading-snug break-words">Pemilik Apotek</p>
-              <p id="current-user-role" class="text-[10px] text-[#7FD486] font-medium leading-tight mt-0.5">Pemilik Apotek (Owner)</p>
+              <p id="current-user-role" class="text-[10px] text-[#7FD486] font-medium leading-tight mt-0.5">Developer</p>
             </div>
           </div>
         </div>
@@ -1455,7 +1500,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <h4 class="text-xs font-extrabold text-[#124E96] uppercase tracking-wider">Riwayat Pendapatan Input</h4>
-                <span id="shift-history-access-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F4EA] text-[#124E96]">Hanya Pemilik</span>
+                <span id="shift-history-access-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F4EA] text-[#124E96]">Hanya Developer</span>
               </div>
               <button id="btn-config-shift-history-access" type="button" onclick="toggleShiftHistoryAccessPanel()"
                 class="hidden px-3 py-1 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
@@ -1466,7 +1511,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p class="font-extrabold text-[#124E96]">Pengaturan Akses Lihat Riwayat Pendapatan Input</p>
-                  <p class="text-[10.5px] text-slate-500">Centang akun yang diizinkan melihat tabel riwayat &amp; mencetak rekonsiliasi pendapatan shift (Pemilik selalu memiliki akses).</p>
+                  <p class="text-[10.5px] text-slate-500">Centang akun yang diizinkan melihat tabel riwayat &amp; mencetak rekonsiliasi pendapatan shift (Developer selalu memiliki akses).</p>
                 </div>
                 <button type="button" onclick="toggleShiftHistoryAccessPanel(false)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[10.5px] font-bold text-slate-600">Tutup</button>
               </div>
@@ -3552,7 +3597,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <h3 class="text-sm font-extrabold text-[#124E96]">4. Database &amp; Isolasi Apotek (Multi-Apotek)</h3>
                 <div class="flex items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96]">Khusus Pemilik</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96]">Khusus Developer</span>
                   <span id="set-tenant-status-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F4EA] text-[#15803D]">Terisolasi</span>
                 </div>
               </div>
@@ -3640,6 +3685,115 @@
                   </button>
                 </div>
               </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-4">
+              <div class="border-b border-slate-100 pb-3.5 space-y-3">
+                <div>
+                  <h3 class="text-sm font-extrabold text-[#124E96]">5. Pengaturan Animasi &amp; Suara (Sound) Aplikasi</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Atur seluruh efek suara dan animasi di aplikasi sesuai kenyamanan operasional apotek</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                  <button type="button" onclick="applyMediaPreset('all')" class="px-3 py-1.5 rounded-xl bg-[#EBF3FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] font-bold transition-colors cursor-pointer">Aktifkan Semua</button>
+                  <button type="button" onclick="applyMediaPreset('silent')" class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold transition-colors cursor-pointer">Mode Hening</button>
+                  <button type="button" onclick="applyMediaPreset('light')" class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold transition-colors cursor-pointer">Mode Ringan</button>
+                  <button type="button" onclick="applyMediaPreset('off')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold transition-colors cursor-pointer">Matikan Semua</button>
+                </div>
+              </div>
+
+              <!-- Blok Pengaturan Suara (Sound) -->
+              <div class="rounded-2xl bg-[#F2F7FC]/75 border border-[#D5E5F4] p-4 space-y-3.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#D5E5F4]">
+                  <label class="inline-flex items-center gap-2.5 cursor-pointer font-extrabold text-[#124E96]">
+                    <input id="media-sound-enabled" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96]" />
+                    <span>Aktifkan Suara (Sound) Aplikasi</span>
+                  </label>
+                  <span id="media-sound-status-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4EA] text-[#15803D]">Suara Aktif</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <label for="media-sound-volume" class="font-bold text-slate-700 whitespace-nowrap shrink-0">
+                    Volume Suara: <span id="media-sound-volume-label" class="font-extrabold text-[#124E96]">100%</span>
+                  </label>
+                  <input id="media-sound-volume" type="range" min="0" max="100" step="5" value="100"
+                    oninput="onMediaConfigInputChange()"
+                    class="flex-1 accent-[#124E96] cursor-pointer" />
+                  <button type="button" onclick="testMediaSound('volume')"
+                    class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#EBF3FC] border border-[#D5E5F4] text-[11px] font-extrabold text-[#124E96] shrink-0 transition-colors cursor-pointer">
+                    Tes Volume
+                  </button>
+                </div>
+
+                <div id="media-sound-sub-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
+                      <input id="media-sound-menu" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
+                      <span class="truncate">Bunyi Klik Menu Navigasi</span>
+                    </label>
+                    <button type="button" onclick="testMediaSound('menu')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[11px] font-extrabold text-[#124E96] shrink-0 transition-colors cursor-pointer">Tes</button>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
+                      <input id="media-sound-cashier" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
+                      <span class="truncate">Bunyi Cekring Pembayaran</span>
+                    </label>
+                    <button type="button" onclick="testMediaSound('cashier')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[11px] font-extrabold text-[#124E96] shrink-0 transition-colors cursor-pointer">Tes</button>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
+                      <input id="media-sound-login-success" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
+                      <span class="truncate">Bunyi Berhasil Masuk (Login)</span>
+                    </label>
+                    <button type="button" onclick="testMediaSound('login_success')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[11px] font-extrabold text-[#124E96] shrink-0 transition-colors cursor-pointer">Tes</button>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
+                      <input id="media-sound-login-error" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
+                      <span class="truncate">Bunyi Gagal Masuk (Error)</span>
+                    </label>
+                    <button type="button" onclick="testMediaSound('login_error')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[11px] font-extrabold text-[#124E96] shrink-0 transition-colors cursor-pointer">Tes</button>
+                  </div>
+
+                  <div class="sm:col-span-2 flex items-center justify-between gap-2 bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5">
+                    <label class="inline-flex items-center gap-2 cursor-pointer text-slate-700 font-semibold min-w-0">
+                      <input id="media-sound-logout" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
+                      <span class="truncate">Bunyi Keluar dari Sistem (Logout)</span>
+                    </label>
+                    <button type="button" onclick="testMediaSound('logout')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[11px] font-extrabold text-[#124E96] shrink-0 transition-colors cursor-pointer">Tes</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Blok Pengaturan Animasi -->
+              <div class="rounded-2xl bg-[#F2F7FC]/75 border border-[#D5E5F4] p-4 space-y-3 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#D5E5F4]">
+                  <label class="inline-flex items-center gap-2.5 cursor-pointer font-extrabold text-[#124E96]">
+                    <input id="media-anim-enabled" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96]" />
+                    <span>Aktifkan Animasi Aplikasi</span>
+                  </label>
+                  <span id="media-anim-status-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4EA] text-[#15803D]">Animasi Aktif</span>
+                </div>
+
+                <div id="media-anim-sub-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
+                  <label class="flex items-center gap-2.5 cursor-pointer bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5 text-slate-700 font-semibold">
+                    <input id="media-anim-nav" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
+                    <span>Animasi Klik Menu &amp; Transisi Halaman</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 cursor-pointer bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5 text-slate-700 font-semibold">
+                    <input id="media-anim-auth" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
+                    <span>Animasi Masuk (Login) &amp; Keluar (Logout)</span>
+                  </label>
+                  <label class="sm:col-span-2 flex items-center gap-2.5 cursor-pointer bg-white rounded-xl border border-[#D5E5F4] px-3 py-2.5 text-slate-700 font-semibold">
+                    <input id="media-anim-ambient" type="checkbox" checked onchange="onMediaConfigInputChange()" class="rounded text-[#124E96] w-4 h-4 accent-[#124E96] shrink-0" />
+                    <span>Animasi Latar Login, Logo &amp; Indikator Aktif</span>
+                  </label>
+                </div>
+              </div>
+
+              <p class="text-[10.5px] text-slate-500">Perubahan langsung aktif saat diubah. Klik <strong>Simpan Semua Pengaturan</strong> di bawah agar tersimpan permanen ke database apotek.</p>
             </div>
 
             <button type="submit" class="px-6 py-3 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold shadow-sm flex items-center gap-2">
@@ -4208,7 +4362,7 @@
                 <option value="admin">Kepala Shift / Admin</option>
                 <option value="kasir">Kasir</option>
                 <option value="gudang">Admin Gudang</option>
-                <option value="owner">Pemilik (Owner — Akses Penuh)</option>
+                <option value="owner">Developer (Akses Penuh)</option>
               </select>
               <button type="button" id="btn-add-user-role" onclick="toggleManualUserRoleInput()" title="Tambah tipe akun baru secara manual"
                 class="px-3 py-2 rounded-xl bg-[#E6F4EA] hover:bg-[#7FD486]/45 border border-[#7FD486]/70 text-[#124E96] text-xs font-bold shrink-0 transition-colors cursor-pointer">
@@ -4228,7 +4382,7 @@
                 Batal
               </button>
             </div>
-            <p id="usr-role-hint" class="text-[10.5px] text-slate-500">Tipe selain Pemilik mengikuti hak akses menu yang dicentang di bawah.</p>
+            <p id="usr-role-hint" class="text-[10.5px] text-slate-500">Tipe selain Developer mengikuti hak akses menu yang dicentang di bawah.</p>
           </div>
         </div>
 
@@ -4961,7 +5115,7 @@
         {
           id: 'usr-owner',
           name: 'Pemilik Apotek',
-          title: 'Pemilik Apotek (Owner)',
+          title: 'Developer',
           username: 'admin',
           password: '12345',
           role: 'owner',
@@ -5355,7 +5509,7 @@
           successSub.textContent = `Selamat datang, ${found.name}`;
         }
         if (successMeta) {
-          const roleText = found.title || (found.role === 'owner' ? 'Owner Apotek' : 'Karyawan Apotek');
+          const roleText = found.title || (found.role === 'owner' ? 'Developer' : 'Karyawan Apotek');
           const pharmText = (typeof settings !== 'undefined' && settings && settings.pharmacyName) ? settings.pharmacyName : 'MedikaOne';
           successMeta.textContent = `${roleText} • ${pharmText}`;
         }
@@ -5604,7 +5758,214 @@
       safeRefreshIcons();
     }
 
+    function getDefaultMediaConfig() {
+      return {
+        soundEnabled: true,
+        soundVolume: 100,
+        soundMenuClick: true,
+        soundCashRegister: true,
+        soundLoginSuccess: true,
+        soundLoginError: true,
+        soundLogout: true,
+        animEnabled: true,
+        animNavigation: true,
+        animAuth: true,
+        animAmbient: true
+      };
+    }
+
+    function getActiveMediaConfig() {
+      const def = getDefaultMediaConfig();
+      const raw = (settings && settings.mediaConfig && typeof settings.mediaConfig === 'object') ? settings.mediaConfig : {};
+      const vol = Number(raw.soundVolume);
+      const legacyAuth = raw.soundAuth !== false;
+      return {
+        soundEnabled: raw.soundEnabled !== false,
+        soundVolume: Number.isFinite(vol) ? Math.min(100, Math.max(0, vol)) : def.soundVolume,
+        soundMenuClick: raw.soundMenuClick !== false,
+        soundCashRegister: raw.soundCashRegister !== false,
+        soundLoginSuccess: raw.soundLoginSuccess !== undefined ? Boolean(raw.soundLoginSuccess) : legacyAuth,
+        soundLoginError: raw.soundLoginError !== undefined ? Boolean(raw.soundLoginError) : legacyAuth,
+        soundLogout: raw.soundLogout !== undefined ? Boolean(raw.soundLogout) : legacyAuth,
+        animEnabled: raw.animEnabled !== false,
+        animNavigation: raw.animNavigation !== false,
+        animAuth: raw.animAuth !== false,
+        animAmbient: raw.animAmbient !== false
+      };
+    }
+
+    function applyMediaPreferences(cfgOverride) {
+      const cfg = cfgOverride || getActiveMediaConfig();
+      window._medikaMediaConfig = cfg;
+      if (!document.body) return;
+      document.body.classList.toggle('medika-no-anim-all', !cfg.animEnabled);
+      document.body.classList.toggle('medika-no-anim-nav', !cfg.animEnabled || !cfg.animNavigation);
+      document.body.classList.toggle('medika-no-anim-auth', !cfg.animEnabled || !cfg.animAuth);
+      document.body.classList.toggle('medika-no-anim-ambient', !cfg.animEnabled || !cfg.animAmbient);
+    }
+
+    function readMediaConfigFromForm() {
+      const isChk = (id, fallback = true) => {
+        const el = document.getElementById(id);
+        return el ? Boolean(el.checked) : fallback;
+      };
+      const volEl = document.getElementById('media-sound-volume');
+      const vol = volEl ? Math.min(100, Math.max(0, Number(volEl.value || 0))) : 100;
+      return {
+        soundEnabled: isChk('media-sound-enabled', true),
+        soundVolume: vol,
+        soundMenuClick: isChk('media-sound-menu', true),
+        soundCashRegister: isChk('media-sound-cashier', true),
+        soundLoginSuccess: isChk('media-sound-login-success', true),
+        soundLoginError: isChk('media-sound-login-error', true),
+        soundLogout: isChk('media-sound-logout', true),
+        animEnabled: isChk('media-anim-enabled', true),
+        animNavigation: isChk('media-anim-nav', true),
+        animAuth: isChk('media-anim-auth', true),
+        animAmbient: isChk('media-anim-ambient', true)
+      };
+    }
+
+    function syncMediaConfigToForm(cfgOverride) {
+      const cfg = cfgOverride || getActiveMediaConfig();
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+      setChk('media-sound-enabled', cfg.soundEnabled);
+      setChk('media-sound-menu', cfg.soundMenuClick);
+      setChk('media-sound-cashier', cfg.soundCashRegister);
+      setChk('media-sound-login-success', cfg.soundLoginSuccess);
+      setChk('media-sound-login-error', cfg.soundLoginError);
+      setChk('media-sound-logout', cfg.soundLogout);
+      setChk('media-anim-enabled', cfg.animEnabled);
+      setChk('media-anim-nav', cfg.animNavigation);
+      setChk('media-anim-auth', cfg.animAuth);
+      setChk('media-anim-ambient', cfg.animAmbient);
+
+      const volEl = document.getElementById('media-sound-volume');
+      if (volEl) volEl.value = cfg.soundVolume;
+      const volLabel = document.getElementById('media-sound-volume-label');
+      if (volLabel) volLabel.textContent = `${cfg.soundVolume}%`;
+
+      const soundBadge = document.getElementById('media-sound-status-badge');
+      if (soundBadge) {
+        soundBadge.textContent = cfg.soundEnabled ? 'Suara Aktif' : 'Suara Nonaktif';
+        soundBadge.className = cfg.soundEnabled
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4EA] text-[#15803D]'
+          : 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700';
+      }
+
+      const animBadge = document.getElementById('media-anim-status-badge');
+      if (animBadge) {
+        animBadge.textContent = cfg.animEnabled ? 'Animasi Aktif' : 'Animasi Nonaktif';
+        animBadge.className = cfg.animEnabled
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#E6F4EA] text-[#15803D]'
+          : 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700';
+      }
+
+      const soundSub = document.getElementById('media-sound-sub-wrap');
+      if (soundSub) soundSub.classList.toggle('opacity-50', !cfg.soundEnabled);
+      const animSub = document.getElementById('media-anim-sub-wrap');
+      if (animSub) animSub.classList.toggle('opacity-50', !cfg.animEnabled);
+    }
+
+    function onMediaConfigInputChange() {
+      const cfg = readMediaConfigFromForm();
+      syncMediaConfigToForm(cfg);
+      applyMediaPreferences(cfg);
+    }
+
+    function applyMediaPreset(preset) {
+      const current = readMediaConfigFromForm();
+      let next = getDefaultMediaConfig();
+      let msg = 'Semua suara dan animasi diaktifkan.';
+
+      if (preset === 'all') {
+        next = { ...getDefaultMediaConfig(), soundVolume: current.soundVolume > 0 ? current.soundVolume : 100 };
+        msg = 'Semua suara dan animasi diaktifkan.';
+      } else if (preset === 'silent') {
+        next = {
+          ...getDefaultMediaConfig(),
+          soundEnabled: false,
+          soundVolume: current.soundVolume,
+          animEnabled: true,
+          animNavigation: true,
+          animAuth: true,
+          animAmbient: true
+        };
+        msg = 'Mode Hening aktif (suara dimatikan, animasi tetap aktif).';
+      } else if (preset === 'light') {
+        next = {
+          ...getDefaultMediaConfig(),
+          soundEnabled: true,
+          soundVolume: current.soundVolume > 0 ? current.soundVolume : 100,
+          soundMenuClick: true,
+          soundCashRegister: true,
+          soundLoginSuccess: false,
+          soundLoginError: true,
+          soundLogout: false,
+          animEnabled: false,
+          animNavigation: false,
+          animAuth: false,
+          animAmbient: false
+        };
+        msg = 'Mode Ringan aktif (animasi dimatikan agar performa lebih ringan).';
+      } else if (preset === 'off') {
+        next = {
+          ...getDefaultMediaConfig(),
+          soundEnabled: false,
+          soundVolume: current.soundVolume,
+          soundMenuClick: false,
+          soundCashRegister: false,
+          soundLoginSuccess: false,
+          soundLoginError: false,
+          soundLogout: false,
+          animEnabled: false,
+          animNavigation: false,
+          animAuth: false,
+          animAmbient: false
+        };
+        msg = 'Semua suara dan animasi dimatikan.';
+      }
+
+      syncMediaConfigToForm(next);
+      applyMediaPreferences(next);
+      showToast(msg + ' Klik Simpan Semua Pengaturan untuk menyimpan permanen.', 'info');
+    }
+
+    function testMediaSound(type) {
+      const cfg = readMediaConfigFromForm();
+      applyMediaPreferences(cfg);
+      if (!cfg.soundEnabled || cfg.soundVolume <= 0) {
+        showToast('Suara sedang nonaktif atau volume 0%. Aktifkan suara terlebih dahulu untuk mengetes.', 'warning');
+        return;
+      }
+      if (type === 'volume') {
+        if (typeof window.playCashRegisterSound === 'function') {
+          window.playCashRegisterSound(true);
+        } else if (typeof window.playMenuClickSound === 'function') {
+          window.playMenuClickSound(true);
+        }
+        return;
+      }
+      if (type === 'menu' && typeof window.playMenuClickSound === 'function') {
+        if (!cfg.soundMenuClick) { showToast('Bunyi Klik Menu Navigasi sedang dinonaktifkan.', 'warning'); return; }
+        window.playMenuClickSound();
+      } else if (type === 'cashier' && typeof window.playCashRegisterSound === 'function') {
+        if (!cfg.soundCashRegister) { showToast('Bunyi Cekring Pembayaran sedang dinonaktifkan.', 'warning'); return; }
+        window.playCashRegisterSound();
+      } else if (type === 'login_success' && typeof window.playLoginSuccessSound === 'function') {
+        if (!cfg.soundLoginSuccess) { showToast('Bunyi Berhasil Masuk (Login) sedang dinonaktifkan.', 'warning'); return; }
+        window.playLoginSuccessSound();
+      } else if (type === 'login_error' && typeof window.playLoginErrorSound === 'function') {
+        if (!cfg.soundLoginError) { showToast('Bunyi Gagal Masuk (Error) sedang dinonaktifkan.', 'warning'); return; }
+        window.playLoginErrorSound();
+      } else if (type === 'logout' && typeof window.playLogoutSound === 'function') {
+        if (!cfg.soundLogout) { showToast('Bunyi Keluar dari Sistem (Logout) sedang dinonaktifkan.', 'warning'); return; }
+        window.playLogoutSound();
+      }
+    }
+
     function applyBranding() {
+      applyMediaPreferences();
       const name = settings.pharmacyName || 'MedikaOne';
       const fullTitle = formatPharmacyTitle(name);
       const apj = settings.apjName || 'apt. Diah Suci Ramadhani, S.Farm';
@@ -13260,8 +13621,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         u.permissions.includes('shift_history')
       ).length;
       badge.textContent = extraViewers > 0
-        ? `Pemilik + ${extraViewers} Akun`
-        : 'Hanya Pemilik';
+        ? `Developer + ${extraViewers} Akun`
+        : 'Hanya Developer';
     }
 
     function toggleShiftHistoryAccessPanel(forceState = null) {
@@ -15157,7 +15518,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
     // ==================== PENGGUNA & HAK AKSES ====================
     const ACCOUNT_ROLE_META = {
-      owner: { label: 'Pemilik', cls: 'bg-[#E6F4EA] text-[#124E96]' },
+      owner: { label: 'Developer', cls: 'bg-[#E6F4EA] text-[#124E96]' },
       apoteker: { label: 'Apoteker', cls: 'bg-sky-100 text-sky-800' },
       dokter: { label: 'Dokter', cls: 'bg-emerald-100 text-emerald-800' },
       admin: { label: 'Kepala Shift / Admin', cls: 'bg-purple-100 text-purple-800' },
@@ -15185,7 +15546,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       return [
         ...defaultsBeforeOwner,
         ...customs,
-        { value: 'owner', label: 'Pemilik (Owner — Akses Penuh)' }
+        { value: 'owner', label: 'Developer (Akses Penuh)' }
       ];
     }
 
@@ -15483,9 +15844,9 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
       if (isOwner) {
         setAllUserPermCheckboxes(true);
-        if (hintEl) hintEl.textContent = 'Tipe Pemilik (Owner) otomatis memiliki akses penuh ke seluruh menu, pengaturan, dan database.';
+        if (hintEl) hintEl.textContent = 'Tipe Developer otomatis memiliki akses penuh ke seluruh menu, pengaturan, dan database.';
       } else {
-        if (hintEl) hintEl.textContent = 'Tipe selain Pemilik mengikuti hak akses menu yang dicentang di bawah.';
+        if (hintEl) hintEl.textContent = 'Tipe selain Developer mengikuti hak akses menu yang dicentang di bawah.';
       }
     }
 
@@ -15620,7 +15981,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
       const ownerCount = users.filter(x => String(x.role || '').toLowerCase() === 'owner').length;
       if (target.id === 'usr-owner' || (currentUser && currentUser.id === target.id) || (String(target.role || '').toLowerCase() === 'owner' && ownerCount <= 1)) {
-        showToast('Akun Pemilik Utama atau akun yang sedang login tidak dapat dihapus.', 'warning');
+        showToast('Akun Developer Utama atau akun yang sedang login tidak dapat dihapus.', 'warning');
         return;
       }
 
@@ -16245,6 +16606,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       setChk('rc-show-cashier', rc.showCashier);
       setChk('rc-show-footer', rc.showFooter);
 
+      syncMediaConfigToForm();
       updateMarginSimulation();
       updateSpecialDiscountSimulation();
       updateSettingsPreview();
@@ -16502,6 +16864,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         ppnRate: Math.max(0, Number(document.getElementById('set-ppn').value || 0)),
         footerText: document.getElementById('set-footer').value.trim(),
         receiptConfig: readReceiptConfigFromForm(),
+        mediaConfig: readMediaConfigFromForm(),
         customCategories: Array.isArray(settings.customCategories) ? settings.customCategories : []
       };
       saveState(STORAGE_KEYS.SETTINGS, settings);
@@ -17367,8 +17730,32 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     window.addEventListener('pointerdown', warmUpMenuAudio, { once: true, passive: true });
     window.addEventListener('keydown', warmUpMenuAudio, { once: true, passive: true });
 
-    function playLoginSuccessSound() {
+    function getMedikaSoundVolumeFactor(category, ignoreSubToggle = false) {
+      const cfg = window._medikaMediaConfig || {
+        soundEnabled: true,
+        soundVolume: 100,
+        soundMenuClick: true,
+        soundCashRegister: true,
+        soundLoginSuccess: true,
+        soundLoginError: true,
+        soundLogout: true
+      };
+      if (!cfg.soundEnabled) return 0;
+      const vol = Math.min(100, Math.max(0, Number(cfg.soundVolume ?? 100))) / 100;
+      if (vol <= 0) return 0;
+      if (ignoreSubToggle) return vol;
+      if (category === 'menu' && !cfg.soundMenuClick) return 0;
+      if (category === 'cashier' && !cfg.soundCashRegister) return 0;
+      if (category === 'login_success' && !cfg.soundLoginSuccess) return 0;
+      if (category === 'login_error' && !cfg.soundLoginError) return 0;
+      if (category === 'logout' && !cfg.soundLogout) return 0;
+      return vol;
+    }
+
+    function playLoginSuccessSound(forceIgnoreSub = false) {
       try {
+        const vol = getMedikaSoundVolumeFactor('login_success', forceIgnoreSub);
+        if (vol <= 0) return;
         const ctx = warmUpMenuAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
@@ -17380,7 +17767,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, start);
           gain.gain.setValueAtTime(0.001, start);
-          gain.gain.linearRampToValueAtTime(idx === notes.length - 1 ? 0.14 : 0.11, start + 0.012);
+          gain.gain.linearRampToValueAtTime(Math.max(0.002, (idx === notes.length - 1 ? 0.14 : 0.11) * vol), start + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.001, start + (idx === notes.length - 1 ? 0.28 : 0.16));
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -17390,8 +17777,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       } catch (err) {}
     }
 
-    function playLogoutSound() {
+    function playLogoutSound(forceIgnoreSub = false) {
       try {
+        const vol = getMedikaSoundVolumeFactor('logout', forceIgnoreSub);
+        if (vol <= 0) return;
         const ctx = warmUpMenuAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
@@ -17403,7 +17792,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           osc.type = idx === notes.length - 1 ? 'triangle' : 'sine';
           osc.frequency.setValueAtTime(freq, start);
           gain.gain.setValueAtTime(0.001, start);
-          gain.gain.linearRampToValueAtTime(idx === notes.length - 1 ? 0.13 : 0.1, start + 0.012);
+          gain.gain.linearRampToValueAtTime(Math.max(0.002, (idx === notes.length - 1 ? 0.13 : 0.1) * vol), start + 0.012);
           gain.gain.exponentialRampToValueAtTime(0.001, start + (idx === notes.length - 1 ? 0.3 : 0.16));
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -17413,8 +17802,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       } catch (err) {}
     }
 
-    function playLoginErrorSound() {
+    function playLoginErrorSound(forceIgnoreSub = false) {
       try {
+        const vol = getMedikaSoundVolumeFactor('login_error', forceIgnoreSub);
+        if (vol <= 0) return;
         const ctx = warmUpMenuAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
@@ -17424,7 +17815,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         osc.frequency.setValueAtTime(220, now);
         osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.12, now + 0.01);
+        gain.gain.linearRampToValueAtTime(Math.max(0.002, 0.12 * vol), now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -17433,8 +17824,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       } catch (err) {}
     }
 
-    function playMenuClickSound() {
+    function playMenuClickSound(forceIgnoreSub = false) {
       try {
+        const vol = getMedikaSoundVolumeFactor('menu', forceIgnoreSub);
+        if (vol <= 0) return;
         const ctx = warmUpMenuAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
@@ -17446,7 +17839,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         osc.frequency.exponentialRampToValueAtTime(380, now + 0.032);
 
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.13, now + 0.004);
+        gain.gain.linearRampToValueAtTime(Math.max(0.002, 0.13 * vol), now + 0.004);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
 
         osc.connect(gain);
@@ -17461,6 +17854,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
     function triggerMenuClickAnimation(btn) {
       if (!btn) return;
+      const cfg = window._medikaMediaConfig;
+      if (cfg && (!cfg.animEnabled || !cfg.animNavigation)) return;
       btn.classList.remove('menu-click-pop');
       requestAnimationFrame(() => {
         btn.classList.add('menu-click-pop');
@@ -17476,8 +17871,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       triggerMenuClickAnimation(menuBtn);
     }, { passive: true });
 
-    function playCashRegisterSound() {
+    function playCashRegisterSound(forceIgnoreSub = false) {
       try {
+        const vol = getMedikaSoundVolumeFactor('cashier', forceIgnoreSub);
+        if (vol <= 0) return;
         const ctx = warmUpMenuAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
@@ -17489,7 +17886,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         clickOsc.frequency.setValueAtTime(1100, now);
         clickOsc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
         clickGain.gain.setValueAtTime(0.001, now);
-        clickGain.gain.linearRampToValueAtTime(0.16, now + 0.005);
+        clickGain.gain.linearRampToValueAtTime(Math.max(0.002, 0.16 * vol), now + 0.005);
         clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
         clickOsc.connect(clickGain);
         clickGain.connect(ctx.destination);
@@ -17510,7 +17907,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           osc.type = 'sine';
           osc.frequency.setValueAtTime(p.freq, bellStart);
           gain.gain.setValueAtTime(0.001, bellStart);
-          gain.gain.linearRampToValueAtTime(p.gain, bellStart + 0.006);
+          gain.gain.linearRampToValueAtTime(Math.max(0.002, p.gain * vol), bellStart + 0.006);
           gain.gain.exponentialRampToValueAtTime(0.0008, bellStart + p.dur);
           osc.connect(gain);
           gain.connect(ctx.destination);
