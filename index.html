@@ -519,7 +519,59 @@
       font-style: italic;
       font-size: 11px;
     }
+    .sp-print-sheet {
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      min-height: 265mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .sp-print-sheet.sp-paper-f4 {
+      min-height: 302mm;
+    }
+    .sp-print-sheet:last-child {
+      margin-bottom: 0;
+    }
+    .sp-sheet-main {
+      flex: 1 1 auto;
+    }
+    .sp-sheet-footer {
+      flex-shrink: 0;
+      margin-top: 16px;
+    }
     @media print {
+      .sp-print-sheet {
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        min-height: 270mm !important;
+        height: 270mm !important;
+        max-height: 272mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        overflow: hidden !important;
+      }
+      .sp-print-sheet.sp-paper-f4 {
+        min-height: 304mm !important;
+        height: 304mm !important;
+        max-height: 306mm !important;
+      }
+      .sp-print-sheet:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
       .sp-ket-editable, .sp-ket-editable:hover, .sp-ket-editable:focus {
         background: transparent !important;
         box-shadow: none !important;
@@ -648,6 +700,7 @@
     }
   </style>
   <style id="dynamic-theme-style"></style>
+  <style id="sp-dynamic-page-style"></style>
   <style id="menu-element-colors-style">
     #tab-pos .page-header-icon { color: #059669 !important; }
     #tab-shift .page-header-icon { color: #0284C7 !important; }
@@ -7358,6 +7411,8 @@ function renderDashboardCharts() {
     }
 
     function closePrintModal() {
+      const spPageStyle = document.getElementById('sp-dynamic-page-style');
+      if (spPageStyle) spPageStyle.textContent = '';
       if (pendingCheckoutDraft) {
         pendingCheckoutDraft = null;
         showToast('Konfirmasi pembayaran ditutup. Data belum disimpan ke Riwayat Transaksi.', 'info');
@@ -7369,7 +7424,7 @@ function renderDashboardCharts() {
 
     function preparePrintRepeatingKop() {
       const printArea = document.getElementById('print-area');
-      if (!printArea || printArea.querySelector('table.print-repeat-layout')) return;
+      if (!printArea || printArea.querySelector('.sp-multi-sheet-container') || printArea.querySelector('table.print-repeat-layout')) return;
       const kopEl = printArea.querySelector('.print-kop-header');
       if (!kopEl) return;
 
@@ -9854,18 +9909,44 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
       }).join('');
     }
 
-    function saveSpPrintNotes(poId, showFeedback = true) {
+    function syncSpPrintDateAcrossSheets(sourceEl) {
+      if (!sourceEl) return;
+      const val = (sourceEl.innerText || '').replace(/\r?\n/g, ' ').trim();
+      document.querySelectorAll('#print-area .sp-date-editable').forEach(el => {
+        if (el !== sourceEl) el.innerText = val;
+      });
+    }
+
+    function saveSpPrintNotes(poId, showFeedback = true, sourceDateEl = null) {
       const po = purchaseOrders.find(x => x.id === poId);
       if (!po || !Array.isArray(po.items)) return;
       let changed = false;
 
-      const dateEl = document.querySelector('#print-area .sp-date-editable');
+      if (sourceDateEl) syncSpPrintDateAcrossSheets(sourceDateEl);
+      const dateEl = sourceDateEl || document.querySelector('#print-area .sp-date-editable');
       if (dateEl) {
         const dateVal = (dateEl.innerText || '').replace(/\r?\n/g, ' ').trim();
         if (!Object.prototype.hasOwnProperty.call(po, 'printDate') || String(po.printDate ?? '') !== dateVal) {
           po.printDate = dateVal;
           changed = true;
         }
+      }
+
+      const numCells = document.querySelectorAll('#print-area .sp-num-editable[data-sheet-idx]');
+      if (numCells.length > 0) {
+        if (!po.sheetPoNumbers || typeof po.sheetPoNumbers !== 'object') {
+          po.sheetPoNumbers = {};
+        }
+        numCells.forEach(numEl => {
+          const sIdx = String(numEl.getAttribute('data-sheet-idx') ?? '');
+          if (sIdx !== '') {
+            const numVal = (numEl.innerText || '').replace(/\r?\n/g, ' ').trim();
+            if (String(po.sheetPoNumbers[sIdx] ?? '') !== numVal) {
+              po.sheetPoNumbers[sIdx] = numVal;
+              changed = true;
+            }
+          }
+        });
       }
 
       const cells = document.querySelectorAll('#print-area .sp-ket-editable[data-item-idx]');
@@ -9883,16 +9964,15 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
       if (changed || showFeedback) {
         saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
         if (showFeedback) {
-          showToast('Tanggal & keterangan pada Surat Pesanan berhasil disimpan.');
+          showToast('No. Surat, tanggal & keterangan pada Surat Pesanan berhasil disimpan.');
         }
       }
     }
 
     function clearSpPrintDate(poId) {
-      const dateEl = document.querySelector('#print-area .sp-date-editable');
-      if (dateEl) {
-        dateEl.innerText = '';
-      }
+      document.querySelectorAll('#print-area .sp-date-editable').forEach(el => {
+        el.innerText = '';
+      });
       saveSpPrintNotes(poId, false);
       showToast('Tanggal pada Surat Pesanan dikosongkan.');
     }
@@ -9941,7 +10021,39 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
       return `${d} ${months[mIdx]} ${y}`;
     }
 
-    function openSpPrintModal(po) {
+    let _activeSpPrintPoId = null;
+    let _activeSpPerSheetMode = 'AUTO';
+    let _activeSpPaperSize = 'A4';
+
+    function applySpPagePrintStyle(paperSize) {
+      const styleEl = document.getElementById('sp-dynamic-page-style');
+      if (!styleEl) return;
+      if (paperSize === 'F4') {
+        styleEl.textContent = '@media print { @page { size: 215mm 330mm; margin: 12mm; } }';
+      } else {
+        styleEl.textContent = '@media print { @page { size: A4 portrait; margin: 12mm; } }';
+      }
+    }
+
+    function changeSpPaperSize(poId, paperVal) {
+      saveSpPrintNotes(poId, false);
+      _activeSpPaperSize = (paperVal === 'F4') ? 'F4' : 'A4';
+      const po = purchaseOrders.find(x => x.id === poId);
+      if (po) openSpPrintModal(po, _activeSpPerSheetMode, _activeSpPaperSize);
+    }
+
+    function changeSpItemsPerSheet(poId, modeVal) {
+      saveSpPrintNotes(poId, false);
+      _activeSpPerSheetMode = modeVal || 'AUTO';
+      const po = purchaseOrders.find(x => x.id === poId);
+      if (po) openSpPrintModal(po, _activeSpPerSheetMode, _activeSpPaperSize);
+    }
+
+    function openSpPrintModal(po, perSheetMode = 'AUTO', paperSize = _activeSpPaperSize || 'A4') {
+      _activeSpPrintPoId = po.id || null;
+      _activeSpPerSheetMode = perSheetMode || 'AUTO';
+      _activeSpPaperSize = (paperSize === 'F4') ? 'F4' : 'A4';
+      applySpPagePrintStyle(_activeSpPaperSize);
       document.getElementById('print-modal-title').textContent = `Surat Pesanan — ${po.poNumber}`;
 
       const escHtml = (val) => String(val ?? '')
@@ -9965,231 +10077,301 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
       const supAddress = supObj?.address || '-';
       const supPhone = supObj?.phone || '';
 
+      const spTypeUpper = String(po.spType || 'SP Reguler').toUpperCase();
+      const isSpecialSp = spTypeUpper.includes('NARKOTIKA') || spTypeUpper.includes('PSIKOTROPIKA') || spTypeUpper.includes('PREKURSOR') || spTypeUpper.includes('OOT');
+      const hasCustomPrintDate = Object.prototype.hasOwnProperty.call(po, 'printDate');
+      const printDateVal = hasCustomPrintDate ? String(po.printDate ?? '') : formatIndoLongDate(po.date);
+      const safePoId = String(po.id || '').replace(/'/g, "\'");
+
       const kopSuratHtml = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:8px;">
-          <div style="width:80px;height:80px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
-            <img src="${logoSrc}" alt="Logo Apotek" style="max-width:76px;max-height:76px;object-fit:contain;" />
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:6px;">
+          <div style="width:74px;height:74px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            <img src="${logoSrc}" alt="Logo Apotek" style="max-width:72px;max-height:72px;object-fit:contain;" />
           </div>
-          <div style="flex:1;text-align:center;line-height:1.35;">
-            <div style="font-size:22px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:#111827;">${escHtml(pharmName)}</div>
-            <div style="font-size:13px;color:#1e293b;margin-top:3px;">${escHtml(pharmAddress)}</div>
-            <div style="font-size:12px;color:#334155;margin-top:2px;">Telp: ${escHtml(pharmPhone)} &nbsp;|&nbsp; SIA: ${escHtml(pharmSia)}</div>
+          <div style="flex:1;text-align:center;line-height:1.3;">
+            <div style="font-size:21px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:#111827;">${escHtml(pharmName)}</div>
+            <div style="font-size:12.5px;color:#1e293b;margin-top:2px;">${escHtml(pharmAddress)}</div>
+            <div style="font-size:11.5px;color:#334155;margin-top:2px;">Telp: ${escHtml(pharmPhone)} &nbsp;|&nbsp; SIA: ${escHtml(pharmSia)}</div>
           </div>
-          <div style="width:80px;flex-shrink:0;"></div>
+          <div style="width:74px;flex-shrink:0;"></div>
         </div>
-        <div style="border-top:3px solid #1e293b;border-bottom:1.2px solid #1e293b;height:5px;margin-bottom:16px;"></div>
+        <div style="border-top:2.5px solid #1e293b;border-bottom:1px solid #1e293b;height:4px;margin-bottom:12px;"></div>
       `;
 
       const signatureHtml = `
-        <div style="display:flex;justify-content:flex-end;margin-top:26px;">
-          <div style="text-align:center;min-width:230px;">
+        <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+          <div style="text-align:center;min-width:220px;">
             <div style="font-size:12px;">Apoteker Penanggung Jawab</div>
-            <div style="height:64px;"></div>
+            <div style="height:56px;"></div>
             <div style="font-size:12px;font-weight:700;text-decoration:underline;">${escHtml(apjName)}</div>
             <div style="font-size:11.5px;margin-top:2px;">${escHtml(apjSipa)}</div>
           </div>
         </div>
       `;
 
-      const spTypeUpper = String(po.spType || 'SP Reguler').toUpperCase();
-      const isSpecialSp = spTypeUpper.includes('NARKOTIKA') || spTypeUpper.includes('PSIKOTROPIKA') || spTypeUpper.includes('PREKURSOR') || spTypeUpper.includes('OOT');
-      const hasCustomPrintDate = Object.prototype.hasOwnProperty.call(po, 'printDate');
-      const printDateVal = hasCustomPrintDate ? String(po.printDate ?? '') : formatIndoLongDate(po.date);
+      const allItems = Array.isArray(po.items) ? po.items : [];
+      const autoLimit = _activeSpPaperSize === 'F4'
+        ? (isSpecialSp ? 14 : 25)
+        : (isSpecialSp ? 10 : 20);
+      const itemsPerSheet = _activeSpPerSheetMode === 'AUTO'
+        ? autoLimit
+        : Math.max(1, Number(_activeSpPerSheetMode) || autoLimit);
 
-      let bodyHtml = '';
-
-      if (!isSpecialSp) {
-        // ==================== FORMAT 1: SP REGULER ====================
-        const safePoId = String(po.id || '').replace(/'/g, "\\'");
-        const rowsHtml = (po.items || []).map((it, idx) => {
-          const qty = Number(it.qtyOrdered || 0);
-          const unitLabel = it.largestUnit || it.smallestUnit || '-';
-          const ketVal = String(it.printNote || it.keterangan || '').trim();
-          return `
-            <tr>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${idx + 1}.</td>
-              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(it.name)}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${escHtml(unitLabel)}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${qty}</td>
-              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(numberToTerbilangId(qty))}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">
-                <div class="sp-ket-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-item-idx="${idx}" data-placeholder="Ketik keterangan..." onblur="saveSpPrintNotes('${safePoId}', false)">${escHtml(ketVal)}</div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        bodyHtml = `
-          <div style="text-align:center;margin-bottom:16px;">
-            <div style="font-size:13.5px;font-weight:700;text-decoration:underline;text-transform:uppercase;">SURAT PESANAN ${escHtml(pharmName)}</div>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;font-size:12px;line-height:1.45;">
-            <div>
-              <div style="font-weight:700;text-decoration:underline;">SP REGULER</div>
-              <div>${escHtml(po.poNumber)}</div>
-            </div>
-            <div style="min-width:210px;">
-              <div>
-                <div class="sp-ket-editable sp-date-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-placeholder="Tanggal (boleh dikosongkan)..." onblur="saveSpPrintNotes('${safePoId}', false)" style="display:inline-block;min-width:150px;padding:1px 4px;margin-left:-4px;">${escHtml(printDateVal)}</div>
-              </div>
-              <div>Kepada Yth :</div>
-              <div style="font-weight:700;padding-top:2px;">${escHtml(supName)}</div>
-            </div>
-          </div>
-
-          <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:10px;background:#F2F7FC;border:1px solid #D5E5F4;font-family:'Inter',sans-serif;font-size:11px;color:#334155;">
-            <span>Klik <strong>Tanggal</strong> atau kolom <strong>Keterangan</strong> untuk mengedit / mengosongkan sebelum mencetak.</span>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-              <button type="button" onclick="clearSpPrintDate('${safePoId}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Tanggal</button>
-              <button type="button" onclick="clearAllSpPrintNotes('${safePoId}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Keterangan</button>
-              <button type="button" onclick="saveSpPrintNotes('${safePoId}', true)" style="padding:5px 12px;border-radius:8px;background:#3F9B46;color:#ffffff;font-weight:700;font-size:11px;border:none;cursor:pointer;">Simpan Perubahan</button>
-            </div>
-          </div>
-
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
-            <thead>
-              <tr>
-                <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:38px;font-weight:400;">No.</th>
-                <th style="border:1px solid #000;padding:5px 8px;text-align:center;font-weight:400;">Nama Obat</th>
-                <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:95px;font-weight:400;">Bentuk Sediaan</th>
-                <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:62px;font-weight:400;">Jumlah</th>
-                <th style="border:1px solid #000;padding:5px 8px;text-align:center;width:130px;font-weight:400;">Terbilang</th>
-                <th style="border:1px solid #000;padding:5px 8px;text-align:center;width:140px;font-weight:400;">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        `;
+      const chunks = [];
+      if (allItems.length === 0) {
+        chunks.push([]);
       } else {
-        // ==================== FORMAT 2-5: NARKOTIKA / PSIKOTROPIKA / PREKURSOR / OOT ====================
-        let spConfig = {
-          title: 'SURAT PESANAN NARKOTIKA',
+        for (let i = 0; i < allItems.length; i += itemsPerSheet) {
+          chunks.push(allItems.slice(i, i + itemsPerSheet).map((item, offset) => ({
+            item,
+            globalIdx: i + offset,
+            localNo: offset + 1
+          })));
+        }
+      }
+
+      const totalSheets = chunks.length;
+
+      let spConfig = {
+        title: 'SURAT PESANAN NARKOTIKA',
+        supNameLabel: 'Nama Perusahaan',
+        supAddrLabel: 'Alamat',
+        supPhoneLabel: 'No. Telepon',
+        introItems: 'Jenis obat narkotika yang dipesan adalah :',
+        footerIntro: 'Obat narkotika tersebut akan digunakan untuk memenuhi kebutuhan :'
+      };
+      if (spTypeUpper.includes('PSIKOTROPIKA')) {
+        spConfig = {
+          title: 'SURAT PESANAN PSIKOTROPIKA',
+          supNameLabel: 'Nama PBF',
+          supAddrLabel: 'Alamat Lengkap',
+          supPhoneLabel: 'Telp',
+          introItems: 'Jenis obat psikotropika yang dipesan adalah :',
+          footerIntro: 'Obat psikotropika tersebut akan digunakan untuk memenuhi kebutuhan :'
+        };
+      } else if (spTypeUpper.includes('PREKURSOR')) {
+        spConfig = {
+          title: 'SURAT PESANAN PREKURSOR',
           supNameLabel: 'Nama Perusahaan',
           supAddrLabel: 'Alamat',
           supPhoneLabel: 'No. Telepon',
-          introItems: 'Jenis obat narkotika yang dipesan adalah :',
-          footerIntro: 'Obat narkotika tersebut akan digunakan untuk memenuhi kebutuhan :'
+          introItems: 'Jenis obat prekursor yang dipesan adalah :',
+          footerIntro: 'Obat prekursor tersebut akan digunakan untuk memenuhi kebutuhan :'
         };
-        if (spTypeUpper.includes('PSIKOTROPIKA')) {
-          spConfig = {
-            title: 'SURAT PESANAN PSIKOTROPIKA',
-            supNameLabel: 'Nama PBF',
-            supAddrLabel: 'Alamat Lengkap',
-            supPhoneLabel: 'Telp',
-            introItems: 'Jenis obat psikotropika yang dipesan adalah :',
-            footerIntro: 'Obat psikotropika tersebut akan digunakan untuk memenuhi kebutuhan :'
-          };
-        } else if (spTypeUpper.includes('PREKURSOR')) {
-          spConfig = {
-            title: 'SURAT PESANAN PREKURSOR',
-            supNameLabel: 'Nama Perusahaan',
-            supAddrLabel: 'Alamat',
-            supPhoneLabel: 'No. Telepon',
-            introItems: 'Jenis obat prekursor yang dipesan adalah :',
-            footerIntro: 'Obat prekursor tersebut akan digunakan untuk memenuhi kebutuhan :'
-          };
-        } else if (spTypeUpper.includes('OOT')) {
-          spConfig = {
-            title: 'SURAT PESANAN OBAT – OBAT TERTENTU',
-            supNameLabel: 'Nama Sarana',
-            supAddrLabel: 'Alamat Lengkap',
-            supPhoneLabel: 'Telp',
-            introItems: 'Jenis obat - obat tertentu yang dipesan adalah :',
-            footerIntro: 'Obat – obat tertentu tersebut akan digunakan untuk memenuhi kebutuhan :'
-          };
-        }
-
-        const safePoIdSpecial = String(po.id || '').replace(/'/g, "\\'");
-        const rowsHtml = (po.items || []).map((it, idx) => {
-          const qty = Number(it.qtyOrdered || 0);
-          const unitLabel = it.largestUnit || it.smallestUnit || '-';
-          const linkedMaster = (Array.isArray(masterItems) ? masterItems : []).find(
-            m => (it.masterId && m.id === it.masterId) || String(m.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
-          );
-          const zatAktif = String((linkedMaster && linkedMaster.activeIngredient) || it.activeIngredient || it.zatAktif || '').trim() || '-';
-          const hasSavedNote = Object.prototype.hasOwnProperty.call(it, 'printNote') || Object.prototype.hasOwnProperty.call(it, 'keterangan');
-          const ketVal = hasSavedNote ? String(it.printNote ?? it.keterangan ?? '').trim() : numberToTerbilangId(qty);
-          return `
-            <tr>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${idx + 1}.</td>
-              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(it.name)}</td>
-              <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(zatAktif)}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${escHtml(unitLabel)}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${qty}</td>
-              <td style="border:1px solid #000;padding:4px 6px;text-align:center;">
-                <div class="sp-ket-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-item-idx="${idx}" data-placeholder="Ketik keterangan..." onblur="saveSpPrintNotes('${safePoIdSpecial}', false)">${escHtml(ketVal)}</div>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        bodyHtml = `
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;">
-            <div style="width:175px;flex-shrink:0;"></div>
-            <div style="flex:1;text-align:center;">
-              <div style="font-size:13.5px;font-weight:700;text-decoration:underline;">${spConfig.title}</div>
-              <div style="font-size:12.5px;font-weight:700;margin-top:2px;">No SP: ${escHtml(po.poNumber)}</div>
-            </div>
-            <div style="width:175px;flex-shrink:0;text-align:right;font-size:12px;padding-top:1px;">
-              <div class="sp-ket-editable sp-date-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-placeholder="Tanggal (boleh dikosongkan)..." onblur="saveSpPrintNotes('${safePoIdSpecial}', false)" style="display:inline-block;min-width:140px;text-align:right;padding:1px 4px;">${escHtml(printDateVal)}</div>
-            </div>
-          </div>
-
-          <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;margin-bottom:12px;">
-            <tr><td style="width:185px;padding:1px 0;">Yang bertanda tangan dibawah ini</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;"></td></tr>
-            <tr><td style="padding:1px 0;">Nama</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(apjName)}</td></tr>
-            <tr><td style="padding:1px 0;vertical-align:top;">Alamat lengkap</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(pharmAddress)}</td></tr>
-            <tr><td style="padding:1px 0;">Jabatan</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">Apoteker Penanggung Jawab</td></tr>
-          </table>
-
-          <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;margin-bottom:14px;">
-            <tr><td style="width:185px;padding:1px 0;">Mengajukan permohonan Kepada</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;"></td></tr>
-            <tr><td style="padding:1px 0;">${spConfig.supNameLabel}</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(supName)}</td></tr>
-            <tr><td style="padding:1px 0;vertical-align:top;">${spConfig.supAddrLabel}</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(supAddress)}</td></tr>
-            <tr><td style="padding:1px 0;">${spConfig.supPhoneLabel}</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(supPhone)}</td></tr>
-          </table>
-
-          <div style="font-size:12px;margin-bottom:6px;">${spConfig.introItems}</div>
-
-          <div class="no-print" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:6px 10px;border-radius:10px;background:#F2F7FC;border:1px solid #D5E5F4;font-family:'Inter',sans-serif;font-size:11px;color:#334155;">
-            <span>Klik <strong>Tanggal</strong> (kanan atas) atau kolom <strong>Keterangan</strong> untuk mengedit / mengosongkan sebelum mencetak.</span>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-              <button type="button" onclick="clearSpPrintDate('${safePoIdSpecial}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Tanggal</button>
-              <button type="button" onclick="clearAllSpPrintNotes('${safePoIdSpecial}')" style="padding:5px 10px;border-radius:8px;background:#ffffff;color:#475569;font-weight:700;font-size:11px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Keterangan</button>
-              <button type="button" onclick="saveSpPrintNotes('${safePoIdSpecial}', true)" style="padding:5px 12px;border-radius:8px;background:#3F9B46;color:#ffffff;font-weight:700;font-size:11px;border:none;cursor:pointer;">Simpan Perubahan</button>
-            </div>
-          </div>
-
-          <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
-            <thead>
-              <tr>
-                <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:38px;font-weight:700;">No.</th>
-                <th style="border:1px solid #000;padding:4px 8px;text-align:center;font-weight:700;">Nama Barang</th>
-                <th style="border:1px solid #000;padding:4px 8px;text-align:center;font-weight:700;">Zat Aktif</th>
-                <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:78px;font-weight:700;">Satuan</th>
-                <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:68px;font-weight:700;">Jumlah</th>
-                <th style="border:1px solid #000;padding:4px 8px;text-align:center;width:130px;font-weight:700;">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-
-          <div style="font-size:12px;margin-bottom:4px;">${spConfig.footerIntro}</div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.45;">
-            <tr><td style="width:185px;padding:1px 0;">Nama Sarana</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(pharmName)}</td></tr>
-            <tr><td style="padding:1px 0;vertical-align:top;">Alamat Lengkap</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(pharmAddress)}</td></tr>
-            <tr><td style="padding:1px 0;">Nomor Izin Sarana</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(pharmSia)}</td></tr>
-          </table>
-        `;
+      } else if (spTypeUpper.includes('OOT')) {
+        spConfig = {
+          title: 'SURAT PESANAN OBAT – OBAT TERTENTU',
+          supNameLabel: 'Nama Sarana',
+          supAddrLabel: 'Alamat Lengkap',
+          supPhoneLabel: 'Telp',
+          introItems: 'Jenis obat - obat tertentu yang dipesan adalah :',
+          footerIntro: 'Obat – obat tertentu tersebut akan digunakan untuk memenuhi kebutuhan :'
+        };
       }
 
+      const getDefaultSheetPoNumber = (baseNo, sIdx, total) => {
+        const cleanBase = String(baseNo || '').trim();
+        if (total <= 1) return cleanBase;
+        return `${cleanBase}-${String(sIdx + 1).padStart(2, '0')}`;
+      };
+
+      const savedSheetNos = (po.sheetPoNumbers && typeof po.sheetPoNumbers === 'object') ? po.sheetPoNumbers : {};
+
+      const sheetsHtml = chunks.map((chunk, sheetIdx) => {
+        const defaultSheetPoNo = getDefaultSheetPoNumber(po.poNumber, sheetIdx, totalSheets);
+        const sheetPoNo = (Object.prototype.hasOwnProperty.call(savedSheetNos, String(sheetIdx)) && String(savedSheetNos[String(sheetIdx)] || '').trim() !== '')
+          ? String(savedSheetNos[String(sheetIdx)]).trim()
+          : defaultSheetPoNo;
+
+        const sheetBadgeHtml = `
+          <div class="no-print" style="text-align:right;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;">
+            Lembar ${sheetIdx + 1} dari ${totalSheets} (${chunk.length} item) • ${escHtml(sheetPoNo)}
+          </div>
+        `;
+
+        let sheetBodyHtml = '';
+        let sheetFooterExtraHtml = '';
+
+        if (!isSpecialSp) {
+          const rowsHtml = chunk.map(({ item: it, globalIdx, localNo }) => {
+            const qty = Number(it.qtyOrdered || 0);
+            const unitLabel = it.largestUnit || it.smallestUnit || '-';
+            const ketVal = String(it.printNote || it.keterangan || '').trim();
+            return `
+              <tr>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${localNo}.</td>
+                <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(it.name)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${escHtml(unitLabel)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${qty}</td>
+                <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(numberToTerbilangId(qty))}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">
+                  <div class="sp-ket-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-item-idx="${globalIdx}" data-placeholder="Ketik keterangan..." onblur="saveSpPrintNotes('${safePoId}', false)">${escHtml(ketVal)}</div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          sheetBodyHtml = `
+            <div style="text-align:center;margin-bottom:12px;">
+              <div style="font-size:13.5px;font-weight:700;text-decoration:underline;text-transform:uppercase;">SURAT PESANAN ${escHtml(pharmName)}</div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;font-size:12px;line-height:1.45;">
+              <div>
+                <div style="font-weight:700;text-decoration:underline;">SP REGULER</div>
+                <div>
+                  <div class="sp-ket-editable sp-num-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-sheet-idx="${sheetIdx}" data-placeholder="No. Surat..." onblur="saveSpPrintNotes('${safePoId}', false)" style="display:inline-block;min-width:160px;padding:1px 4px;margin-left:-4px;">${escHtml(sheetPoNo)}</div>
+                </div>
+              </div>
+              <div style="min-width:210px;">
+                <div>
+                  <div class="sp-ket-editable sp-date-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-placeholder="Tanggal (boleh dikosongkan)..." onblur="saveSpPrintNotes('${safePoId}', false, this)" style="display:inline-block;min-width:150px;padding:1px 4px;margin-left:-4px;">${escHtml(printDateVal)}</div>
+                </div>
+                <div>Kepada Yth :</div>
+                <div style="font-weight:700;padding-top:2px;">${escHtml(supName)}</div>
+              </div>
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr>
+                  <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:38px;font-weight:700;">No.</th>
+                  <th style="border:1px solid #000;padding:5px 8px;text-align:center;font-weight:700;">Nama Obat</th>
+                  <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:95px;font-weight:700;">Bentuk Sediaan</th>
+                  <th style="border:1px solid #000;padding:5px 6px;text-align:center;width:62px;font-weight:700;">Jumlah</th>
+                  <th style="border:1px solid #000;padding:5px 8px;text-align:center;width:130px;font-weight:700;">Terbilang</th>
+                  <th style="border:1px solid #000;padding:5px 8px;text-align:center;width:140px;font-weight:700;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          `;
+        } else {
+          const rowsHtml = chunk.map(({ item: it, globalIdx, localNo }) => {
+            const qty = Number(it.qtyOrdered || 0);
+            const unitLabel = it.largestUnit || it.smallestUnit || '-';
+            const linkedMaster = (Array.isArray(masterItems) ? masterItems : []).find(
+              m => (it.masterId && m.id === it.masterId) || String(m.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
+            );
+            const zatAktif = String((linkedMaster && linkedMaster.activeIngredient) || it.activeIngredient || it.zatAktif || '').trim() || '-';
+            const hasSavedNote = Object.prototype.hasOwnProperty.call(it, 'printNote') || Object.prototype.hasOwnProperty.call(it, 'keterangan');
+            const ketVal = hasSavedNote ? String(it.printNote ?? it.keterangan ?? '').trim() : numberToTerbilangId(qty);
+            return `
+              <tr>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${localNo}.</td>
+                <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(it.name)}</td>
+                <td style="border:1px solid #000;padding:4px 8px;text-align:center;">${escHtml(zatAktif)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${escHtml(unitLabel)}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">${qty}</td>
+                <td style="border:1px solid #000;padding:4px 6px;text-align:center;">
+                  <div class="sp-ket-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-item-idx="${globalIdx}" data-placeholder="Ketik keterangan..." onblur="saveSpPrintNotes('${safePoId}', false)">${escHtml(ketVal)}</div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          sheetBodyHtml = `
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;">
+              <div style="width:165px;flex-shrink:0;"></div>
+              <div style="flex:1;text-align:center;">
+                <div style="font-size:13.5px;font-weight:700;text-decoration:underline;">${spConfig.title}</div>
+                <div style="font-size:12.5px;font-weight:700;margin-top:2px;">No SP: <span class="sp-ket-editable sp-num-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-sheet-idx="${sheetIdx}" data-placeholder="No. Surat..." onblur="saveSpPrintNotes('${safePoId}', false)" style="display:inline-block;min-width:150px;padding:1px 4px;">${escHtml(sheetPoNo)}</span></div>
+              </div>
+              <div style="width:165px;flex-shrink:0;text-align:right;font-size:12px;padding-top:1px;">
+                <div class="sp-ket-editable sp-date-editable" contenteditable="true" data-po-id="${escHtml(po.id || '')}" data-placeholder="Tanggal (boleh dikosongkan)..." onblur="saveSpPrintNotes('${safePoId}', false, this)" style="display:inline-block;min-width:135px;text-align:right;padding:1px 4px;">${escHtml(printDateVal)}</div>
+              </div>
+            </div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.4;margin-bottom:10px;">
+              <tr><td style="width:185px;padding:1px 0;">Yang bertanda tangan dibawah ini</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;"></td></tr>
+              <tr><td style="padding:1px 0;">Nama</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(apjName)}</td></tr>
+              <tr><td style="padding:1px 0;vertical-align:top;">Alamat lengkap</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(pharmAddress)}</td></tr>
+              <tr><td style="padding:1px 0;">Jabatan</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">Apoteker Penanggung Jawab</td></tr>
+            </table>
+
+            <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.4;margin-bottom:10px;">
+              <tr><td style="width:185px;padding:1px 0;">Mengajukan permohonan Kepada</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;"></td></tr>
+              <tr><td style="padding:1px 0;">${spConfig.supNameLabel}</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(supName)}</td></tr>
+              <tr><td style="padding:1px 0;vertical-align:top;">${spConfig.supAddrLabel}</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(supAddress)}</td></tr>
+              <tr><td style="padding:1px 0;">${spConfig.supPhoneLabel}</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(supPhone)}</td></tr>
+            </table>
+
+            <div style="font-size:12px;margin-bottom:6px;">${spConfig.introItems}</div>
+
+            <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;">
+              <thead>
+                <tr>
+                  <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:38px;font-weight:700;">No.</th>
+                  <th style="border:1px solid #000;padding:4px 8px;text-align:center;font-weight:700;">Nama Barang</th>
+                  <th style="border:1px solid #000;padding:4px 8px;text-align:center;font-weight:700;">Zat Aktif</th>
+                  <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:78px;font-weight:700;">Satuan</th>
+                  <th style="border:1px solid #000;padding:4px 6px;text-align:center;width:68px;font-weight:700;">Jumlah</th>
+                  <th style="border:1px solid #000;padding:4px 8px;text-align:center;width:130px;font-weight:700;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          `;
+
+          sheetFooterExtraHtml = `
+            <div style="font-size:12px;margin-bottom:4px;">${spConfig.footerIntro}</div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.4;">
+              <tr><td style="width:185px;padding:1px 0;">Nama Sarana</td><td style="width:12px;padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(pharmName)}</td></tr>
+              <tr><td style="padding:1px 0;vertical-align:top;">Alamat Lengkap</td><td style="padding:1px 0;vertical-align:top;">:</td><td style="padding:1px 0;">${escHtml(pharmAddress)}</td></tr>
+              <tr><td style="padding:1px 0;">Nomor Izin Sarana</td><td style="padding:1px 0;">:</td><td style="padding:1px 0;">${escHtml(pharmSia)}</td></tr>
+            </table>
+          `;
+        }
+
+        const notesHtml = po.notes
+          ? `<div style="font-size:11px;margin-top:8px;"><strong>Catatan:</strong> ${escHtml(po.notes)}</div>`
+          : '';
+
+        return `
+          <div class="sp-print-sheet ${_activeSpPaperSize === 'F4' ? 'sp-paper-f4' : ''}" style="font-family:'Times New Roman', Times, serif;color:#000;">
+            <div class="sp-sheet-main">
+              ${sheetBadgeHtml}
+              ${kopSuratHtml}
+              ${sheetBodyHtml}
+            </div>
+            <div class="sp-sheet-footer">
+              ${sheetFooterExtraHtml}
+              ${notesHtml}
+              ${signatureHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const toolbarHtml = `
+        <div class="no-print" style="margin-bottom:14px;padding:12px 14px;border-radius:14px;background:#FFFBEB;border:1px solid #FDE68A;font-family:'Inter',sans-serif;font-size:11.5px;color:#78350F;space-y:8px;">
+          <div style="margin-bottom:10px;line-height:1.45;">
+            Total <strong>${totalSheets} lembar SP</strong> (No. Surat berbeda di tiap lembar, penuh per lembar, kop surat di tiap halaman &amp; No. urut mulai dari 1). Klik <strong>No. Surat</strong>, <strong>Tanggal</strong>, atau <strong>Keterangan</strong> untuk edit.
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <select onchange="changeSpPaperSize('${safePoId}', this.value)" style="padding:6px 10px;border-radius:10px;background:#ffffff;color:#124E96;font-weight:700;font-size:11.5px;border:1px solid #93C5FD;cursor:pointer;outline:none;">
+              <option value="A4" ${_activeSpPaperSize === 'A4' ? 'selected' : ''}>Full Kertas A4 (210 × 297 mm)</option>
+              <option value="F4" ${_activeSpPaperSize === 'F4' ? 'selected' : ''}>Full Kertas F4 / Folio (215 × 330 mm)</option>
+            </select>
+            <select onchange="changeSpItemsPerSheet('${safePoId}', this.value)" style="padding:6px 10px;border-radius:10px;background:#ffffff;color:#1e293b;font-weight:700;font-size:11.5px;border:1px solid #cbd5e1;cursor:pointer;outline:none;">
+              <option value="AUTO" ${_activeSpPerSheetMode === 'AUTO' ? 'selected' : ''}>Otomatis Full Lembar (${_activeSpPaperSize})</option>
+              <option value="10" ${String(_activeSpPerSheetMode) === '10' ? 'selected' : ''}>10 item / lembar</option>
+              <option value="15" ${String(_activeSpPerSheetMode) === '15' ? 'selected' : ''}>15 item / lembar</option>
+              <option value="20" ${String(_activeSpPerSheetMode) === '20' ? 'selected' : ''}>20 item / lembar</option>
+              <option value="25" ${String(_activeSpPerSheetMode) === '25' ? 'selected' : ''}>25 item / lembar</option>
+              <option value="30" ${String(_activeSpPerSheetMode) === '30' ? 'selected' : ''}>30 item / lembar</option>
+            </select>
+            <button type="button" onclick="clearSpPrintDate('${safePoId}')" style="padding:6px 12px;border-radius:10px;background:#ffffff;color:#334155;font-weight:700;font-size:11.5px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Tanggal</button>
+            <button type="button" onclick="clearAllSpPrintNotes('${safePoId}')" style="padding:6px 12px;border-radius:10px;background:#ffffff;color:#334155;font-weight:700;font-size:11.5px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Keterangan</button>
+            <button type="button" onclick="saveSpPrintNotes('${safePoId}', true)" style="padding:6px 14px;border-radius:10px;background:#15803D;color:#ffffff;font-weight:700;font-size:11.5px;border:none;cursor:pointer;">Simpan Perubahan</button>
+          </div>
+        </div>
+      `;
+
       document.getElementById('print-area').innerHTML = `
-        <div style="font-family:'Times New Roman', Times, serif;color:#000;padding:6px 10px;">
-          ${kopSuratHtml}
-          ${bodyHtml}
-          ${po.notes ? `<div style="font-size:11px;margin-top:10px;"><strong>Catatan:</strong> ${escHtml(po.notes)}</div>` : ''}
-          ${signatureHtml}
+        <div class="sp-multi-sheet-container">
+          ${toolbarHtml}
+          ${sheetsHtml}
         </div>
       `;
       document.getElementById('document-print-modal').classList.remove('hidden');
