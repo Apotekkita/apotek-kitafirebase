@@ -10044,9 +10044,33 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
 
     function changeSpItemsPerSheet(poId, modeVal) {
       saveSpPrintNotes(poId, false);
+      if (modeVal === 'CUSTOM') {
+        const inputEl = document.getElementById('sp-custom-items-input');
+        if (inputEl) {
+          inputEl.focus();
+          inputEl.select();
+        }
+        return;
+      }
       _activeSpPerSheetMode = modeVal || 'AUTO';
       const po = purchaseOrders.find(x => x.id === poId);
       if (po) openSpPrintModal(po, _activeSpPerSheetMode, _activeSpPaperSize);
+    }
+
+    function applyCustomSpItemsPerSheet(poId, rawVal) {
+      const parsed = Math.max(1, Math.min(200, Math.floor(Number(rawVal) || 0)));
+      if (!parsed) return;
+      saveSpPrintNotes(poId, false);
+      _activeSpPerSheetMode = String(parsed);
+      const po = purchaseOrders.find(x => x.id === poId);
+      if (po) openSpPrintModal(po, _activeSpPerSheetMode, _activeSpPaperSize);
+    }
+
+    function stepSpItemsPerSheet(poId, delta) {
+      const inputEl = document.getElementById('sp-custom-items-input');
+      const current = Math.max(1, Math.floor(Number(inputEl?.value) || 10));
+      const nextVal = Math.max(1, Math.min(200, current + delta));
+      applyCustomSpItemsPerSheet(poId, nextVal);
     }
 
     function openSpPrintModal(po, perSheetMode = 'AUTO', paperSize = _activeSpPaperSize || 'A4') {
@@ -10355,12 +10379,25 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
             </select>
             <select onchange="changeSpItemsPerSheet('${safePoId}', this.value)" style="padding:6px 10px;border-radius:10px;background:#ffffff;color:#1e293b;font-weight:700;font-size:11.5px;border:1px solid #cbd5e1;cursor:pointer;outline:none;">
               <option value="AUTO" ${_activeSpPerSheetMode === 'AUTO' ? 'selected' : ''}>Otomatis Full Lembar (${_activeSpPaperSize})</option>
+              <option value="5" ${String(_activeSpPerSheetMode) === '5' ? 'selected' : ''}>5 item / lembar</option>
               <option value="10" ${String(_activeSpPerSheetMode) === '10' ? 'selected' : ''}>10 item / lembar</option>
               <option value="15" ${String(_activeSpPerSheetMode) === '15' ? 'selected' : ''}>15 item / lembar</option>
               <option value="20" ${String(_activeSpPerSheetMode) === '20' ? 'selected' : ''}>20 item / lembar</option>
               <option value="25" ${String(_activeSpPerSheetMode) === '25' ? 'selected' : ''}>25 item / lembar</option>
               <option value="30" ${String(_activeSpPerSheetMode) === '30' ? 'selected' : ''}>30 item / lembar</option>
+              ${(_activeSpPerSheetMode !== 'AUTO' && !['5','10','15','20','25','30'].includes(String(_activeSpPerSheetMode))) ? `<option value="${escHtml(_activeSpPerSheetMode)}" selected>${escHtml(_activeSpPerSheetMode)} item / lembar (Kustom)</option>` : '<option value="CUSTOM">Atur Manual...</option>'}
             </select>
+            <div style="display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:10px;background:#ffffff;border:1px solid #cbd5e1;">
+              <span style="font-size:11px;font-weight:700;color:#475569;padding:0 2px;">Atur:</span>
+              <button type="button" onclick="stepSpItemsPerSheet('${safePoId}', -1)" title="Kurangi 1 item/lembar" style="width:22px;height:22px;border-radius:6px;background:#F2F7FC;border:1px solid #D5E5F4;color:#124E96;font-weight:800;font-size:13px;line-height:1;cursor:pointer;">−</button>
+              <input id="sp-custom-items-input" type="number" min="1" max="200" value="${itemsPerSheet}"
+                onchange="applyCustomSpItemsPerSheet('${safePoId}', this.value)"
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); applyCustomSpItemsPerSheet('${safePoId}', this.value);}"
+                title="Ketik jumlah item per lembar (1-200) lalu tekan Enter"
+                style="width:46px;padding:2px 4px;border-radius:6px;border:1px solid #cbd5e1;text-align:center;font-weight:800;font-size:11.5px;color:#124E96;outline:none;" />
+              <button type="button" onclick="stepSpItemsPerSheet('${safePoId}', 1)" title="Tambah 1 item/lembar" style="width:22px;height:22px;border-radius:6px;background:#F2F7FC;border:1px solid #D5E5F4;color:#124E96;font-weight:800;font-size:13px;line-height:1;cursor:pointer;">+</button>
+              <span style="font-size:10.5px;font-weight:600;color:#64748b;padding-right:2px;">item/lembar</span>
+            </div>
             <button type="button" onclick="clearSpPrintDate('${safePoId}')" style="padding:6px 12px;border-radius:10px;background:#ffffff;color:#334155;font-weight:700;font-size:11.5px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Tanggal</button>
             <button type="button" onclick="clearAllSpPrintNotes('${safePoId}')" style="padding:6px 12px;border-radius:10px;background:#ffffff;color:#334155;font-weight:700;font-size:11.5px;border:1px solid #cbd5e1;cursor:pointer;">Kosongkan Keterangan</button>
             <button type="button" onclick="saveSpPrintNotes('${safePoId}', true)" style="padding:6px 14px;border-radius:10px;background:#15803D;color:#ffffff;font-weight:700;font-size:11.5px;border:none;cursor:pointer;">Simpan Perubahan</button>
