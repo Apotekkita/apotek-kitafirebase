@@ -6150,6 +6150,7 @@
 
       populateAllCategoryDropdowns();
       populateMasterUnitDropdowns();
+      syncMasterDataCasingWithSettings(true);
       applyTheme(settings.theme || getDefaultTheme());
       updateTenantUiIndicators();
     }
@@ -8412,8 +8413,15 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
         const key = c.value.toLowerCase();
         if (!hiddenSet.has(key)) map.set(key, c);
       });
+      const customCats = Array.isArray(settings?.customCategories) ? settings.customCategories : [];
+      customCats.forEach(raw => {
+        const clean = String(raw || '').trim();
+        if (!clean || clean === '__ADD_NEW__') return;
+        const key = clean.toLowerCase();
+        if (hiddenSet.has(key)) return;
+        map.set(key, { value: clean, label: clean });
+      });
       const extras = [
-        ...(Array.isArray(settings?.customCategories) ? settings.customCategories : []),
         ...(Array.isArray(masterItems) ? masterItems.map(m => m?.drugClass || m?.subCategory) : []),
         ...(Array.isArray(inventory) ? inventory.map(m => m?.category) : [])
       ];
@@ -8587,11 +8595,12 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       if (!Array.isArray(settings.customCategories)) settings.customCategories = [];
       if (!Array.isArray(settings.hiddenCategories)) settings.hiddenCategories = [];
 
-      // Update customCategories
-      settings.customCategories = settings.customCategories.filter(x => String(x || '').trim().toLowerCase() !== oldKey);
-      if (!settings.customCategories.some(x => String(x || '').trim().toLowerCase() === newKey)) {
-        settings.customCategories.push(newName);
-      }
+      // Update customCategories (termasuk jika hanya mengubah huruf besar/kecil)
+      settings.customCategories = settings.customCategories.filter(x => {
+        const k = String(x || '').trim().toLowerCase();
+        return k !== oldKey && k !== newKey;
+      });
+      settings.customCategories.push(newName);
       // If old was a default category and name changed, hide old default
       if (oldKey !== newKey && DEFAULT_PRODUCT_CATEGORIES.some(d => d.value.toLowerCase() === oldKey)) {
         if (!settings.hiddenCategories.includes(oldKey)) settings.hiddenCategories.push(oldKey);
@@ -8628,7 +8637,8 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
       renderMasterDataTable();
       renderInventoryTable();
       renderPosCatalog();
-      showToast(`Kategori "${oldValue}" berhasil diubah menjadi "${newName}".`);
+      syncMasterDataCasingWithSettings(true);
+      showToast(`Kategori "${oldValue}" diubah menjadi "${newName}" (${masterUpdated} Master Data diperbarui otomatis).`);
     }
 
     function deleteCategoryItem(catValue) {
@@ -8739,7 +8749,7 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
     }
 
     // ==================== SATUAN TERBESAR & SATUAN TERKECIL (DROPDOWN + KELOLA) ====================
-    const DEFAULT_LARGEST_UNITS = ['BOX', 'Botol', 'KIT', 'Strip', 'Tube', 'Roll', 'Pcs'];
+    const DEFAULT_LARGEST_UNITS = ['Box', 'Botol', 'Kit', 'Strip', 'Tube', 'Roll', 'Pcs'];
     const DEFAULT_SMALLEST_UNITS = ['Strip', 'Tablet', 'Kapsul', 'Botol', 'Tube', 'Roll', 'Pcs'];
 
     function getUnitConfigMeta(unitType) {
@@ -8753,7 +8763,7 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
         selectId: isLargest ? 'md-largest-unit' : 'md-smallest-unit',
         wrapId: isLargest ? 'md-manual-largest-unit-wrap' : 'md-manual-smallest-unit-wrap',
         inputId: isLargest ? 'md-manual-largest-unit-input' : 'md-manual-smallest-unit-input',
-        defaultSelected: isLargest ? 'BOX' : 'Strip'
+        defaultSelected: isLargest ? 'Box' : 'Strip'
       };
     }
 
@@ -8769,8 +8779,15 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
         const key = u.toLowerCase();
         if (!hiddenSet.has(key)) map.set(key, u);
       });
+      const customList = Array.isArray(settings?.[meta.customKey]) ? settings[meta.customKey] : [];
+      customList.forEach(raw => {
+        const clean = String(raw || '').trim();
+        if (!clean || clean === '__ADD_NEW__') return;
+        const key = clean.toLowerCase();
+        if (hiddenSet.has(key)) return;
+        map.set(key, clean);
+      });
       const extras = [
-        ...(Array.isArray(settings?.[meta.customKey]) ? settings[meta.customKey] : []),
         ...(Array.isArray(masterItems) ? masterItems.map(m => meta.isLargest ? m?.largestUnit : m?.smallestUnit) : []),
         ...(!meta.isLargest && Array.isArray(inventory) ? inventory.map(m => m?.unit) : [])
       ];
@@ -8784,6 +8801,78 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
         }
       });
       return Array.from(map.values());
+    }
+
+    function syncMasterDataCasingWithSettings(persist = true) {
+      const catMap = new Map();
+      getAllProductCategories().forEach(c => {
+        const val = String(c?.value || '').trim();
+        if (val) catMap.set(val.toLowerCase(), val);
+      });
+      const bigUnitMap = new Map();
+      getAllMasterUnits('largest').forEach(u => {
+        const val = String(u || '').trim();
+        if (val) bigUnitMap.set(val.toLowerCase(), val);
+      });
+      const smallUnitMap = new Map();
+      getAllMasterUnits('smallest').forEach(u => {
+        const val = String(u || '').trim();
+        if (val) smallUnitMap.set(val.toLowerCase(), val);
+      });
+
+      let masterChanged = 0;
+      if (Array.isArray(masterItems)) {
+        masterItems.forEach(item => {
+          if (!item || typeof item !== 'object') return;
+          let dirty = false;
+          const dc = String(item.drugClass || '').trim();
+          if (dc && catMap.has(dc.toLowerCase()) && catMap.get(dc.toLowerCase()) !== dc) {
+            item.drugClass = catMap.get(dc.toLowerCase());
+            dirty = true;
+          }
+          const sc = String(item.subCategory || '').trim();
+          if (sc && catMap.has(sc.toLowerCase()) && catMap.get(sc.toLowerCase()) !== sc) {
+            item.subCategory = catMap.get(sc.toLowerCase());
+            dirty = true;
+          }
+          const lu = String(item.largestUnit || '').trim();
+          if (lu && bigUnitMap.has(lu.toLowerCase()) && bigUnitMap.get(lu.toLowerCase()) !== lu) {
+            item.largestUnit = bigUnitMap.get(lu.toLowerCase());
+            dirty = true;
+          }
+          const su = String(item.smallestUnit || '').trim();
+          if (su && smallUnitMap.has(su.toLowerCase()) && smallUnitMap.get(su.toLowerCase()) !== su) {
+            item.smallestUnit = smallUnitMap.get(su.toLowerCase());
+            dirty = true;
+          }
+          if (dirty) masterChanged++;
+        });
+      }
+
+      let invChanged = 0;
+      if (Array.isArray(inventory)) {
+        inventory.forEach(med => {
+          if (!med || typeof med !== 'object') return;
+          let dirty = false;
+          const cat = String(med.category || '').trim();
+          if (cat && catMap.has(cat.toLowerCase()) && catMap.get(cat.toLowerCase()) !== cat) {
+            med.category = catMap.get(cat.toLowerCase());
+            dirty = true;
+          }
+          const u = String(med.unit || '').trim();
+          if (u && smallUnitMap.has(u.toLowerCase()) && smallUnitMap.get(u.toLowerCase()) !== u) {
+            med.unit = smallUnitMap.get(u.toLowerCase());
+            dirty = true;
+          }
+          if (dirty) invChanged++;
+        });
+      }
+
+      if (persist && !window.__isSyncingFromCloud) {
+        if (masterChanged > 0) saveState(STORAGE_KEYS.MASTER_ITEMS, masterItems);
+        if (invChanged > 0) saveState(STORAGE_KEYS.INVENTORY, inventory);
+      }
+      return { masterChanged, invChanged };
     }
 
     function populateMasterUnitDropdowns(selectedLargest = null, selectedSmallest = null) {
@@ -8976,10 +9065,11 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
       if (!Array.isArray(settings[meta.customKey])) settings[meta.customKey] = [];
       if (!Array.isArray(settings[meta.hiddenKey])) settings[meta.hiddenKey] = [];
 
-      settings[meta.customKey] = settings[meta.customKey].filter(x => String(x || '').trim().toLowerCase() !== oldKey);
-      if (!settings[meta.customKey].some(x => String(x || '').trim().toLowerCase() === newKey)) {
-        settings[meta.customKey].push(newName);
-      }
+      settings[meta.customKey] = settings[meta.customKey].filter(x => {
+        const k = String(x || '').trim().toLowerCase();
+        return k !== oldKey && k !== newKey;
+      });
+      settings[meta.customKey].push(newName);
       if (oldKey !== newKey && meta.defaults.some(d => d.toLowerCase() === oldKey)) {
         if (!settings[meta.hiddenKey].includes(oldKey)) settings[meta.hiddenKey].push(oldKey);
       }
@@ -9020,7 +9110,8 @@ Kategori ini sedang dipakai oleh ${masterCount} barang di Master Data dan ${invC
         renderInventoryTable();
         renderPosCatalog();
       }
-      showToast(`${meta.label} "${oldValue}" berhasil diubah menjadi "${newName}".`);
+      syncMasterDataCasingWithSettings(true);
+      showToast(`${meta.label} "${oldValue}" diubah menjadi "${newName}" (${masterUpdated} Master Data diperbarui otomatis).`);
     }
 
     function deleteUnitItem(unitValue) {
@@ -9135,7 +9226,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${!meta.isLar
       if (statusEl) statusEl.value = 'Aktif';
       toggleManualUnitInput('largest', false);
       toggleManualUnitInput('smallest', false);
-      populateMasterUnitDropdowns('BOX', 'Strip');
+      populateMasterUnitDropdowns('Box', 'Strip');
       updateConversionPreview();
     }
 
@@ -18316,6 +18407,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     const app = initializeApp(firebaseConfig);
     const cloudDb = getDatabase(app);
     let isSyncingFromCloud = false;
+    window.__isSyncingFromCloud = false;
     let hasInitialCloudSync = false;
     const pendingCloudWrites = new Map();
 
@@ -18369,6 +18461,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
       let adaPerubahan = false;
       isSyncingFromCloud = true;
+      window.__isSyncingFromCloud = true;
       try {
         const parseSafe = (k) => {
           if (typeof data[k] !== 'string') return null;
@@ -18423,6 +18516,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         console.error('Gagal membaca data cloud:', e);
       } finally {
         isSyncingFromCloud = false;
+        window.__isSyncingFromCloud = false;
       }
     });
 
@@ -18441,6 +18535,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
       if (localStorage.getItem(STORAGE_KEYS.CASHIER_CLOSINGS) === raw) return;
       isSyncingFromCloud = true;
+      window.__isSyncingFromCloud = true;
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
@@ -18454,6 +18549,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         console.error('Gagal sinkron real-time pendapatan shift:', err);
       } finally {
         isSyncingFromCloud = false;
+        window.__isSyncingFromCloud = false;
       }
     });
   }
