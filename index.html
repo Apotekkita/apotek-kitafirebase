@@ -1134,7 +1134,7 @@
               </div>
               <div id="topbar-online-users-list" class="max-h-80 overflow-y-auto custom-scroll divide-y divide-slate-100 text-xs"></div>
               <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-                <button type="button" onclick="closeOnlineUsersPopover(); openLoginHistorySection();" class="text-[11px] font-bold text-[#3F9B46] hover:underline">Riwayat Login →</button>
+                <button type="button" onclick="closeOnlineUsersPopover(); openLoginHistorySection();" class="text-[11px] font-bold text-[#124E96] hover:underline">Riwayat Login →</button>
                 <button type="button" onclick="closeOnlineUsersPopover(); switchTab('users');" class="text-[11px] font-bold text-[#124E96] hover:underline">Kelola Pengguna →</button>
               </div>
             </div>
@@ -2718,9 +2718,6 @@
             <button type="button" onclick="printOpnameReport(activeOpnameAgendaId)" class="px-4 py-2.5 rounded-xl bg-white border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-2 hover:bg-[#F2F7FC]">
               <i data-lucide="printer" class="w-4 h-4"></i> Cetak Berita Acara
             </button>
-            <button type="button" id="btn-commit-opname" onclick="commitStockOpname()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2">
-              <i data-lucide="check-square" class="w-4 h-4"></i> <span id="btn-commit-opname-label">Simpan Hasil Opname</span>
-            </button>
           </div>
         </div>
 
@@ -2761,20 +2758,67 @@
         </div>
 
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="relative w-full sm:max-w-md">
-              <div class="relative">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="opname-search-input" type="search" autocomplete="off"
-                  placeholder="Cari nama barang atau batch (kosongkan untuk semua)..."
-                  onfocus="renderOpnameProductDropdown()"
-                  oninput="renderOpnameProductDropdown(); renderOpnameTable();"
-                  onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('opname-product-dropdown')?.classList.add('hidden'); renderOpnameTable();}"
-                  class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs font-medium outline-none focus:border-[#124E96]" />
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+              <div class="relative w-full sm:max-w-sm">
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input id="opname-search-input" type="search" autocomplete="off"
+                    placeholder="Cari nama barang atau batch (kosongkan untuk semua)..."
+                    onfocus="renderOpnameProductDropdown()"
+                    oninput="renderOpnameProductDropdown(); renderOpnameTable();"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('opname-product-dropdown')?.classList.add('hidden'); renderOpnameTable();}"
+                    class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs font-medium outline-none focus:border-[#124E96]" />
+                </div>
+                <div id="opname-product-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D5E5F4] rounded-xl shadow-xl max-h-60 overflow-y-auto custom-scroll z-30 divide-y divide-slate-100"></div>
               </div>
-              <div id="opname-product-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D5E5F4] rounded-xl shadow-xl max-h-60 overflow-y-auto custom-scroll z-30 divide-y divide-slate-100"></div>
+
+              <select id="opname-sort-filter" onchange="renderOpnameTable()"
+                class="px-3 py-2.5 rounded-xl border border-[#D5E5F4] bg-[#F2F7FC]/60 text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]">
+                <option value="DEFAULT">Urutkan: Default</option>
+                <option value="NAME_ASC">Nama Obat: A → Z</option>
+                <option value="NAME_DESC">Nama Obat: Z → A</option>
+                <option value="ED_ASC">Tgl ED: Terdekat → Terjauh</option>
+                <option value="ED_DESC">Tgl ED: Terjauh → Terdekat</option>
+                <option value="STOCK_DESC">Stok: Terbanyak → Tersedikit</option>
+                <option value="STOCK_ASC">Stok: Tersedikit → Terbanyak</option>
+              </select>
+
+              <button type="button" onclick="resetOpnameFilters()" title="Reset pencarian & urutan"
+                class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs shrink-0 transition-colors cursor-pointer">
+                Reset
+              </button>
             </div>
-            <p class="text-[11px] text-slate-500">Menampilkan <strong id="opname-shown-count" class="text-[#124E96]">0</strong> item inventaris</p>
+
+            <div class="flex flex-wrap items-center gap-2 justify-between lg:justify-end">
+              <button type="button" onclick="toggleOpnameReasonTemplatePanel()"
+                class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                <i data-lucide="list-plus" class="w-3.5 h-3.5"></i> Template Alasan
+              </button>
+              <p class="text-[11px] text-slate-500">Menampilkan <strong id="opname-shown-count" class="text-[#124E96]">0</strong> item inventaris</p>
+            </div>
+          </div>
+
+          <datalist id="opname-reason-datalist"></datalist>
+
+          <!-- Panel Kelola Template Alasan Stok Opname -->
+          <div id="opname-reason-template-panel" class="hidden rounded-2xl bg-[#F2F7FC]/80 border border-[#D5E5F4] p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-extrabold text-[#124E96]">Template Alasan Stok Opname</p>
+                <p class="text-[10.5px] text-slate-500">Pilih langsung dari daftar di kolom <strong>Keterangan / Alasan</strong>, atau ketik manual sesuai kebutuhan. Anda juga dapat menambah template baru di bawah.</p>
+              </div>
+              <button type="button" onclick="toggleOpnameReasonTemplatePanel(false)"
+                class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[10.5px] font-bold text-slate-600 cursor-pointer">Tutup</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="opname-new-reason-input" type="text" placeholder="Ketik template alasan baru (mis. Barang hilang / pecah di rak)..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); addOpnameReasonTemplate();}"
+                class="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-medium outline-none focus:border-[#124E96]" />
+              <button type="button" onclick="addOpnameReasonTemplate()"
+                class="px-4 py-2 rounded-xl bg-[#3F9B46] hover:bg-[#2E7D32] text-white text-xs font-bold shrink-0 cursor-pointer">+ Tambah Template</button>
+            </div>
+            <div id="opname-reason-template-chips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
           <div class="overflow-x-auto">
@@ -2794,6 +2838,13 @@
               </thead>
               <tbody id="opname-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
             </table>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <p class="text-[11px] text-slate-500">Pastikan seluruh stok fisik sudah sesuai sebelum menyimpan hasil stok opname.</p>
+            <button type="button" id="btn-commit-opname" onclick="commitStockOpname()" class="px-5 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-xs self-end sm:self-auto shrink-0 cursor-pointer">
+              <i data-lucide="check-square" class="w-4 h-4"></i> <span id="btn-commit-opname-label">Simpan Hasil Opname</span>
+            </button>
           </div>
         </div>
 
@@ -14148,18 +14199,60 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     function deleteOpnameAgenda(agendaId) {
       const agenda = opnameAgendas.find(a => a.id === agendaId);
       if (!agenda) return;
+      const affectedCount = (agenda.items || []).filter(it => {
+        const d = Number(it.physicalStock ?? 0) - Number(it.systemStock ?? 0);
+        return d !== 0;
+      }).length;
       showConfirmModal(
         'Hapus Riwayat Agenda Stok Opname',
-        `Hapus riwayat agenda "${agenda.title}" (${agenda.agendaNo})?\n\nCatatan: Stok inventaris saat ini tidak akan diubah.`,
+        `Hapus riwayat agenda "${agenda.title}" (${agenda.agendaNo})?\n\nStok inventaris pada ${affectedCount} item yang memiliki selisih akan dikembalikan ke stok semula sebelum stok opname ini disimpan.`,
         () => {
+          let revertedCount = 0;
+          (agenda.items || []).forEach(it => {
+            const appliedDiff = Number(it.physicalStock ?? 0) - Number(it.systemStock ?? 0);
+            if (appliedDiff === 0) return;
+            const med = inventory.find(m => m.id === it.medId)
+              || inventory.find(m => (m.name || '').toLowerCase() === (it.name || '').toLowerCase() && (m.batch || '-') === (it.batch || '-'));
+            if (!med) return;
+            const revertDelta = -appliedDiff;
+            med.stock = Math.max(0, Number(med.stock || 0) + revertDelta);
+            revertedCount++;
+            recordStockCardMutation(med.name, {
+              type: 'Hapus',
+              refNo: `${agenda.agendaNo} (Batal)`,
+              note: `Hapus Stok Opname "${agenda.title}" — stok dikembalikan ke semula (${revertDelta > 0 ? '+' + revertDelta : revertDelta} ${med.unit || 'Unit'})`,
+              qtyIn: revertDelta > 0 ? revertDelta : 0,
+              qtyOut: revertDelta < 0 ? Math.abs(revertDelta) : 0,
+              balanceAfter: med.stock,
+              batch: med.batch,
+              expiry: med.expiry
+            });
+          });
+
           opnameAgendas = opnameAgendas.filter(a => a.id !== agendaId);
+          saveState(STORAGE_KEYS.INVENTORY, inventory);
           saveState(STORAGE_KEYS.OPNAME_AGENDAS, opnameAgendas);
+
+          updateAlertBadges();
+          if (typeof renderInventoryTable === 'function') renderInventoryTable();
+          if (typeof renderPosCatalog === 'function') renderPosCatalog();
+          if (typeof renderDashboard === 'function') renderDashboard();
+          if (typeof renderProcurementTable === 'function') renderProcurementTable();
+
           if (activeOpnameAgendaId === agendaId) {
             startNewOpnameAgenda();
           } else {
+            // Segarkan draft stok sistem agar sesuai stok terbaru setelah revert
+            inventory.forEach(m => {
+              if (opnameDrafts[m.id] && !activeOpnameAgendaId) {
+                opnameDrafts[m.id].systemStock = Number(m.stock || 0);
+                opnameDrafts[m.id].physical = Number(m.stock || 0);
+              }
+            });
+            renderOpnameTable();
             renderOpnameHistoryTable();
           }
-          showToast(`Riwayat agenda ${agenda.agendaNo} berhasil dihapus.`, 'info');
+          showToast(`Agenda ${agenda.agendaNo} dihapus & ${revertedCount} item stok inventaris dikembalikan ke semula.`, 'info');
         }
       );
     }
@@ -14209,14 +14302,155 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }).join('');
     }
 
+    const DEFAULT_OPNAME_REASON_TEMPLATES = [
+      'Sesuai',
+      'Selisih pada pengurangan kartu stok',
+      'Barang masuk tidak tercatat pada kartu stok',
+      'Barang rusak / kemasan cacat',
+      'Barang kedaluwarsa (ED)',
+      'Salah input penjualan kasir',
+      'Retur belum tercatat'
+    ];
+
+    function getOpnameReasonTemplates() {
+      const custom = Array.isArray(settings.opnameReasonTemplates) ? settings.opnameReasonTemplates : [];
+      const merged = [...DEFAULT_OPNAME_REASON_TEMPLATES];
+      custom.forEach(item => {
+        const clean = String(item || '').trim();
+        if (clean && !merged.some(x => x.toLowerCase() === clean.toLowerCase())) {
+          merged.push(clean);
+        }
+      });
+      return merged;
+    }
+
+    function refreshOpnameReasonTemplatesUI() {
+      const templates = getOpnameReasonTemplates();
+      const datalist = document.getElementById('opname-reason-datalist');
+      if (datalist) {
+        datalist.innerHTML = templates
+          .map(t => `<option value="${t.replace(/"/g, '&quot;')}"></option>`)
+          .join('');
+      }
+      const chipsWrap = document.getElementById('opname-reason-template-chips');
+      if (chipsWrap) {
+        chipsWrap.innerHTML = templates.map(t => {
+          const isDefault = DEFAULT_OPNAME_REASON_TEMPLATES.some(d => d.toLowerCase() === t.toLowerCase());
+          const safe = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          const safeArg = encodeURIComponent(t);
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#D5E5F4] text-[11px] font-semibold text-slate-700">
+              <span>${safe}</span>
+              ${isDefault ? '' : `<button type="button" onclick="removeOpnameReasonTemplate(decodeURIComponent('${safeArg}'))" title="Hapus template" class="text-rose-500 hover:text-rose-700 font-extrabold leading-none">&times;</button>`}
+            </span>
+          `;
+        }).join('');
+      }
+    }
+
+    function toggleOpnameReasonTemplatePanel(forceState) {
+      const panel = document.getElementById('opname-reason-template-panel');
+      if (!panel) return;
+      const show = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !show);
+      if (show) {
+        refreshOpnameReasonTemplatesUI();
+        document.getElementById('opname-new-reason-input')?.focus();
+      }
+    }
+
+    function addOpnameReasonTemplate() {
+      const inp = document.getElementById('opname-new-reason-input');
+      const val = (inp?.value || '').trim();
+      if (!val) {
+        showToast('Ketik teks template alasan terlebih dahulu.', 'warning');
+        return;
+      }
+      const all = getOpnameReasonTemplates();
+      if (all.some(x => x.toLowerCase() === val.toLowerCase())) {
+        showToast('Template alasan tersebut sudah ada.', 'info');
+        if (inp) inp.value = '';
+        return;
+      }
+      if (!Array.isArray(settings.opnameReasonTemplates)) settings.opnameReasonTemplates = [];
+      settings.opnameReasonTemplates.push(val);
+      saveState(STORAGE_KEYS.SETTINGS, settings);
+      if (inp) inp.value = '';
+      refreshOpnameReasonTemplatesUI();
+      showToast(`Template alasan "${val}" berhasil ditambahkan.`);
+    }
+
+    function removeOpnameReasonTemplate(text) {
+      if (!Array.isArray(settings.opnameReasonTemplates)) return;
+      settings.opnameReasonTemplates = settings.opnameReasonTemplates.filter(
+        x => String(x || '').trim().toLowerCase() !== String(text || '').trim().toLowerCase()
+      );
+      saveState(STORAGE_KEYS.SETTINGS, settings);
+      refreshOpnameReasonTemplatesUI();
+      showToast(`Template alasan "${text}" dihapus.`, 'info');
+    }
+
+    function resetOpnameFilters() {
+      const searchEl = document.getElementById('opname-search-input');
+      const sortEl = document.getElementById('opname-sort-filter');
+      if (searchEl) searchEl.value = '';
+      if (sortEl) sortEl.value = 'DEFAULT';
+      document.getElementById('opname-product-dropdown')?.classList.add('hidden');
+      renderOpnameTable();
+    }
+
     function renderOpnameTable() {
+      refreshOpnameReasonTemplatesUI();
       const tbody = document.getElementById('opname-tbody');
       if (!tbody) return;
 
       const q = (document.getElementById('opname-search-input')?.value || '').trim().toLowerCase();
+      const sortMode = document.getElementById('opname-sort-filter')?.value || 'DEFAULT';
+
       const filtered = inventory.filter(m =>
         !q || (m.name || '').toLowerCase().includes(q) || (m.batch || '').toLowerCase().includes(q)
       );
+
+      const getSysStockVal = (m) => {
+        if (activeOpnameAgendaId && opnameDrafts[m.id] && opnameDrafts[m.id].systemStock !== undefined) {
+          return Number(opnameDrafts[m.id].systemStock);
+        }
+        return Number(m.stock || 0);
+      };
+
+      const parseExpiryTs = (exp) => {
+        if (!exp) return null;
+        const ts = Date.parse(exp);
+        return Number.isNaN(ts) ? null : ts;
+      };
+
+      if (sortMode === 'NAME_ASC') {
+        filtered.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'id', { sensitivity: 'base' }));
+      } else if (sortMode === 'NAME_DESC') {
+        filtered.sort((a, b) => (b.name || '').localeCompare(a.name || '', 'id', { sensitivity: 'base' }));
+      } else if (sortMode === 'ED_ASC') {
+        filtered.sort((a, b) => {
+          const ta = parseExpiryTs(a.expiry);
+          const tb = parseExpiryTs(b.expiry);
+          if (ta === null && tb === null) return 0;
+          if (ta === null) return 1;
+          if (tb === null) return -1;
+          return ta - tb;
+        });
+      } else if (sortMode === 'ED_DESC') {
+        filtered.sort((a, b) => {
+          const ta = parseExpiryTs(a.expiry);
+          const tb = parseExpiryTs(b.expiry);
+          if (ta === null && tb === null) return 0;
+          if (ta === null) return 1;
+          if (tb === null) return -1;
+          return tb - ta;
+        });
+      } else if (sortMode === 'STOCK_DESC') {
+        filtered.sort((a, b) => getSysStockVal(b) - getSysStockVal(a));
+      } else if (sortMode === 'STOCK_ASC') {
+        filtered.sort((a, b) => getSysStockVal(a) - getSysStockVal(b));
+      }
 
       const cntEl = document.getElementById('opname-shown-count');
       if (cntEl) cntEl.textContent = filtered.length;
@@ -14230,9 +14464,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         if (!opnameDrafts[m.id]) {
           opnameDrafts[m.id] = { physical: Number(m.stock), note: '', systemStock: Number(m.stock) };
         }
-        const sysStock = activeOpnameAgendaId && opnameDrafts[m.id].systemStock !== undefined
-          ? Number(opnameDrafts[m.id].systemStock)
-          : Number(m.stock);
+        const sysStock = getSysStockVal(m);
         const phys = Number(opnameDrafts[m.id].physical);
         const diff = phys - sysStock;
         const diffValue = diff * Number(m.buyPrice || 0);
@@ -14254,8 +14486,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
             <td class="py-2.5 px-3 text-center ${diffCls}">${diff > 0 ? '+' + diff : diff}</td>
             <td class="py-2.5 px-3 text-right ${diffCls}">${formatRupiah(diffValue)}</td>
             <td class="py-2.5 px-3">
-              <input type="text" value="${(opnameDrafts[m.id].note || '').replace(/"/g, '&quot;')}" onchange="updateOpnameDraft('${m.id}', 'note', this.value)" placeholder="Alasan selisih..."
-                class="w-full px-2.5 py-1 rounded-lg border border-slate-200" />
+              <input type="text" list="opname-reason-datalist" value="${(opnameDrafts[m.id].note || '').replace(/"/g, '&quot;')}" onchange="updateOpnameDraft('${m.id}', 'note', this.value)" placeholder="Pilih template / ketik manual..."
+                class="w-full px-2.5 py-1 rounded-lg border border-slate-200 focus:border-[#124E96] outline-none" />
             </td>
           </tr>
         `;
@@ -14388,12 +14620,16 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       saveState(STORAGE_KEYS.INVENTORY, inventory);
       saveState(STORAGE_KEYS.OPNAME_AGENDAS, opnameAgendas);
       updateAlertBadges();
+      if (typeof renderInventoryTable === 'function') renderInventoryTable();
+      if (typeof renderPosCatalog === 'function') renderPosCatalog();
+      if (typeof renderDashboard === 'function') renderDashboard();
+      if (typeof renderProcurementTable === 'function') renderProcurementTable();
       updateOpnameEditModeUi();
       renderOpnameTable();
       renderOpnameHistoryTable();
       showToast(existingAgenda
-        ? `Perubahan agenda ${agendaNo} berhasil disimpan & stok diperbarui!`
-        : `Agenda ${agendaNo} berhasil disimpan ke riwayat & stok inventaris diperbarui!`);
+        ? `Perubahan agenda ${agendaNo} berhasil disimpan & stok inventaris diperbarui real-time!`
+        : `Agenda ${agendaNo} berhasil disimpan & stok inventaris diperbarui real-time!`);
     }
 
     function getPharmacyKopHtml(docTitle, docMetaHtml = '') {
@@ -17370,7 +17606,11 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
       const fmtTime = (ts) => {
         try {
-          return new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+          const num = Number(ts || 0);
+          if (!num) return '-';
+          const d = new Date(num);
+          if (Number.isNaN(d.getTime())) return '-';
+          return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
         } catch (e) { return '-'; }
       };
 
@@ -19789,9 +20029,27 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         } catch (e) {}
 
         if (_activeSessionHeartbeat) clearInterval(_activeSessionHeartbeat);
+        const sessionLoginAt = now;
         _activeSessionHeartbeat = setInterval(() => {
           if (!currentUser) return;
-          update(sessionRef, { lastSeen: Date.now() }).catch(() => {});
+          const liveEnv = detectClientEnvironment();
+          const livePayload = {
+            sessionId: sid,
+            userId: currentUser.id || user.id || '',
+            username: currentUser.username || user.username || '',
+            name: currentUser.name || user.name || '',
+            role: currentUser.role || user.role || 'staff',
+            title: currentUser.title || user.title || '',
+            device: liveEnv.label,
+            deviceName: liveEnv.device,
+            browser: liveEnv.browser,
+            loginAt: sessionLoginAt,
+            lastSeen: Date.now()
+          };
+          try {
+            onDisconnect(sessionRef).remove().catch(() => {});
+            set(sessionRef, livePayload).catch(() => {});
+          } catch (e) {}
         }, 45000);
       }
     };
@@ -19865,16 +20123,35 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
     });
 
+    window.addEventListener('online', () => {
+      if (currentUser && typeof window.registerActiveLoginSession === 'function') {
+        window.registerActiveLoginSession(currentUser);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && currentUser && typeof window.registerActiveLoginSession === 'function') {
+        window.registerActiveLoginSession(currentUser);
+      }
+    });
+
     onValue(ref(cloudDb, ACTIVE_SESSIONS_PATH), (snap) => {
       const val = snap.val();
       const now = Date.now();
       const list = [];
       if (val && typeof val === 'object') {
-        Object.values(val).forEach(item => {
+        Object.entries(val).forEach(([key, item]) => {
           if (!item || typeof item !== 'object') return;
-          const lastSeen = Number(item.lastSeen || item.loginAt || 0);
-          // Abaikan sesi usang > 5 menit tanpa heartbeat
-          if (lastSeen && (now - lastSeen) > 300000) return;
+          const hasIdentity = Boolean(String(item.username || '').trim() || String(item.name || '').trim());
+          const loginAt = Number(item.loginAt || 0);
+          const lastSeen = Number(item.lastSeen || loginAt || 0);
+          // Abaikan & bersihkan sesi rusak/tidak lengkap (hanya lastSeen tanpa identitas user) atau sesi usang > 5 menit
+          if (!hasIdentity || !loginAt || (lastSeen && (now - lastSeen) > 300000)) {
+            if (typeof isCurrentUserOwner === 'function' && isCurrentUserOwner()) {
+              remove(ref(cloudDb, ACTIVE_SESSIONS_PATH + '/' + key)).catch(() => {});
+            }
+            return;
+          }
           list.push(item);
         });
       }
