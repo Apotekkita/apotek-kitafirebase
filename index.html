@@ -2367,7 +2367,7 @@
         </div>
 
         <form id="receiving-form" onsubmit="saveGoodsReceipt(event)" class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-5">
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
                 <label class="block text-xs font-bold text-slate-700">Pilih No. Surat Pesanan (SP) <span class="text-rose-600">*</span></label>
@@ -2405,6 +2405,18 @@
               <label class="block text-xs font-bold text-slate-700 mb-1">Jatuh Tempo Faktur <span class="text-rose-600">*</span></label>
               <input id="rec-due-date" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
             </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Status PPN Faktur <span class="text-rose-600">*</span></label>
+              <select id="rec-ppn-mode" onchange="updateReceivingTotalPreview()" class="w-full px-3 py-2.5 rounded-xl border border-[#D5E5F4] bg-[#F2F7FC]/70 text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]">
+                <option value="WITH_PPN" selected>Dengan PPN (11%)</option>
+                <option value="NO_PPN">Tanpa PPN (0%)</option>
+              </select>
+            </div>
+            <div class="md:col-span-2 lg:col-span-5">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Penerimaan / Pengiriman PBF <span class="text-slate-400 font-normal">(Opsional — tampil pada cetak LPB)</span></label>
+              <input id="rec-notes" type="text" placeholder="Contoh: Barang diterima dalam kondisi baik, segel utuh, suhu ruang terjaga, kurir PBF a.n. Budi..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
+            </div>
           </div>
 
           <div class="overflow-x-auto border border-slate-200 rounded-2xl">
@@ -2433,12 +2445,12 @@
             <div class="space-y-2">
               <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
                 <input id="rec-auto-update-price" type="checkbox" checked class="rounded text-[#124E96]" />
-                <span>Otomatis perbarui Harga Beli (sesuai Faktur + PPN) &amp; Harga Jual di Inventaris <em>(Harga Jual Khusus Besar/Sedang/Kecil yang sudah diatur manual tetap terkunci &amp; tidak tertimpa)</em></span>
+                <span id="rec-auto-update-price-text">Otomatis perbarui Harga Beli (sesuai Faktur + PPN) &amp; Harga Jual di Inventaris <em>(Harga Jual Khusus Besar/Sedang/Kecil yang sudah diatur manual tetap terkunci &amp; tidak tertimpa)</em></span>
               </label>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs bg-[#F2F7FC] border border-[#D5E5F4] rounded-xl px-3.5 py-2">
                 <span class="text-slate-600">Total Nilai SP: <strong id="rec-po-total-preview" class="text-slate-800">Rp 0</strong></span>
                 <span class="text-slate-300 hidden sm:inline">|</span>
-                <span class="text-slate-600">Nominal Hutang (+ PPN <span id="rec-ppn-rate-label">11</span>%): <strong id="rec-received-total-preview" class="text-sm font-extrabold text-[#124E96]">Rp 0</strong></span>
+                <span class="text-slate-600"><span id="rec-ppn-total-caption">Nominal Hutang (+ PPN <span id="rec-ppn-rate-label">11</span>%)</span>: <strong id="rec-received-total-preview" class="text-sm font-extrabold text-[#124E96]">Rp 0</strong></span>
                 <span id="rec-merge-ap-preview" class="hidden w-full sm:w-auto text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg"></span>
               </div>
             </div>
@@ -8242,6 +8254,11 @@ function renderDashboardCharts() {
     function closePrintModal() {
       const spPageStyle = document.getElementById('sp-dynamic-page-style');
       if (spPageStyle) spPageStyle.textContent = '';
+      const modalCard = document.querySelector('#document-print-modal > div');
+      if (modalCard) {
+        modalCard.classList.remove('max-w-5xl');
+        modalCard.classList.add('max-w-2xl');
+      }
       if (pendingCheckoutDraft) {
         pendingCheckoutDraft = null;
         showToast('Konfirmasi pembayaran ditutup. Data belum disimpan ke Riwayat Transaksi.', 'info');
@@ -12898,7 +12915,16 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       return Number.isFinite(raw) && raw >= 0 ? raw : 11;
     }
 
-    function calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, overrideDiscPct = null) {
+    function isReceivingWithPpn() {
+      const sel = document.getElementById('rec-ppn-mode');
+      return !sel || sel.value !== 'NO_PPN';
+    }
+
+    function getEffectiveReceivingPpnRate() {
+      return isReceivingWithPpn() ? getPharmacyPpnRate() : 0;
+    }
+
+    function calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, overrideDiscPct = null, overridePpnPct = null) {
       const qty = Math.max(0, Number(qtyRecv || 0));
       const price = Math.max(0, Number(buyPriceBig || 0));
       if (qty <= 0 || price <= 0) return 0;
@@ -12906,14 +12932,36 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         ? Number(overrideDiscPct)
         : Number(poItem?.discountPct || 0);
       const discPct = Math.max(0, Math.min(100, Number.isNaN(rawDisc) ? 0 : rawDisc));
-      const ppnPct = getPharmacyPpnRate();
+      const ppnPct = (overridePpnPct !== null && overridePpnPct !== undefined && overridePpnPct !== '')
+        ? Math.max(0, Number(overridePpnPct) || 0)
+        : getPharmacyPpnRate();
       const afterDisc = (qty * price) * (1 - discPct / 100);
       return Math.round(afterDisc * (1 + ppnPct / 100));
     }
 
     function updateReceivingTotalPreview() {
-      const ppnLbl = document.getElementById('rec-ppn-rate-label');
-      if (ppnLbl) ppnLbl.textContent = getPharmacyPpnRate();
+      const stdPpnRate = getPharmacyPpnRate();
+      const withPpn = isReceivingWithPpn();
+      const effPpnRate = withPpn ? stdPpnRate : 0;
+
+      const ppnModeSel = document.getElementById('rec-ppn-mode');
+      if (ppnModeSel && ppnModeSel.options.length > 0) {
+        ppnModeSel.options[0].textContent = `Dengan PPN (${stdPpnRate}%)`;
+      }
+
+      const ppnCaptionEl = document.getElementById('rec-ppn-total-caption');
+      if (ppnCaptionEl) {
+        ppnCaptionEl.innerHTML = withPpn
+          ? `Nominal Hutang (+ PPN <span id="rec-ppn-rate-label">${effPpnRate}</span>%)`
+          : `Nominal Hutang (<span class="text-amber-700 font-bold">Tanpa PPN / 0%</span>)`;
+      }
+
+      const autoPriceTextEl = document.getElementById('rec-auto-update-price-text');
+      if (autoPriceTextEl) {
+        autoPriceTextEl.innerHTML = withPpn
+          ? `Otomatis perbarui Harga Beli (sesuai Faktur + PPN ${effPpnRate}%) &amp; Harga Jual di Inventaris <em>(Harga Jual Khusus Besar/Sedang/Kecil yang sudah diatur manual tetap terkunci &amp; tidak tertimpa)</em>`
+          : `Otomatis perbarui Harga Beli (sesuai Faktur <strong>Tanpa PPN / 0%</strong>) &amp; Harga Jual di Inventaris <em>(Harga Jual Khusus Besar/Sedang/Kecil yang sudah diatur manual tetap terkunci &amp; tidak tertimpa)</em>`;
+      }
 
       const poId = document.getElementById('rec-po-select')?.value;
       const po = purchaseOrders.find(x => x.id === poId);
@@ -12941,7 +12989,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const buyPriceBig = priceVal > 0 ? priceVal : Number(poItem.price || 0);
         const discEl = tr.querySelector('.rec-discount-input');
         const discPct = discEl ? Number(discEl.value || 0) : Number(poItem.discountPct || 0);
-        receivedTotal += calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discPct);
+        receivedTotal += calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discPct, effPpnRate);
       });
 
       if (poTotEl) poTotEl.textContent = formatRupiah(Number(po.totalValue || 0));
@@ -13186,6 +13234,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         closeRemBtn.classList.toggle('hidden', !showCloseRem);
       }
       renderReceivingInvoiceQuickChips();
+      updateReceivingTotalPreview();
       renderLpbHistoryTable();
     }
 
@@ -13376,6 +13425,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const invoiceNo = document.getElementById('rec-invoice-no').value.trim();
       const recDate = document.getElementById('rec-date').value;
       const autoPrice = document.getElementById('rec-auto-update-price').checked;
+      const withPpn = isReceivingWithPpn();
+      const effPpnRate = getEffectiveReceivingPpnRate();
       const margin = Number(settings.profitMargin ?? 25);
 
       const rows = document.querySelectorAll('#receiving-items-tbody tr[data-rec-idx]');
@@ -13398,8 +13449,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const effConv = Math.max(1, Number(tr.getAttribute('data-eff-conv') || poItem.conversion || 1));
         const addedSmallestUnits = qtyRecv * effConv;
         const unitBasePrice = (buyPriceBig * (1 - discPct / 100)) / effConv;
-        const itemPpnRate = Math.max(0, Number(poItem.ppnPct ?? poItem.ppn ?? settings.ppnRate ?? 11));
-        const unitBuyPrice = Math.round(unitBasePrice * (1 + itemPpnRate / 100));
+        const itemPpnRate = effPpnRate;
+        const unitBuyPrice = withPpn
+          ? Math.round(unitBasePrice * (1 + itemPpnRate / 100))
+          : Math.round(unitBasePrice);
         const unitSellPrice = Math.round(unitBuyPrice * (1 + margin / 100));
 
         poItem.qtyReceived = (poItem.qtyReceived || 0) + qtyRecv;
@@ -13436,6 +13489,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           existingBatchInv.supplier = po.supplier;
           if (autoPrice && unitBuyPrice > 0) {
             existingBatchInv.buyPrice = unitBuyPrice;
+            existingBatchInv.buyPriceWithPpn = withPpn;
+            existingBatchInv.buyPricePpnRate = effPpnRate;
             // Jangan timpa harga jual jika sudah diatur harga khusus/manual (Besar/Sedang/Kecil)
             if (!hasLockedSellPrice(existingBatchInv) || Number(existingBatchInv.sellPrice || 0) <= 0) {
               existingBatchInv.sellPrice = computeSellPriceForTarget(existingBatchInv, unitBuyPrice);
@@ -13458,11 +13513,15 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
             zeroStockInv.supplier = po.supplier;
             if (autoPrice && unitBuyPrice > 0) {
               zeroStockInv.buyPrice = unitBuyPrice;
+              zeroStockInv.buyPriceWithPpn = withPpn;
+              zeroStockInv.buyPricePpnRate = effPpnRate;
               if (!hasLockedSellPrice(zeroStockInv) || Number(zeroStockInv.sellPrice || 0) <= 0) {
                 zeroStockInv.sellPrice = computeSellPriceForTarget(zeroStockInv, unitBuyPrice);
               }
             } else if (unitBuyPrice > 0 && Number(zeroStockInv.buyPrice || 0) <= 0) {
               zeroStockInv.buyPrice = unitBuyPrice;
+              zeroStockInv.buyPriceWithPpn = withPpn;
+              zeroStockInv.buyPricePpnRate = effPpnRate;
               if (!hasLockedSellPrice(zeroStockInv) || Number(zeroStockInv.sellPrice || 0) <= 0) {
                 zeroStockInv.sellPrice = computeSellPriceForTarget(zeroStockInv, unitBuyPrice);
               }
@@ -13490,6 +13549,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
               expiry,
               factory: sameNameRef?.factory || masterRef?.factory || '',
               buyPrice: unitBuyPrice > 0 ? unitBuyPrice : (sameNameRef?.buyPrice || 0),
+              buyPriceWithPpn: withPpn,
+              buyPricePpnRate: effPpnRate,
               sellPrice: effSell,
               sellPriceMedium: Number(sameNameRef?.sellPriceMedium || 0),
               sellPriceLarge: Number(sameNameRef?.sellPriceLarge || 0),
@@ -13504,7 +13565,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           }
         }
 
-        let lineAmount = calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discPct);
+        let lineAmount = calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discPct, effPpnRate);
         if (lineAmount <= 0 && Number(poItem.total || 0) > 0 && Number(poItem.qtyOrdered || 0) > 0) {
           lineAmount = Math.round((Number(poItem.total) / Number(poItem.qtyOrdered)) * qtyRecv);
         }
@@ -13518,7 +13579,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           addedSmallestUnits,
           smallestUnit: poItem.smallestUnit,
           buyPriceBig,
+          unitBuyPrice,
           discountPct: discPct,
+          withPpn,
+          ppnRate: effPpnRate,
           lineAmount,
           batch,
           expiry
@@ -13539,15 +13603,23 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const finalDueDate = dueDateInput || dueDateObj.toISOString().slice(0, 10);
       const payableAmount = Math.max(0, Math.round(totalReceivedAmount));
 
+      const recNotes = (document.getElementById('rec-notes')?.value || '').trim();
       const lpb = {
         id: 'LPB-' + Date.now(),
         lpbNumber: 'LPB/AK/' + recDate.replace(/-/g, '') + '/' + String(goodsReceipts.length + 1).padStart(3, '0'),
         invoiceNo,
         poNumber: po.poNumber,
+        spType: po.spType || 'SP Reguler',
+        spCategory: po.category || 'Obat Reguler',
         supplier: po.supplier,
         date: recDate,
+        receivedTime: new Date().toTimeString().slice(0, 5),
         dueDate: finalDueDate,
+        withPpn,
+        ppnRate: effPpnRate,
         totalAmount: payableAmount,
+        notes: recNotes,
+        poStatusAfter: po.status,
         payableSynced: true,
         receivedBy: currentUser.name,
         items: receivedItems
@@ -13557,6 +13629,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
       let payableMerged = false;
       if (invoiceNo) {
+        const ppnNoteText = withPpn ? `Dengan PPN ${effPpnRate}%` : 'Tanpa PPN (0%)';
         const resAp = upsertOrMergePayable({
           id: 'AP-' + Date.now(),
           lpbId: lpb.id,
@@ -13568,7 +13641,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           dueDate: finalDueDate,
           amount: payableAmount,
           returnedAmount: 0,
-          notes: `Otomatis dari ${po.poNumber} (${lpb.lpbNumber}) • Termasuk PPN ${getPharmacyPpnRate()}% — ${allCompleted ? 'Terima Lengkap' : 'Terima Sebagian'}`,
+          notes: `Otomatis dari ${po.poNumber} (${lpb.lpbNumber}) • ${ppnNoteText} — ${allCompleted ? 'Terima Lengkap' : 'Terima Sebagian'}`,
           status: 'UNPAID'
         });
         payableMerged = resAp.merged;
@@ -13597,12 +13670,15 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       });
 
       document.getElementById('receiving-form').reset();
-      document.getElementById('receiving-items-tbody').innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Pilih Surat Pesanan (SP) terlebih dahulu untuk memuat daftar barang.</td></tr>`;
+      document.getElementById('receiving-items-tbody').innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Pilih Surat Pesanan (SP) terlebih dahulu untuk memuat daftar barang.</td></tr>`;
       updateReceivingTotalPreview();
       initPenerimaanView();
+      renderInventoryTable();
+      if (typeof renderMarginProductTable === 'function') renderMarginProductTable();
       renderPayablesTable();
       updateAlertBadges();
-      showToast(`Penerimaan barang diproses & stok otomatis bertambah${payableMerged ? ` (hutang faktur ${invoiceNo} otomatis digabung)` : ''}${overwrittenZeroCount > 0 ? ` (${overwrittenZeroCount} data stok 0 ditimpa)` : ''}!`);
+      const ppnToastLabel = withPpn ? `Dengan PPN ${effPpnRate}%` : 'Tanpa PPN';
+      showToast(`Penerimaan barang (${ppnToastLabel}) diproses, stok & harga beli inventaris tersinkronisasi${payableMerged ? ` (hutang faktur ${invoiceNo} otomatis digabung)` : ''}${overwrittenZeroCount > 0 ? ` (${overwrittenZeroCount} data stok 0 ditimpa)` : ''}!`);
     }
 
     function openLinkedPayableFromLpb(invoiceNo) {
@@ -13645,7 +13721,12 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         <tr class="hover:bg-[#F2F7FC]/50">
           <td class="py-3 px-3 font-mono font-bold text-[#124E96]">${lpb.lpbNumber}</td>
           <td class="py-3 px-3">
-            <div class="font-mono font-semibold text-slate-800">${lpb.invoiceNo}</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-mono font-semibold text-slate-800">${lpb.invoiceNo}</span>
+              ${lpb.withPpn === false
+                ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Tanpa PPN</span>`
+                : `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-[#E6F4EA] text-[#124E96]">PPN ${lpb.ppnRate ?? getPharmacyPpnRate()}%</span>`}
+            </div>
             ${apBadgeHtml}
           </td>
           <td class="py-3 px-3 font-mono text-slate-600">${lpb.poNumber}</td>
@@ -13760,44 +13841,357 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     function openLpbPrintModal(lpbId) {
       const lpb = goodsReceipts.find(x => x.id === lpbId);
       if (!lpb) return;
+
+      const escHtml = (val) => String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const modalCard = document.querySelector('#document-print-modal > div');
+      if (modalCard) {
+        modalCard.classList.remove('max-w-2xl');
+        modalCard.classList.add('max-w-5xl');
+      }
+
+      const po = (Array.isArray(purchaseOrders) ? purchaseOrders : []).find(
+        x => String(x.poNumber || '').trim() === String(lpb.poNumber || '').trim()
+      );
+      const supObj = (Array.isArray(suppliers) ? suppliers : []).find(
+        s => String(s.name || '').trim().toLowerCase() === String(lpb.supplier || '').trim().toLowerCase()
+      );
+      const apKey = getPayableMergeKey(lpb.invoiceNo, lpb.supplier);
+      const linkedAp = apKey
+        ? (Array.isArray(payablesList) ? payablesList : []).find(ap => getPayableMergeKey(ap.invoiceNo, ap.supplier) === apKey)
+        : null;
+
+      const withPpn = lpb.withPpn !== false;
+      const ppnRate = withPpn ? Number(lpb.ppnRate ?? getPharmacyPpnRate()) : 0;
+      const dueDateStr = lpb.dueDate || linkedAp?.dueDate || '';
+      const spTypeLabel = lpb.spType || po?.spType || 'SP Reguler';
+      const spCatLabel = lpb.spCategory || po?.category || 'Obat Reguler';
+      const poStatusLabel = lpb.poStatusAfter || po?.status || 'Diterima';
+
+      let apStatusBadge = '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px]">Non-Kredit / Tidak Tercatat</span>';
+      if (linkedAp) {
+        const remAp = Math.max(0, Number(linkedAp.amount || 0) - Number(linkedAp.returnedAmount || 0));
+        if (linkedAp.status === 'PAID' || remAp <= 0) {
+          apStatusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">LUNAS</span>';
+        } else {
+          apStatusBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px]">Hutang Tempo (${formatRupiah(remAp)})</span>`;
+        }
+      }
+
+      let subtotalGross = 0;
+      let totalDiscountAmt = 0;
+      let totalDppAmt = 0;
+      let totalPpnAmt = 0;
+      let totalGrandAmt = 0;
+      let totalPkgCount = 0;
+      let totalSmallestAdded = 0;
+
+      const enrichedItems = (Array.isArray(lpb.items) ? lpb.items : []).map((it, idx) => {
+        const poItem = (po && Array.isArray(po.items))
+          ? po.items.find(p =>
+              (it.masterId && p.masterId === it.masterId) ||
+              String(p.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
+            )
+          : null;
+        const masterObj = (Array.isArray(masterItems) ? masterItems : []).find(m =>
+          (it.masterId && m.id === it.masterId) ||
+          (poItem?.masterId && m.id === poItem.masterId) ||
+          String(m.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
+        );
+        const invObj = (Array.isArray(inventory) ? inventory : []).find(m =>
+          String(m.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase() &&
+          String(m.batch || '').trim().toLowerCase() === String(it.batch || '').trim().toLowerCase()
+        );
+
+        const code = masterObj?.code || poItem?.code || '-';
+        const activeIng = masterObj?.activeIngredient || poItem?.activeIngredient || '';
+        const factory = masterObj?.factory || invObj?.factory || '';
+        const qtyBig = Math.max(0, Number(it.qtyReceivedBig || 0));
+        const conv = Math.max(1, Number(it.conversion || poItem?.conversion || 1));
+        const addedSmall = Math.max(0, Number(it.addedSmallestUnits || (qtyBig * conv)));
+        const largestUnit = it.largestUnit || poItem?.largestUnit || 'Box';
+        const smallestUnit = it.smallestUnit || poItem?.smallestUnit || 'Strip';
+        const qtyOrderedText = poItem && Number(poItem.qtyOrdered || 0) > 0
+          ? `${poItem.qtyOrdered} ${poItem.orderUnit || poItem.largestUnit || largestUnit}`
+          : '-';
+
+        const buyPriceBig = Math.max(0, Number(it.buyPriceBig ?? poItem?.price ?? 0));
+        const discPct = Math.max(0, Math.min(100, Number(it.discountPct ?? poItem?.discountPct ?? 0)));
+        const itemWithPpn = it.withPpn !== undefined ? Boolean(it.withPpn) : withPpn;
+        const itemPpnRate = itemWithPpn ? Number(it.ppnRate ?? ppnRate) : 0;
+
+        const grossLine = qtyBig * buyPriceBig;
+        const discAmtLine = Math.round(grossLine * (discPct / 100));
+        const dppLine = Math.max(0, grossLine - discAmtLine);
+        const ppnAmtLine = itemWithPpn ? Math.round(dppLine * (itemPpnRate / 100)) : 0;
+        const lineTotal = Number(it.lineAmount || (dppLine + ppnAmtLine));
+        const unitBuySmall = Number(it.unitBuyPrice || (addedSmall > 0 ? Math.round(lineTotal / addedSmall) : 0));
+
+        subtotalGross += grossLine;
+        totalDiscountAmt += discAmtLine;
+        totalDppAmt += dppLine;
+        totalPpnAmt += ppnAmtLine;
+        totalGrandAmt += lineTotal;
+        totalPkgCount += qtyBig;
+        totalSmallestAdded += addedSmall;
+
+        // Calculate ED status relative to receipt date
+        let edBadgeHtml = '';
+        if (it.expiry && lpb.date) {
+          const dRec = new Date(lpb.date + 'T00:00:00');
+          const dEd = new Date(it.expiry + 'T00:00:00');
+          if (!isNaN(dRec.getTime()) && !isNaN(dEd.getTime())) {
+            const diffDays = Math.round((dEd - dRec) / (1000 * 60 * 60 * 24));
+            const diffMonths = Math.floor(diffDays / 30);
+            if (diffDays < 0) {
+              edBadgeHtml = `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 text-[9px] font-bold">Kedaluwarsa</span>`;
+            } else if (diffDays <= 180) {
+              edBadgeHtml = `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">ED Dekat (~${diffMonths} bln)</span>`;
+            } else {
+              edBadgeHtml = `<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 text-[9px] font-semibold">Aman (~${diffMonths} bln)</span>`;
+            }
+          }
+        }
+
+        return {
+          no: idx + 1,
+          code,
+          name: it.name || '-',
+          activeIng,
+          factory,
+          qtyOrderedText,
+          qtyBig,
+          largestUnit,
+          conv,
+          addedSmall,
+          smallestUnit,
+          batch: it.batch || '-',
+          expiry: it.expiry || '-',
+          edBadgeHtml,
+          buyPriceBig,
+          discPct,
+          discAmtLine,
+          unitBuySmall,
+          lineTotal
+        };
+      });
+
+      const finalGrandTotal = totalGrandAmt > 0 ? totalGrandAmt : Number(lpb.totalAmount || 0);
+      const terbilangText = numberToTerbilangId(finalGrandTotal) + ' Rupiah';
+      const combinedNotes = [lpb.notes, po?.notes ? `Catatan SP: ${po.notes}` : ''].filter(Boolean).join(' • ');
+
       document.getElementById('print-modal-title').textContent = `Laporan Penerimaan Barang — ${lpb.lpbNumber}`;
       document.getElementById('print-area').innerHTML = `
-        <div class="space-y-4 text-xs">
-          ${getPharmacyKopHtml('LAPORAN PENERIMAAN BARANG', `
-            <p class="font-mono font-bold text-[11px] mt-1.5 text-slate-800">${lpb.lpbNumber}</p>
-            <p class="text-[10.5px] text-slate-500">Tgl Terima: ${lpb.date}</p>
+        <div class="space-y-4 text-xs text-slate-800">
+          ${getPharmacyKopHtml('LAPORAN PENERIMAAN BARANG (LPB)', `
+            <p class="font-mono font-extrabold text-[11.5px] mt-1.5 text-[#124E96]">${escHtml(lpb.lpbNumber)}</p>
+            <p class="text-[10.5px] text-slate-600">Tgl Terima: <strong>${escHtml(formatIndoLongDate(lpb.date))}</strong>${lpb.receivedTime ? ` (${escHtml(lpb.receivedTime)} WIB)` : ''}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">Status SP: <strong class="text-emerald-700">${escHtml(poStatusLabel)}</strong></p>
           `)}
-          <div class="grid grid-cols-2 gap-2 bg-[#F2F7FC]/60 p-3 rounded-xl border border-[#D5E5F4] text-[11px]">
-            <p><strong>Suplier (PBF):</strong> ${lpb.supplier}</p>
-            <p><strong>No. Faktur PBF:</strong> ${lpb.invoiceNo}</p>
-            <p><strong>Ref. No. SP:</strong> ${lpb.poNumber}</p>
-            <p><strong>Tanggal Terima:</strong> ${lpb.date}</p>
+
+          <!-- Identitas Legalitas Apotek Singkat -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-[10px] text-slate-600">
+            <span><strong>No. SIA:</strong> ${escHtml(settings.sia || '-')}</span>
+            <span><strong>APJ:</strong> ${escHtml(settings.apjName || '-')}</span>
+            <span><strong>SIPA:</strong> ${escHtml(settings.sipa || '-')}</span>
+            ${settings.stra ? `<span><strong>STRA:</strong> ${escHtml(settings.stra)}</span>` : ''}
           </div>
-          <table class="w-full border-collapse border border-slate-300 text-[11px]">
-            <thead>
-              <tr class="bg-slate-100 font-bold">
-                <th class="border border-slate-300 py-1.5 px-2">No</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-left">Nama Barang</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-center">Diterima</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-center">Masuk Stok</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-center">Batch / ED</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${lpb.items.map((it, i) => `
-                <tr>
-                  <td class="border border-slate-300 py-1.5 px-2 text-center">${i + 1}</td>
-                  <td class="border border-slate-300 py-1.5 px-2 font-semibold">${it.name}</td>
-                  <td class="border border-slate-300 py-1.5 px-2 text-center">${it.qtyReceivedBig} ${it.largestUnit}</td>
-                  <td class="border border-slate-300 py-1.5 px-2 text-center font-bold text-emerald-700">+${it.addedSmallestUnits} ${it.smallestUnit}</td>
-                  <td class="border border-slate-300 py-1.5 px-2 text-center">${it.batch} / ${it.expiry}</td>
+
+          <!-- Informasi Mitra PBF & Referensi Dokumen (2 Kolom Lengkap) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+            <div class="bg-[#F2F7FC]/75 p-3.5 rounded-2xl border border-[#D5E5F4] space-y-1.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#124E96] border-b border-[#D5E5F4] pb-1 mb-1.5">Informasi Supplier / PBF Pengirim</p>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-slate-500 font-semibold">Nama PBF</span>
+                <span class="col-span-2 font-extrabold text-slate-900">: ${escHtml(lpb.supplier || '-')}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-slate-500 font-semibold">Alamat PBF</span>
+                <span class="col-span-2 text-slate-700">: ${escHtml(supObj?.address || '-')}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-slate-500 font-semibold">Kontak / Telp</span>
+                <span class="col-span-2 text-slate-700">: ${escHtml([supObj?.contact, supObj?.phone].filter(Boolean).join(' • ') || '-')}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-slate-500 font-semibold">Jenis / Kategori</span>
+                <span class="col-span-2 font-semibold text-[#124E96]">: ${escHtml(spTypeLabel)} (${escHtml(spCatLabel)})</span>
+              </div>
+            </div>
+
+            <div class="bg-[#F2F7FC]/75 p-3.5 rounded-2xl border border-[#D5E5F4] space-y-1.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#124E96] border-b border-[#D5E5F4] pb-1 mb-1.5">Referensi Faktur &amp; Pembayaran</p>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-slate-500 font-semibold">No. Faktur PBF</span>
+                <span class="col-span-2 font-mono font-extrabold text-slate-900">: ${escHtml(lpb.invoiceNo || '-')}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-slate-500 font-semibold">Ref. No. SP</span>
+                <span class="col-span-2 font-mono font-bold text-[#124E96]">: ${escHtml(lpb.poNumber || '-')}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-slate-500 font-semibold">Jatuh Tempo</span>
+                <span class="col-span-2 font-semibold text-slate-800">: ${escHtml(dueDateStr ? formatIndoLongDate(dueDateStr) : '-')}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <span class="text-slate-500 font-semibold">Status PPN</span>
+                <span class="col-span-2 font-bold ${withPpn ? 'text-[#124E96]' : 'text-amber-700'}">: ${withPpn ? `Dengan PPN (${ppnRate}%)` : 'Tanpa PPN (0%)'}</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1 items-center">
+                <span class="text-slate-500 font-semibold">Status Hutang</span>
+                <span class="col-span-2">: ${apStatusBadge}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ringkasan Kuantitas Penerimaan -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px]">
+            <div class="px-3 py-2 rounded-xl bg-white border border-[#D5E5F4]">
+              <p class="text-[10px] text-slate-500 font-semibold">Total Jenis Barang</p>
+              <p class="font-extrabold text-[#124E96] text-sm mt-0.5">${enrichedItems.length} Item</p>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-white border border-[#D5E5F4]">
+              <p class="text-[10px] text-slate-500 font-semibold">Total Kemasan Diterima</p>
+              <p class="font-extrabold text-slate-900 text-sm mt-0.5">${totalPkgCount.toLocaleString('id-ID')} Kemasan</p>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-white border border-[#D5E5F4]">
+              <p class="text-[10px] text-slate-500 font-semibold">Total Unit Masuk Stok</p>
+              <p class="font-extrabold text-emerald-700 text-sm mt-0.5">+${totalSmallestAdded.toLocaleString('id-ID')} Unit</p>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-[#E6F4EA]/70 border border-[#7FD486]/60">
+              <p class="text-[10px] text-slate-600 font-semibold">Total Nilai Faktur</p>
+              <p class="font-extrabold text-[#124E96] text-sm mt-0.5">${formatRupiah(finalGrandTotal)}</p>
+            </div>
+          </div>
+
+          <!-- Tabel Rincian Barang Diterima -->
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-slate-300 text-[10.5px]">
+              <thead>
+                <tr class="bg-[#124E96] text-white font-bold">
+                  <th class="border border-slate-300 py-2 px-1.5 text-center w-8">No</th>
+                  <th class="border border-slate-300 py-2 px-2 text-left min-w-[165px]">Kode &amp; Nama Barang</th>
+                  <th class="border border-slate-300 py-2 px-2 text-center min-w-[105px]">No. Batch &amp; Tgl ED</th>
+                  <th class="border border-slate-300 py-2 px-1.5 text-center">Jml Pesan</th>
+                  <th class="border border-slate-300 py-2 px-1.5 text-center">Diterima &amp; Konversi</th>
+                  <th class="border border-slate-300 py-2 px-1.5 text-center">Masuk Stok</th>
+                  <th class="border border-slate-300 py-2 px-2 text-right">Harga Satuan</th>
+                  <th class="border border-slate-300 py-2 px-1.5 text-center">Diskon</th>
+                  <th class="border border-slate-300 py-2 px-2 text-right">HPP / Sat. Kecil</th>
+                  <th class="border border-slate-300 py-2 px-2 text-right">Subtotal</th>
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
-          <div class="flex justify-between pt-6 text-center text-[11px]">
-            <div class="w-48"><p>Penerima Barang,</p><div class="h-14"></div><p class="font-bold underline">${lpb.receivedBy}</p></div>
-            <div class="w-48"><p>Mengetahui APJ,</p><div class="h-14"></div><p class="font-bold underline">${settings.apjName}</p></div>
+              </thead>
+              <tbody>
+                ${enrichedItems.map(it => `
+                  <tr class="odd:bg-white even:bg-slate-50/50">
+                    <td class="border border-slate-300 py-1.5 px-1.5 text-center font-semibold">${it.no}</td>
+                    <td class="border border-slate-300 py-1.5 px-2">
+                      <div class="flex items-center gap-1.5">
+                        ${it.code && it.code !== '-' ? `<span class="font-mono text-[9.5px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-bold">${escHtml(it.code)}</span>` : ''}
+                        <span class="font-bold text-slate-900">${escHtml(it.name)}</span>
+                      </div>
+                      ${it.activeIng ? `<div class="text-[9.5px] text-slate-500 mt-0.5">Zat Aktif: ${escHtml(it.activeIng)}</div>` : ''}
+                      ${it.factory ? `<div class="text-[9.5px] text-slate-400">Pabrik: ${escHtml(it.factory)}</div>` : ''}
+                    </td>
+                    <td class="border border-slate-300 py-1.5 px-2 text-center">
+                      <div class="font-mono font-bold text-slate-800">${escHtml(it.batch)}</div>
+                      <div class="text-[10px] text-slate-600">ED: ${escHtml(it.expiry)}</div>
+                      ${it.edBadgeHtml}
+                    </td>
+                    <td class="border border-slate-300 py-1.5 px-1.5 text-center text-slate-600">${escHtml(it.qtyOrderedText)}</td>
+                    <td class="border border-slate-300 py-1.5 px-1.5 text-center">
+                      <div class="font-bold text-slate-800">${it.qtyBig} ${escHtml(it.largestUnit)}</div>
+                      <div class="text-[9.5px] text-slate-500">(1 = ${it.conv} ${escHtml(it.smallestUnit)})</div>
+                    </td>
+                    <td class="border border-slate-300 py-1.5 px-1.5 text-center font-extrabold text-emerald-700">+${it.addedSmall.toLocaleString('id-ID')} ${escHtml(it.smallestUnit)}</td>
+                    <td class="border border-slate-300 py-1.5 px-2 text-right font-mono">${formatRupiah(it.buyPriceBig)}</td>
+                    <td class="border border-slate-300 py-1.5 px-1.5 text-center">
+                      ${it.discPct > 0 ? `<div class="font-bold text-amber-700">${it.discPct}%</div><div class="text-[9px] text-slate-500">(-${formatRupiah(it.discAmtLine)})</div>` : '<span class="text-slate-400">0%</span>'}
+                    </td>
+                    <td class="border border-slate-300 py-1.5 px-2 text-right font-mono font-semibold text-[#124E96]">
+                      <div>${formatRupiah(it.unitBuySmall)}</div>
+                      <div class="text-[9px] text-slate-400 font-sans">/ ${escHtml(it.smallestUnit)}</div>
+                    </td>
+                    <td class="border border-slate-300 py-1.5 px-2 text-right font-mono font-bold text-slate-900">${formatRupiah(it.lineTotal)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Ringkasan Keuangan Faktur & Pemeriksaan Fisik (CDOB) -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-[10.5px]">
+            <div class="sm:col-span-7 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 flex flex-col justify-between">
+              <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#124E96] mb-1.5">Checklist Pemeriksaan Fisik Penerimaan Barang</p>
+                <div class="grid grid-cols-1 gap-1 text-slate-700">
+                  <p><span class="text-emerald-700 font-extrabold mr-1">☑</span> Jenis, jumlah &amp; satuan kemasan sesuai dengan Surat Pesanan (SP) dan Faktur PBF</p>
+                  <p><span class="text-emerald-700 font-extrabold mr-1">☑</span> Kondisi fisik kemasan baik, segel pabrik utuh, tidak bocor/rusak</p>
+                  <p><span class="text-emerald-700 font-extrabold mr-1">☑</span> Nomor Batch &amp; Tanggal Kedaluwarsa (ED) tercantum jelas dan sesuai fisik</p>
+                  <p><span class="text-emerald-700 font-extrabold mr-1">☑</span> Suhu penyimpanan selama pengiriman sesuai standar mutu sediaan farmasi</p>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-200">
+                <p class="text-[10px] font-bold text-slate-500">Catatan Penerimaan:</p>
+                <p class="text-slate-700 italic mt-0.5">${escHtml(combinedNotes || 'Barang diterima lengkap dan sesuai faktur.')}</p>
+              </div>
+            </div>
+
+            <div class="sm:col-span-5 bg-[#F2F7FC]/80 p-3.5 rounded-2xl border border-[#D5E5F4] space-y-1.5">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#124E96] border-b border-[#D5E5F4] pb-1 mb-1">Ringkasan Nilai Faktur</p>
+              <div class="flex justify-between text-slate-600">
+                <span>Subtotal (Sebelum Diskon)</span>
+                <span class="font-mono font-semibold">${formatRupiah(subtotalGross)}</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Total Potongan Diskon</span>
+                <span class="font-mono font-semibold text-amber-700">-${formatRupiah(totalDiscountAmt)}</span>
+              </div>
+              <div class="flex justify-between text-slate-700 font-semibold pt-1 border-t border-dashed border-slate-300">
+                <span>Dasar Pengenaan Pajak (DPP)</span>
+                <span class="font-mono">${formatRupiah(totalDppAmt)}</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>PPN (${withPpn ? `${ppnRate}%` : 'Tanpa PPN / 0%'})</span>
+                <span class="font-mono font-semibold">${formatRupiah(totalPpnAmt)}</span>
+              </div>
+              <div class="flex justify-between text-xs font-extrabold text-[#124E96] pt-1.5 border-t border-[#124E96]/30">
+                <span>GRAND TOTAL FAKTUR</span>
+                <span class="font-mono">${formatRupiah(finalGrandTotal)}</span>
+              </div>
+              <div class="pt-1.5 border-t border-dashed border-slate-300 text-[10px] text-slate-600">
+                <span class="font-bold">Terbilang:</span> <em class="font-semibold text-slate-800"># ${escHtml(terbilangText)} #</em>
+              </div>
+            </div>
+          </div>
+
+          <!-- Blok Pengesahan & Tanda Tangan (3 Kolom) -->
+          <div class="grid grid-cols-3 gap-4 pt-5 text-center text-[11px]">
+            <div>
+              <p class="text-slate-600">Pengirim / Kurir PBF,</p>
+              <p class="text-[9.5px] text-slate-400">${escHtml(lpb.supplier || '')}</p>
+              <div class="h-14"></div>
+              <p class="font-bold text-slate-700">( ........................................ )</p>
+              <p class="text-[9.5px] text-slate-400 mt-0.5">Nama Terang &amp; Cap PBF</p>
+            </div>
+            <div>
+              <p class="text-slate-600">Penerima Barang,</p>
+              <p class="text-[9.5px] text-slate-400">Petugas Gudang / Kasir</p>
+              <div class="h-14"></div>
+              <p class="font-bold underline text-slate-900">${escHtml(lpb.receivedBy || '-')}</p>
+              <p class="text-[9.5px] text-slate-500 mt-0.5">${escHtml(settings.pharmacyName || 'Apotek')}</p>
+            </div>
+            <div>
+              <p class="text-slate-600">Mengetahui,</p>
+              <p class="text-[9.5px] text-slate-400">Apoteker Penanggung Jawab</p>
+              <div class="h-14"></div>
+              <p class="font-bold underline text-slate-900">${escHtml(settings.apjName || '-')}</p>
+              <p class="text-[9.5px] text-slate-500 mt-0.5">SIPA: ${escHtml(settings.sipa || '-')}</p>
+            </div>
           </div>
         </div>
       `;
