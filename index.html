@@ -3396,13 +3396,13 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start">
             <select id="fin-period-mode" onchange="onFinancePeriodModeChange()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]">
-              <option value="DAY">Per Hari (1 Tanggal)</option>
+              <option value="DAY" selected>Per Hari (1 Tanggal)</option>
               <option value="RANGE">Per Rentang Tanggal</option>
-              <option value="MONTH" selected>Per Bulan</option>
+              <option value="MONTH">Per Bulan</option>
               <option value="YEAR">Per Tahun</option>
             </select>
 
-            <input id="fin-day-picker" type="date" onchange="renderFinanceReport()" class="hidden px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]" />
+            <input id="fin-day-picker" type="date" onchange="renderFinanceReport()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]" />
 
             <div id="fin-range-wrapper" class="hidden flex items-center gap-1.5">
               <input id="fin-range-start" type="date" onchange="renderFinanceReport()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]" />
@@ -3410,7 +3410,7 @@
               <input id="fin-range-end" type="date" onchange="renderFinanceReport()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]" />
             </div>
 
-            <input id="fin-month-picker" type="month" onchange="renderFinanceReport()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]" />
+            <input id="fin-month-picker" type="month" onchange="renderFinanceReport()" class="hidden px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]" />
 
             <select id="fin-year-picker" onchange="renderFinanceReport()" class="hidden px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]"></select>
 
@@ -17421,7 +17421,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     }
 
     function onFinancePeriodModeChange() {
-      const mode = document.getElementById('fin-period-mode')?.value || 'MONTH';
+      const mode = document.getElementById('fin-period-mode')?.value || 'DAY';
       document.getElementById('fin-day-picker')?.classList.toggle('hidden', mode !== 'DAY');
       document.getElementById('fin-range-wrapper')?.classList.toggle('hidden', mode !== 'RANGE');
       document.getElementById('fin-month-picker')?.classList.toggle('hidden', mode !== 'MONTH');
@@ -17504,7 +17504,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     }
 
     function getFinancePeriodState() {
-      const mode = document.getElementById('fin-period-mode')?.value || 'MONTH';
+      const mode = document.getElementById('fin-period-mode')?.value || 'DAY';
       const now = new Date();
       let periodLabel = '';
 
