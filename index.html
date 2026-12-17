@@ -4937,24 +4937,33 @@
               <label class="font-semibold">Harga Beli (Rp) *</label>
               <button type="button" onclick="autoCalculateBuyPriceFromSell(true)" id="med-calc-buy-btn" class="text-[10px] font-bold text-[#3F9B46] hover:underline shrink-0">Dari Jual (-25%)</button>
             </div>
-            <input id="med-buy-price" type="text" inputmode="numeric" required placeholder="Otomatis: Harga Satuan + PPN" oninput="onMedicinePriceInput('buy')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right" />
+            <input id="med-buy-price" type="text" inputmode="numeric" required placeholder="Otomatis: Harga Satuan + PPN" oninput="onMedicinePriceInput('buy')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-right text-[#124E96]" />
           </div>
           <div>
             <div class="flex items-center justify-between mb-1 gap-1">
-              <label class="font-semibold">Harga Jual Satuan Kecil <span id="med-sell-small-unit-label" class="text-slate-400 font-normal"></span> (Rp) *</label>
-              <button type="button" onclick="autoCalculateSellPriceFromMargin(true)" id="med-apply-margin-btn" class="text-[10px] font-bold text-[#124E96] hover:underline shrink-0">+ Margin 25%</button>
+              <label class="font-semibold">Harga Jual Satuan Kecil <span id="med-sell-small-unit-label" class="text-slate-400 font-normal"></span> (Rp) <span id="med-sell-small-req">*</span></label>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="med-sell-small-off-badge" class="hidden px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[9.5px] font-bold">Nonaktif</span>
+                <button type="button" onclick="autoCalculateSellPriceFromMargin(true)" id="med-apply-margin-btn" class="text-[10px] font-bold text-[#124E96] hover:underline shrink-0">+ Margin 25%</button>
+              </div>
             </div>
-            <input id="med-sell-price" type="text" inputmode="numeric" required placeholder="Otomatis: Harga Beli + Keuntungan" oninput="onMedicinePriceInput('sell')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#124E96]" />
+            <input id="med-sell-price" type="text" inputmode="numeric" required placeholder="Otomatis: Harga Beli + Keuntungan" oninput="onMedicinePriceInput('sell')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-right text-[#124E96]" />
           </div>
           <div>
-            <label class="block font-semibold mb-1">Harga Jual Satuan Sedang <span id="med-sell-medium-unit-label" class="text-slate-400 font-normal"></span> (Rp)</label>
-            <input id="med-sell-price-medium" type="text" inputmode="numeric" placeholder="Otomatis dari Satuan Kecil" oninput="medSellMediumManualEdited = parseRupiahInput(this.value) > 0;" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#3F9B46]" />
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <label class="font-semibold">Harga Jual Satuan Sedang <span id="med-sell-medium-unit-label" class="text-slate-400 font-normal"></span> (Rp)</label>
+              <span id="med-sell-medium-off-badge" class="hidden px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[9.5px] font-bold shrink-0">Nonaktif</span>
+            </div>
+            <input id="med-sell-price-medium" type="text" inputmode="numeric" placeholder="Otomatis sesuai konversi" oninput="onMedicineSellTierInput('medium')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-right text-[#124E96]" />
           </div>
           <div>
-            <label class="block font-semibold mb-1">Harga Jual Satuan Besar <span id="med-sell-large-unit-label" class="text-slate-400 font-normal"></span> (Rp)</label>
-            <input id="med-sell-price-large" type="text" inputmode="numeric" placeholder="Otomatis dari Satuan Kecil" oninput="medSellLargeManualEdited = parseRupiahInput(this.value) > 0;" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-right text-[#0D2E54]" />
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <label class="font-semibold">Harga Jual Satuan Besar <span id="med-sell-large-unit-label" class="text-slate-400 font-normal"></span> (Rp)</label>
+              <span id="med-sell-large-off-badge" class="hidden px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[9.5px] font-bold shrink-0">Nonaktif</span>
+            </div>
+            <input id="med-sell-price-large" type="text" inputmode="numeric" placeholder="Otomatis sesuai konversi" oninput="onMedicineSellTierInput('large')" class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-bold text-right text-[#124E96]" />
           </div>
-          <p class="sm:col-span-2 text-[10.5px] text-slate-500 -mt-1.5">Rumus otomatis: <strong>Harga Beli = Harga Satuan + PPN</strong>, lalu <strong>Harga Jual Satuan Kecil = Harga Beli + Keuntungan (Margin)</strong>. Harga Satuan Sedang &amp; Besar otomatis mengikuti konversi Master Data dan tetap dapat diubah manual.</p>
+          <p class="sm:col-span-2 text-[10.5px] text-slate-500 -mt-1.5">Rumus otomatis: <strong>Harga Beli = Harga Satuan + PPN</strong>, lalu <strong>Harga Jual = Harga Beli + Keuntungan (Margin)</strong>. Menginput Harga Jual Satuan <strong>Besar</strong>, <strong>Sedang</strong>, atau <strong>Kecil</strong> akan otomatis menghitung dua satuan lainnya sesuai konversi Master Data.</p>
           <div>
             <label class="block font-semibold mb-1">Stok Tersedia *</label>
             <input id="med-stock" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
@@ -7579,39 +7588,45 @@ function renderDashboardCharts() {
               <p class="text-xs font-extrabold text-slate-900 leading-snug">${m.name}</p>
               <p class="text-[11px] text-slate-500 mt-0.5">Stok: <strong>${m.stock} ${m.unit}</strong> • <span class="${edTextCls}">ED: ${m.expiry || '-'}</span></p>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-200/60">
-              ${(() => {
-                const eff = getEffectivePosPrice(m);
-                if (eff.isSpecial) {
-                  return `<div class="leading-tight">
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-[10px] text-slate-400 line-through">${formatRupiah(eff.normalPrice)}</span>
-                      ${eff.discPct > 0 ? `<span class="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">-${eff.discPct}%</span>` : '<span class="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">Khusus</span>'}
-                    </div>
-                    <span class="text-xs font-extrabold text-emerald-700">${formatRupiah(eff.price)}</span>
+            ${(() => {
+              const unitBtns = getPosUnitButtonsForMed(m);
+              const priceListHtml = unitBtns.length === 0
+                ? `<span class="text-[11px] font-semibold text-slate-400 italic">Tidak ada satuan aktif</span>`
+                : `<div class="flex flex-col gap-0.5 min-w-0">
+                    ${unitBtns.map(b => {
+                      const unitTag = `<span class="text-[10px] font-semibold text-slate-500">/ ${String(b.label || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;
+                      if (b.isSpecial) {
+                        return `<div class="leading-tight">
+                          <div class="flex items-center gap-1 flex-wrap">
+                            <span class="text-[9.5px] text-slate-400 line-through">${formatRupiah(b.normalPrice)}</span>
+                            ${b.discPct > 0 ? `<span class="px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[8.5px] font-extrabold">-${b.discPct}%</span>` : '<span class="px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 text-[8.5px] font-extrabold">Khusus</span>'}
+                          </div>
+                          <div class="text-[11.5px] font-extrabold text-emerald-700 whitespace-nowrap">${formatRupiah(b.price)} ${unitTag}</div>
+                        </div>`;
+                      }
+                      return `<div class="text-[11.5px] font-extrabold text-[#124E96] leading-tight whitespace-nowrap">${formatRupiah(b.price)} ${unitTag}</div>`;
+                    }).join('')}
                   </div>`;
-                }
-                return `<span class="text-xs font-extrabold text-[#124E96]">${formatRupiah(m.sellPrice)}</span>`;
-              })()}
-              ${(() => {
-                if (outOfStock) {
-                  return `<button type="button" disabled class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-200 text-slate-500">Habis</button>`;
-                }
-                const unitBtns = getPosUnitButtonsForMed(m);
-                if (unitBtns.length === 0) {
-                  return `<button type="button" disabled title="Semua satuan penjualan produk ini sedang dinonaktifkan di menu Harga Produk Tertentu" class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold bg-rose-100 text-rose-700 cursor-not-allowed whitespace-nowrap">Satuan Nonaktif</button>`;
-                }
-                return `<div class="flex flex-wrap items-center justify-end gap-1">
-                  ${unitBtns.map(b => `
-                    <button type="button" onclick="addToPosCart('${m.id}', ${b.multiplier}, '${b.label.replace(/'/g, "\'")}', '${b.tier}')"
-                      title="Tambah 1 ${b.label} — ${formatRupiah(b.price)} (${b.multiplier} ${m.unit})"
-                      class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold ${b.cls} transition-colors whitespace-nowrap">
-                      + ${b.label}
-                    </button>
-                  `).join('')}
-                </div>`;
-              })()}
-            </div>
+
+              const actionHtml = outOfStock
+                ? `<button type="button" disabled class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-200 text-slate-500 shrink-0">Habis</button>`
+                : unitBtns.length === 0
+                  ? `<button type="button" disabled title="Semua satuan penjualan produk ini sedang dinonaktifkan di menu Harga Produk Tertentu" class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold bg-rose-100 text-rose-700 cursor-not-allowed whitespace-nowrap shrink-0">Satuan Nonaktif</button>`
+                  : `<div class="flex flex-wrap items-center justify-end gap-1 shrink-0">
+                      ${unitBtns.map(b => `
+                        <button type="button" onclick="addToPosCart('${m.id}', ${b.multiplier}, '${b.label.replace(/'/g, "\'")}', '${b.tier}')"
+                          title="Tambah 1 ${b.label} — ${formatRupiah(b.price)} (${b.multiplier} ${m.unit})"
+                          class="px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold ${b.cls} transition-colors whitespace-nowrap">
+                          + ${b.label}
+                        </button>
+                      `).join('')}
+                    </div>`;
+
+              return `<div class="flex items-end justify-between gap-2 pt-2 border-t border-slate-200/60">
+                ${priceListHtml}
+                ${actionHtml}
+              </div>`;
+            })()}
           </div>
         `;
       }).join('');
@@ -7834,7 +7849,11 @@ function renderDashboardCharts() {
         const mult = isSameAsSmall ? 1 : conv;
         const tier = isSameAsSmall ? 'SMALL' : 'LARGE';
         const eff = getEffectivePosPrice(med, tier, mult);
-        btns.push({ label: bigUnit, multiplier: mult, tier, price: eff.price, cls: 'bg-[#124E96] hover:bg-[#0D2E54] text-white' });
+        btns.push({
+          label: bigUnit, multiplier: mult, tier,
+          price: eff.price, normalPrice: eff.normalPrice, isSpecial: eff.isSpecial, discPct: eff.discPct,
+          cls: 'bg-[#124E96] hover:bg-[#0D2E54] text-white'
+        });
       }
       if (medUnit && enMed && !seen.has(medUnit.toLowerCase())) {
         seen.add(medUnit.toLowerCase());
@@ -7843,12 +7862,20 @@ function renderDashboardCharts() {
         const mult = isSameAsSmall ? 1 : smallConv;
         const tier = isSameAsSmall ? 'SMALL' : 'MEDIUM';
         const eff = getEffectivePosPrice(med, tier, mult);
-        btns.push({ label: medUnit, multiplier: mult, tier, price: eff.price, cls: 'bg-[#3F9B46] hover:bg-[#2E7D32] text-white' });
+        btns.push({
+          label: medUnit, multiplier: mult, tier,
+          price: eff.price, normalPrice: eff.normalPrice, isSpecial: eff.isSpecial, discPct: eff.discPct,
+          cls: 'bg-[#3F9B46] hover:bg-[#2E7D32] text-white'
+        });
       }
       if (smallUnit && enSmall && !seen.has(smallUnit.toLowerCase())) {
         seen.add(smallUnit.toLowerCase());
         const eff = getEffectivePosPrice(med, 'SMALL', 1);
-        btns.push({ label: smallUnit, multiplier: 1, tier: 'SMALL', price: eff.price, cls: 'bg-[#E6F4EA] hover:bg-[#7FD486]/50 text-[#124E96] border border-[#7FD486]/60' });
+        btns.push({
+          label: smallUnit, multiplier: 1, tier: 'SMALL',
+          price: eff.price, normalPrice: eff.normalPrice, isSpecial: eff.isSpecial, discPct: eff.discPct,
+          cls: 'bg-[#E6F4EA] hover:bg-[#7FD486]/50 text-[#124E96] border border-[#7FD486]/60'
+        });
       }
       return btns;
     }
@@ -8557,41 +8584,50 @@ function renderDashboardCharts() {
         const sellSmall = Number(m.sellPrice || 0);
         const sellMed = Number(m.sellPriceMedium || 0);
         const sellBig = Number(m.sellPriceLarge || 0);
+        const enBig = isMedUnitTierEnabled(m, 'LARGE');
+        const enMed = isMedUnitTierEnabled(m, 'MEDIUM');
+        const enSmall = isMedUnitTierEnabled(m, 'SMALL');
 
-        let sellBigHtml = '<span class="text-slate-400">-</span>';
-        if (sellBig > 0) {
-          sellBigHtml = `<span class="font-bold text-[#0D2E54] whitespace-nowrap">${formatRupiah(sellBig)}</span>${bigUnit ? `<span class="block text-[9.5px] font-normal text-slate-400">/ ${bigUnit}</span>` : ''}`;
+        let sellBigHtml = '<span class="text-black">-</span>';
+        if (!enBig) {
+          sellBigHtml = `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-black text-[10px] font-semibold">Nonaktif</span>${bigUnit ? `<span class="block text-[10px] font-medium text-black mt-0.5">/ ${bigUnit}</span>` : ''}`;
+        } else if (sellBig > 0) {
+          sellBigHtml = `<span class="font-bold text-black tabular-nums whitespace-nowrap">${formatRupiah(sellBig)}</span>${bigUnit ? `<span class="block text-[10px] font-medium text-black">/ ${bigUnit}</span>` : ''}`;
         } else if (bigUnit && bigUnit.toLowerCase() !== smallUnit.toLowerCase() && totalConv > 1 && sellSmall > 0) {
-          sellBigHtml = `<span class="font-semibold text-slate-700 whitespace-nowrap">${formatRupiah(Math.round(sellSmall * totalConv))}</span><span class="block text-[9.5px] font-normal text-slate-400">Otomatis / ${bigUnit}</span>`;
+          sellBigHtml = `<span class="font-semibold text-black tabular-nums whitespace-nowrap">${formatRupiah(Math.round(sellSmall * totalConv))}</span><span class="block text-[10px] font-medium text-black">Otomatis / ${bigUnit}</span>`;
         }
 
-        let sellMedHtml = '<span class="text-slate-400">-</span>';
-        if (sellMed > 0) {
-          sellMedHtml = `<span class="font-bold text-[#3F9B46] whitespace-nowrap">${formatRupiah(sellMed)}</span>${medUnit ? `<span class="block text-[9.5px] font-normal text-slate-400">/ ${medUnit}</span>` : ''}`;
+        let sellMedHtml = '<span class="text-black">-</span>';
+        if (!enMed) {
+          sellMedHtml = `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-black text-[10px] font-semibold">Nonaktif</span>${medUnit ? `<span class="block text-[10px] font-medium text-black mt-0.5">/ ${medUnit}</span>` : ''}`;
+        } else if (sellMed > 0) {
+          sellMedHtml = `<span class="font-bold text-black tabular-nums whitespace-nowrap">${formatRupiah(sellMed)}</span>${medUnit ? `<span class="block text-[10px] font-medium text-black">/ ${medUnit}</span>` : ''}`;
         } else if (medUnit && medUnit.toLowerCase() !== smallUnit.toLowerCase() && smallConv > 1 && sellSmall > 0) {
-          sellMedHtml = `<span class="font-semibold text-slate-700 whitespace-nowrap">${formatRupiah(Math.round(sellSmall * smallConv))}</span><span class="block text-[9.5px] font-normal text-slate-400">Otomatis / ${medUnit}</span>`;
+          sellMedHtml = `<span class="font-semibold text-black tabular-nums whitespace-nowrap">${formatRupiah(Math.round(sellSmall * smallConv))}</span><span class="block text-[10px] font-medium text-black">Otomatis / ${medUnit}</span>`;
         }
 
-        const sellSmallHtml = `<span class="font-bold text-[#124E96] whitespace-nowrap">${formatRupiah(sellSmall)}</span>${smallUnit ? `<span class="block text-[9.5px] font-normal text-slate-400">/ ${smallUnit}</span>` : ''}`;
+        const sellSmallHtml = !enSmall
+          ? `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-black text-[10px] font-semibold">Nonaktif</span>${smallUnit ? `<span class="block text-[10px] font-medium text-black mt-0.5">/ ${smallUnit}</span>` : ''}`
+          : `<span class="font-bold text-black tabular-nums whitespace-nowrap">${formatRupiah(sellSmall)}</span>${smallUnit ? `<span class="block text-[10px] font-medium text-black">/ ${smallUnit}</span>` : ''}`;
 
         return `
-          <tr class="hover:bg-[#F2F7FC]/50 transition-colors">
-            <td class="py-3 px-3 text-center font-mono font-bold text-slate-600">${idx + 1}</td>
-            <td class="py-3 px-3 font-bold text-slate-900">${m.name}</td>
-            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F2F7FC] text-[#124E96] border border-[#D5E5F4]">${m.category || '-'}</span></td>
-            <td class="py-3 px-3 font-mono font-semibold text-slate-800">${m.batch || '-'}</td>
-            <td class="py-3 px-3 text-center font-mono text-slate-700">${m.expiry || '-'}</td>
-            <td class="py-3 px-3 text-slate-700 font-medium">${supLabel}</td>
-            <td class="py-3 px-3 text-slate-700 font-medium">${factoryLabel}</td>
-            <td class="py-3 px-3 text-right whitespace-nowrap">${formatRupiah(m.buyPrice)}</td>
+          <tr class="hover:bg-[#F2F7FC]/50 transition-colors font-sans text-xs text-slate-700">
+            <td class="py-3 px-3 text-center font-semibold text-slate-600 tabular-nums">${idx + 1}</td>
+            <td class="py-3 px-3 font-bold text-slate-800">${m.name}</td>
+            <td class="py-3 px-3"><span class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#F2F7FC] text-[#124E96] border border-[#D5E5F4] whitespace-nowrap">${m.category || '-'}</span></td>
+            <td class="py-3 px-3 font-medium text-slate-700 tabular-nums whitespace-nowrap">${m.batch || '-'}</td>
+            <td class="py-3 px-3 text-center font-medium text-slate-700 tabular-nums whitespace-nowrap">${m.expiry || '-'}</td>
+            <td class="py-3 px-3 font-medium text-slate-700">${supLabel}</td>
+            <td class="py-3 px-3 font-medium text-slate-700">${factoryLabel}</td>
+            <td class="py-3 px-3 text-right font-semibold text-slate-700 tabular-nums whitespace-nowrap">${formatRupiah(m.buyPrice)}</td>
             <td class="py-3 px-3 text-right">${sellBigHtml}</td>
             <td class="py-3 px-3 text-right">${sellMedHtml}</td>
             <td class="py-3 px-3 text-right">${sellSmallHtml}</td>
             <td class="py-3 px-3 text-center font-medium text-slate-700">${bigUnit || '-'}</td>
             <td class="py-3 px-3 text-center font-medium text-slate-700">${medUnit || '-'}</td>
             <td class="py-3 px-3 text-center font-medium text-slate-700">${smallUnit || '-'}</td>
-            <td class="py-3 px-3 text-center font-extrabold text-slate-900">${m.stock ?? 0}</td>
-            <td class="py-3 px-3 text-center font-semibold text-slate-600">${m.minStock ?? 0}</td>
+            <td class="py-3 px-3 text-center font-bold text-slate-800 tabular-nums">${m.stock ?? 0}</td>
+            <td class="py-3 px-3 text-center font-semibold text-slate-700 tabular-nums">${m.minStock ?? 0}</td>
             <td class="py-3 px-3 text-center font-medium text-slate-700">${smallUnit || '-'}</td>
             <td class="py-3 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${st.cls}">${st.label}</span></td>
             <td class="py-3 px-3 text-center">
@@ -8756,6 +8792,99 @@ function renderDashboardCharts() {
       }
     }
 
+    function onMedicineSellTierInput(tier) {
+      const masterId = document.getElementById('med-master-id')?.value || '';
+      const typedName = (document.getElementById('med-name')?.value || '').trim().toLowerCase();
+      const md = masterItems.find(x => (masterId && x.id === masterId) || (typedName && (x.name || '').trim().toLowerCase() === typedName));
+
+      const medUnit = (md?.mediumUnit || '').trim();
+      const bigUnit = (md?.largestUnit || '').trim();
+
+      const sellEl = document.getElementById('med-sell-price');
+      const medEl = document.getElementById('med-sell-price-medium');
+      const bigEl = document.getElementById('med-sell-price-large');
+
+      const medConv = Math.max(1, Number(md?.mediumConversion || 1));
+      const smallConv = Math.max(1, Number(md?.smallConversion || (!md?.mediumUnit ? md?.conversion : 1) || 1));
+      const totalConv = md?.mediumUnit
+        ? Math.max(1, Number(md?.conversion || (medConv * smallConv)))
+        : Math.max(1, Number(md?.conversion || smallConv));
+
+      if (tier === 'medium') {
+        const sellMed = parseRupiahInput(medEl?.value);
+        medSellMediumManualEdited = sellMed > 0;
+        if (sellMed > 0) {
+          const calcSmall = Math.round(sellMed / smallConv);
+          if (sellEl) {
+            sellEl.value = formatNumberDots(calcSmall);
+            medSellManualEdited = true;
+          }
+          if (bigEl && bigUnit) {
+            const calcBig = md?.mediumUnit ? Math.round(sellMed * medConv) : Math.round(calcSmall * totalConv);
+            bigEl.value = formatNumberDots(calcBig);
+            medSellLargeManualEdited = true;
+          }
+        } else {
+          if (sellEl) sellEl.value = '';
+          if (bigEl) bigEl.value = '';
+          medSellManualEdited = false;
+          medSellLargeManualEdited = false;
+        }
+      } else if (tier === 'large') {
+        const sellBig = parseRupiahInput(bigEl?.value);
+        medSellLargeManualEdited = sellBig > 0;
+        if (sellBig > 0) {
+          const calcSmall = Math.round(sellBig / totalConv);
+          if (sellEl) {
+            sellEl.value = formatNumberDots(calcSmall);
+            medSellManualEdited = true;
+          }
+          if (medEl && medUnit) {
+            const calcMed = Math.round(sellBig / medConv);
+            medEl.value = formatNumberDots(calcMed);
+            medSellMediumManualEdited = true;
+          }
+        } else {
+          if (sellEl) sellEl.value = '';
+          if (medEl) medEl.value = '';
+          medSellManualEdited = false;
+          medSellMediumManualEdited = false;
+        }
+      }
+    }
+
+    function applyMedicineModalUnitEnabledState(med = null) {
+      const enSmall = med ? isMedUnitTierEnabled(med, 'SMALL') : true;
+      const enMed = med ? isMedUnitTierEnabled(med, 'MEDIUM') : true;
+      const enBig = med ? isMedUnitTierEnabled(med, 'LARGE') : true;
+
+      const applyField = (inputId, badgeId, isEnabled, defaultPlaceholder) => {
+        const el = document.getElementById(inputId);
+        const badge = document.getElementById(badgeId);
+        if (el) {
+          el.disabled = !isEnabled;
+          el.placeholder = isEnabled ? defaultPlaceholder : 'Nonaktif (di Harga Produk Tertentu)';
+          el.classList.toggle('bg-slate-100', !isEnabled);
+          el.classList.toggle('text-slate-400', !isEnabled);
+          el.classList.toggle('cursor-not-allowed', !isEnabled);
+          el.classList.toggle('bg-white', isEnabled);
+          el.classList.toggle('text-[#124E96]', isEnabled);
+        }
+        if (badge) badge.classList.toggle('hidden', isEnabled);
+      };
+
+      applyField('med-sell-price', 'med-sell-small-off-badge', enSmall, 'Otomatis: Harga Beli + Keuntungan');
+      applyField('med-sell-price-medium', 'med-sell-medium-off-badge', enMed, 'Otomatis sesuai konversi');
+      applyField('med-sell-price-large', 'med-sell-large-off-badge', enBig, 'Otomatis sesuai konversi');
+
+      const smallEl = document.getElementById('med-sell-price');
+      if (smallEl) smallEl.required = enSmall;
+      const reqSpan = document.getElementById('med-sell-small-req');
+      if (reqSpan) reqSpan.classList.toggle('hidden', !enSmall);
+      const marginBtn = document.getElementById('med-apply-margin-btn');
+      if (marginBtn) marginBtn.classList.toggle('hidden', !enSmall);
+    }
+
     function openMedicineModal(medId = null) {
       const margin = Number(settings.profitMargin ?? 25);
       const applyBtn = document.getElementById('med-apply-margin-btn');
@@ -8800,6 +8929,7 @@ function renderDashboardCharts() {
         medSellMediumManualEdited = Number(m.sellPriceMedium || 0) > 0;
         medSellLargeManualEdited = Number(m.sellPriceLarge || 0) > 0;
         syncMedicineMultiUnitSellPrices(false);
+        applyMedicineModalUnitEnabledState(m);
         document.getElementById('med-stock').value = m.stock;
         document.getElementById('med-min-stock').value = m.minStock;
         document.getElementById('med-note').value = m.note || '';
@@ -8846,6 +8976,7 @@ function renderDashboardCharts() {
         document.getElementById('med-note').value = '';
         if (badge) badge.classList.add('hidden');
       }
+      if (!medId) applyMedicineModalUnitEnabledState(null);
       document.getElementById('medicine-modal').classList.remove('hidden');
       safeRefreshIcons();
     }
@@ -8912,7 +9043,7 @@ function renderDashboardCharts() {
           }
         }
       }
-      syncMedicineMultiUnitSellPrices(false);
+      syncMedicineMultiUnitSellPrices(source === 'sell');
     }
 
     function autoCalculateSellPriceFromMargin(force = true) {
