@@ -6012,6 +6012,104 @@
       return cleaned ? Number(cleaned) : 0;
     }
 
+    function parseDecimalRupiahInput(val) {
+      if (val === null || val === undefined) return 0;
+      if (typeof val === 'number') return Number.isFinite(val) ? Math.max(0, val) : 0;
+      let str = String(val).trim().replace(/[^\d.,]/g, '');
+      if (!str) return 0;
+      if (str.includes(',')) {
+        const parts = str.split(',');
+        const intPart = parts[0].replace(/\./g, '') || '0';
+        const decPart = parts.slice(1).join('').replace(/[^\d]/g, '');
+        const num = Number(decPart ? `${intPart}.${decPart}` : intPart);
+        return Number.isFinite(num) ? Math.max(0, num) : 0;
+      }
+      const dotParts = str.split('.');
+      if (dotParts.length === 2 && dotParts[1].length > 0 && dotParts[1].length <= 2) {
+        const num = Number(`${dotParts[0] || '0'}.${dotParts[1]}`);
+        return Number.isFinite(num) ? Math.max(0, num) : 0;
+      }
+      const cleaned = str.replace(/\./g, '');
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? Math.max(0, num) : 0;
+    }
+
+    function formatDecimalNumberId(val, maxDec = 2) {
+      if (val === '' || val === null || val === undefined) return '';
+      const num = typeof val === 'number' ? Math.max(0, val) : parseDecimalRupiahInput(val);
+      if (!Number.isFinite(num)) return '';
+      const rounded = Math.round(num * Math.pow(10, maxDec)) / Math.pow(10, maxDec);
+      return rounded.toLocaleString('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: maxDec
+      });
+    }
+
+    function formatRupiahFlexible(val) {
+      const num = Number(val || 0);
+      if (!Number.isFinite(num)) return 'Rp 0';
+      const rounded = Math.round(num * 100) / 100;
+      return 'Rp ' + rounded.toLocaleString('id-ID', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function sanitizeDecimalPriceInput(el) {
+      if (!el) return;
+      const raw = String(el.value || '');
+      const selStart = el.selectionStart ?? raw.length;
+      const beforeCursor = raw.slice(0, selStart);
+
+      // Count significant characters (digits and first comma) before cursor
+      const rawNoDotsBefore = beforeCursor.replace(/[^\d,]/g, '');
+      const sigBeforeCursor = rawNoDotsBefore.length;
+
+      // Keep only digits and first comma (dots are auto-inserted as thousand separators)
+      let cleaned = raw.replace(/[^\d,]/g, '');
+      const firstComma = cleaned.indexOf(',');
+      let intPartRaw = '';
+      let decPartRaw = '';
+      let hasComma = false;
+
+      if (firstComma !== -1) {
+        hasComma = true;
+        intPartRaw = cleaned.slice(0, firstComma).replace(/[^\d]/g, '');
+        decPartRaw = cleaned.slice(firstComma + 1).replace(/[^\d]/g, '').slice(0, 2);
+      } else {
+        intPartRaw = cleaned.replace(/[^\d]/g, '');
+      }
+
+      // Normalize leading zeros on integer part
+      if (intPartRaw.length > 1) {
+        intPartRaw = intPartRaw.replace(/^0+/, '') || '0';
+      }
+
+      const formattedInt = intPartRaw ? Number(intPartRaw).toLocaleString('id-ID') : (hasComma ? '0' : '');
+      const formatted = hasComma ? `${formattedInt},${decPartRaw}` : formattedInt;
+
+      if (formatted !== raw) {
+        el.value = formatted;
+        if (document.activeElement === el && typeof el.setSelectionRange === 'function') {
+          let pos = 0;
+          let seen = 0;
+          while (pos < formatted.length && seen < sigBeforeCursor) {
+            if (formatted[pos] !== '.') seen++;
+            pos++;
+          }
+          el.setSelectionRange(pos, pos);
+        }
+      }
+    }
+
+    function formatDecimalPriceInputOnBlur(el) {
+      if (!el) return;
+      const raw = String(el.value || '').trim();
+      if (!raw) return;
+      const num = parseDecimalRupiahInput(raw);
+      el.value = num > 0 ? formatDecimalNumberId(num, 2) : '';
+    }
+
     function formatNumberDots(val) {
       if (val === '' || val === null || val === undefined) return '';
       const num = typeof val === 'number' ? Math.max(0, Math.round(val)) : parseRupiahInput(val);
@@ -12936,7 +13034,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         ? Math.max(0, Number(overridePpnPct) || 0)
         : getPharmacyPpnRate();
       const afterDisc = (qty * price) * (1 - discPct / 100);
-      return Math.round(afterDisc * (1 + ppnPct / 100));
+      return Math.round(afterDisc * (1 + ppnPct / 100) * 100) / 100;
     }
 
     function updateReceivingTotalPreview() {
@@ -12985,15 +13083,16 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const poItem = po.items[idx];
         if (!poItem) return;
         const qtyRecv = Math.max(0, Number(tr.querySelector('.rec-qty-input')?.value || 0));
-        const priceVal = parseRupiahInput(tr.querySelector('.rec-price-input')?.value);
+        const priceVal = parseDecimalRupiahInput(tr.querySelector('.rec-price-input')?.value);
         const buyPriceBig = priceVal > 0 ? priceVal : Number(poItem.price || 0);
         const discEl = tr.querySelector('.rec-discount-input');
         const discPct = discEl ? Number(discEl.value || 0) : Number(poItem.discountPct || 0);
         receivedTotal += calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discPct, effPpnRate);
       });
+      receivedTotal = Math.round(receivedTotal * 100) / 100;
 
       if (poTotEl) poTotEl.textContent = formatRupiah(Number(po.totalValue || 0));
-      if (recTotEl) recTotEl.textContent = formatRupiah(receivedTotal);
+      if (recTotEl) recTotEl.textContent = formatRupiahFlexible(receivedTotal);
 
       const mergePreviewEl = document.getElementById('rec-merge-ap-preview');
       if (mergePreviewEl) {
@@ -13004,9 +13103,9 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           : null;
 
         if (existingAp && receivedTotal > 0) {
-          const prevAmt = Math.round(Number(existingAp.amount || 0));
-          const mergedTotal = prevAmt + receivedTotal;
-          mergePreviewEl.textContent = `Gabung otomatis ke Faktur ${existingAp.invoiceNo}: ${formatRupiah(prevAmt)} + ${formatRupiah(receivedTotal)} = ${formatRupiah(mergedTotal)}`;
+          const prevAmt = Math.round(Number(existingAp.amount || 0) * 100) / 100;
+          const mergedTotal = Math.round((prevAmt + receivedTotal) * 100) / 100;
+          mergePreviewEl.textContent = `Gabung otomatis ke Faktur ${existingAp.invoiceNo}: ${formatRupiahFlexible(prevAmt)} + ${formatRupiahFlexible(receivedTotal)} = ${formatRupiahFlexible(mergedTotal)}`;
           mergePreviewEl.classList.remove('hidden');
         } else if (invNo && receivedTotal > 0) {
           mergePreviewEl.textContent = `Otomatis masuk Hutang Tempo PBF (${invNo})`;
@@ -13306,11 +13405,13 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
                 class="rec-ed-input px-2 py-1.5 rounded-lg border border-slate-200" />
             </td>
             <td class="py-2.5 px-3 text-right">
-              <input type="text" inputmode="numeric" value="${formatNumberDots(item.price)}"
-                oninput="updateReceivingTotalPreview()" class="currency-input rec-price-input w-28 text-right px-2 py-1.5 rounded-lg border border-slate-200 font-semibold" />
+              <input type="text" inputmode="decimal" value="${Number(item.price || 0) > 0 ? formatDecimalNumberId(item.price, 2) : ''}" placeholder="0,00"
+                oninput="sanitizeDecimalPriceInput(this); updateReceivingTotalPreview();"
+                onblur="formatDecimalPriceInputOnBlur(this); updateReceivingTotalPreview();"
+                class="rec-price-input w-32 text-right px-2 py-1.5 rounded-lg border border-slate-200 font-semibold outline-none focus:border-[#124E96]" />
             </td>
             <td class="py-2.5 px-3 text-center">
-              <input type="number" min="0" max="100" step="0.5" value="${Number(item.discountPct || 0)}"
+              <input type="number" min="0" max="100" step="any" value="${Number(item.discountPct || 0)}"
                 oninput="updateReceivingTotalPreview()"
                 class="rec-discount-input w-20 text-center px-2 py-1.5 rounded-lg border border-slate-200 font-semibold" />
             </td>
@@ -13381,11 +13482,13 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
             class="rec-ed-input px-2 py-1.5 rounded-lg border border-slate-200 bg-white" />
         </td>
         <td class="py-2.5 px-3 text-right">
-          <input type="text" inputmode="numeric" value="${formatNumberDots(item.price)}"
-            oninput="updateReceivingTotalPreview()" class="currency-input rec-price-input w-28 text-right px-2 py-1.5 rounded-lg border border-slate-200 font-semibold bg-white" />
+          <input type="text" inputmode="decimal" value="${Number(item.price || 0) > 0 ? formatDecimalNumberId(item.price, 2) : ''}" placeholder="0,00"
+            oninput="sanitizeDecimalPriceInput(this); updateReceivingTotalPreview();"
+            onblur="formatDecimalPriceInputOnBlur(this); updateReceivingTotalPreview();"
+            class="rec-price-input w-32 text-right px-2 py-1.5 rounded-lg border border-slate-200 font-semibold bg-white outline-none focus:border-[#124E96]" />
         </td>
         <td class="py-2.5 px-3 text-center">
-          <input type="number" min="0" max="100" step="0.5" value="${Number(parentDiscVal || 0)}"
+          <input type="number" min="0" max="100" step="any" value="${Number(parentDiscVal || 0)}"
             oninput="updateReceivingTotalPreview()"
             class="rec-discount-input w-20 text-center px-2 py-1.5 rounded-lg border border-slate-200 font-semibold bg-white" />
         </td>
@@ -13442,7 +13545,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
         const batch = (tr.querySelector('.rec-batch-input')?.value || '').trim() || 'BTH-NEW';
         const expiry = tr.querySelector('.rec-ed-input')?.value;
-        const buyPriceBig = parseRupiahInput(tr.querySelector('.rec-price-input')?.value) || Number(poItem.price || 0);
+        const buyPriceBig = parseDecimalRupiahInput(tr.querySelector('.rec-price-input')?.value) || Number(poItem.price || 0);
         const discInputEl = tr.querySelector('.rec-discount-input');
         const rawDiscVal = discInputEl ? Number(discInputEl.value || 0) : Number(poItem.discountPct || 0);
         const discPct = Math.max(0, Math.min(100, Number.isNaN(rawDiscVal) ? 0 : rawDiscVal));
@@ -13601,7 +13704,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const dueDateObj = new Date(recDate || new Date().toISOString().slice(0, 10));
       dueDateObj.setDate(dueDateObj.getDate() + 30);
       const finalDueDate = dueDateInput || dueDateObj.toISOString().slice(0, 10);
-      const payableAmount = Math.max(0, Math.round(totalReceivedAmount));
+      const payableAmount = Math.max(0, Math.round(totalReceivedAmount * 100) / 100);
 
       const recNotes = (document.getElementById('rec-notes')?.value || '').trim();
       const lpb = {
@@ -13838,6 +13941,42 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       );
     }
 
+    const LPB_PHYSICAL_CHECKLIST_ITEMS = [
+      'Jenis, jumlah & satuan kemasan sesuai dengan Surat Pesanan (SP) dan Faktur PBF',
+      'Kondisi fisik kemasan baik, segel pabrik utuh, tidak bocor/rusak',
+      'Nomor Batch & Tanggal Kedaluwarsa (ED) tercantum jelas dan sesuai fisik',
+      'Suhu penyimpanan selama pengiriman sesuai standar mutu sediaan farmasi'
+    ];
+
+    function updateLpbChecklistToolbarState() {
+      const boxes = Array.from(document.querySelectorAll('#print-area input.lpb-phys-check'));
+      if (boxes.length === 0) return;
+      const allChecked = boxes.every(b => b.checked);
+      const toggleBtn = document.getElementById('btn-lpb-check-all');
+      if (toggleBtn) {
+        toggleBtn.textContent = allChecked ? 'Batal Semua' : 'Ceklist Semua';
+      }
+    }
+
+    function toggleAllLpbPhysicalChecklist() {
+      const boxes = Array.from(document.querySelectorAll('#print-area input.lpb-phys-check'));
+      if (boxes.length === 0) return;
+      const allChecked = boxes.every(b => b.checked);
+      const nextVal = !allChecked;
+      boxes.forEach(b => { b.checked = nextVal; });
+      updateLpbChecklistToolbarState();
+    }
+
+    function saveLpbPhysicalChecklist(lpbId) {
+      const lpb = goodsReceipts.find(x => x.id === lpbId);
+      if (!lpb) return;
+      const boxes = Array.from(document.querySelectorAll('#print-area input.lpb-phys-check'));
+      if (boxes.length === 0) return;
+      lpb.physicalChecklist = boxes.map(b => Boolean(b.checked));
+      saveState(STORAGE_KEYS.RECEIPTS, goodsReceipts);
+      showToast('Checklist pemeriksaan fisik berhasil disimpan.');
+    }
+
     function openLpbPrintModal(lpbId) {
       const lpb = goodsReceipts.find(x => x.id === lpbId);
       if (!lpb) return;
@@ -13924,11 +14063,11 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const itemWithPpn = it.withPpn !== undefined ? Boolean(it.withPpn) : withPpn;
         const itemPpnRate = itemWithPpn ? Number(it.ppnRate ?? ppnRate) : 0;
 
-        const grossLine = qtyBig * buyPriceBig;
-        const discAmtLine = Math.round(grossLine * (discPct / 100));
-        const dppLine = Math.max(0, grossLine - discAmtLine);
-        const ppnAmtLine = itemWithPpn ? Math.round(dppLine * (itemPpnRate / 100)) : 0;
-        const lineTotal = Number(it.lineAmount || (dppLine + ppnAmtLine));
+        const grossLine = Math.round(qtyBig * buyPriceBig * 100) / 100;
+        const discAmtLine = Math.round(grossLine * (discPct / 100) * 100) / 100;
+        const dppLine = Math.max(0, Math.round((grossLine - discAmtLine) * 100) / 100);
+        const ppnAmtLine = itemWithPpn ? Math.round(dppLine * (itemPpnRate / 100) * 100) / 100 : 0;
+        const lineTotal = Number(it.lineAmount || (Math.round((dppLine + ppnAmtLine) * 100) / 100));
         const unitBuySmall = Number(it.unitBuyPrice || (addedSmall > 0 ? Math.round(lineTotal / addedSmall) : 0));
 
         subtotalGross += grossLine;
@@ -14064,7 +14203,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
             </div>
             <div class="px-3 py-2 rounded-xl bg-[#E6F4EA]/70 border border-[#7FD486]/60">
               <p class="text-[10px] text-slate-600 font-semibold">Total Nilai Faktur</p>
-              <p class="font-extrabold text-[#124E96] text-sm mt-0.5">${formatRupiah(finalGrandTotal)}</p>
+              <p class="font-extrabold text-[#124E96] text-sm mt-0.5">${formatRupiahFlexible(finalGrandTotal)}</p>
             </div>
           </div>
 
@@ -14108,15 +14247,15 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
                       <div class="text-[9.5px] text-slate-500">(1 = ${it.conv} ${escHtml(it.smallestUnit)})</div>
                     </td>
                     <td class="border border-slate-300 py-1.5 px-1.5 text-center font-extrabold text-emerald-700">+${it.addedSmall.toLocaleString('id-ID')} ${escHtml(it.smallestUnit)}</td>
-                    <td class="border border-slate-300 py-1.5 px-2 text-right font-mono">${formatRupiah(it.buyPriceBig)}</td>
+                    <td class="border border-slate-300 py-1.5 px-2 text-right font-mono">${formatRupiahFlexible(it.buyPriceBig)}</td>
                     <td class="border border-slate-300 py-1.5 px-1.5 text-center">
-                      ${it.discPct > 0 ? `<div class="font-bold text-amber-700">${it.discPct}%</div><div class="text-[9px] text-slate-500">(-${formatRupiah(it.discAmtLine)})</div>` : '<span class="text-slate-400">0%</span>'}
+                      ${it.discPct > 0 ? `<div class="font-bold text-amber-700">${it.discPct}%</div><div class="text-[9px] text-slate-500">(-${formatRupiahFlexible(it.discAmtLine)})</div>` : '<span class="text-slate-400">0%</span>'}
                     </td>
                     <td class="border border-slate-300 py-1.5 px-2 text-right font-mono font-semibold text-[#124E96]">
                       <div>${formatRupiah(it.unitBuySmall)}</div>
                       <div class="text-[9px] text-slate-400 font-sans">/ ${escHtml(it.smallestUnit)}</div>
                     </td>
-                    <td class="border border-slate-300 py-1.5 px-2 text-right font-mono font-bold text-slate-900">${formatRupiah(it.lineTotal)}</td>
+                    <td class="border border-slate-300 py-1.5 px-2 text-right font-mono font-bold text-slate-900">${formatRupiahFlexible(it.lineTotal)}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -14127,12 +14266,31 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-[10.5px]">
             <div class="sm:col-span-7 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 flex flex-col justify-between">
               <div>
-                <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#124E96] mb-1.5">Checklist Pemeriksaan Fisik Penerimaan Barang</p>
-                <div class="grid grid-cols-1 gap-1 text-slate-700">
-                  <p><span class="text-emerald-700 font-extrabold mr-1">☑</span> Jenis, jumlah &amp; satuan kemasan sesuai dengan Surat Pesanan (SP) dan Faktur PBF</p>
-                  <p><span class="text-emerald-700 font-extrabold mr-1">☑</span> Kondisi fisik kemasan baik, segel pabrik utuh, tidak bocor/rusak</p>
-                  <p><span class="text-emerald-700 font-extrabold mr-1">☑</span> Nomor Batch &amp; Tanggal Kedaluwarsa (ED) tercantum jelas dan sesuai fisik</p>
-                  <p><span class="text-emerald-700 font-extrabold mr-1">☑</span> Suhu penyimpanan selama pengiriman sesuai standar mutu sediaan farmasi</p>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#124E96]">Checklist Pemeriksaan Fisik Penerimaan Barang</p>
+                  <div class="no-print flex items-center gap-1.5">
+                    <button type="button" id="btn-lpb-check-all" onclick="toggleAllLpbPhysicalChecklist()"
+                      class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EBF3FC] border border-[#D5E5F4] text-[#124E96] text-[10px] font-bold transition-colors cursor-pointer">
+                      ${((Array.isArray(lpb.physicalChecklist) ? lpb.physicalChecklist : [true, true, true, true]).every(Boolean)) ? 'Batal Semua' : 'Ceklist Semua'}
+                    </button>
+                    <button type="button" onclick="saveLpbPhysicalChecklist('${escHtml(lpb.id)}')"
+                      class="px-2.5 py-1 rounded-lg bg-[#3F9B46] hover:bg-[#2E7D32] text-white text-[10px] font-bold transition-colors cursor-pointer">
+                      Simpan
+                    </button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 gap-1.5 text-slate-700">
+                  ${LPB_PHYSICAL_CHECKLIST_ITEMS.map((labelText, cIdx) => {
+                    const savedArr = Array.isArray(lpb.physicalChecklist) ? lpb.physicalChecklist : [true, true, true, true];
+                    const isChecked = savedArr[cIdx] !== false;
+                    return `
+                      <label class="inline-flex items-start gap-2 cursor-pointer select-none leading-snug">
+                        <input type="checkbox" class="lpb-phys-check mt-0.5 w-3.5 h-3.5 rounded accent-emerald-700 cursor-pointer shrink-0"
+                          ${isChecked ? 'checked' : ''} onchange="updateLpbChecklistToolbarState()" />
+                        <span>${escHtml(labelText)}</span>
+                      </label>
+                    `;
+                  }).join('')}
                 </div>
               </div>
               <div class="pt-2 border-t border-slate-200">
@@ -14145,23 +14303,23 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
               <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#124E96] border-b border-[#D5E5F4] pb-1 mb-1">Ringkasan Nilai Faktur</p>
               <div class="flex justify-between text-slate-600">
                 <span>Subtotal (Sebelum Diskon)</span>
-                <span class="font-mono font-semibold">${formatRupiah(subtotalGross)}</span>
+                <span class="font-mono font-semibold">${formatRupiahFlexible(subtotalGross)}</span>
               </div>
               <div class="flex justify-between text-slate-600">
                 <span>Total Potongan Diskon</span>
-                <span class="font-mono font-semibold text-amber-700">-${formatRupiah(totalDiscountAmt)}</span>
+                <span class="font-mono font-semibold text-amber-700">-${formatRupiahFlexible(totalDiscountAmt)}</span>
               </div>
               <div class="flex justify-between text-slate-700 font-semibold pt-1 border-t border-dashed border-slate-300">
                 <span>Dasar Pengenaan Pajak (DPP)</span>
-                <span class="font-mono">${formatRupiah(totalDppAmt)}</span>
+                <span class="font-mono">${formatRupiahFlexible(totalDppAmt)}</span>
               </div>
               <div class="flex justify-between text-slate-600">
                 <span>PPN (${withPpn ? `${ppnRate}%` : 'Tanpa PPN / 0%'})</span>
-                <span class="font-mono font-semibold">${formatRupiah(totalPpnAmt)}</span>
+                <span class="font-mono font-semibold">${formatRupiahFlexible(totalPpnAmt)}</span>
               </div>
               <div class="flex justify-between text-xs font-extrabold text-[#124E96] pt-1.5 border-t border-[#124E96]/30">
                 <span>GRAND TOTAL FAKTUR</span>
-                <span class="font-mono">${formatRupiah(finalGrandTotal)}</span>
+                <span class="font-mono">${formatRupiahFlexible(finalGrandTotal)}</span>
               </div>
               <div class="pt-1.5 border-t border-dashed border-slate-300 text-[10px] text-slate-600">
                 <span class="font-bold">Terbilang:</span> <em class="font-semibold text-slate-800"># ${escHtml(terbilangText)} #</em>
