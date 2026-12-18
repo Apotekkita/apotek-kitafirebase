@@ -12419,13 +12419,12 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       const q = showAllOnFocus ? '' : rawVal;
       const supMap = new Map();
       suppliers.forEach(s => {
-        if (!s.name) return;
-        supMap.set(s.name.toLowerCase(), { name: s.name, contact: s.contact || '', phone: s.phone || '' });
-      });
-      inventory.forEach(m => {
-        if (!m.supplier) return;
-        const key = m.supplier.toLowerCase();
-        if (!supMap.has(key)) supMap.set(key, { name: m.supplier, contact: '', phone: '' });
+        const cleanName = (s.name || '').trim();
+        if (!cleanName) return;
+        const key = cleanName.toLowerCase();
+        if (!supMap.has(key)) {
+          supMap.set(key, { name: cleanName, contact: s.contact || '', phone: s.phone || '' });
+        }
       });
 
       const list = Array.from(supMap.values())
