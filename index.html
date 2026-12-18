@@ -2303,8 +2303,18 @@
         </div>
 
         <form id="order-form" onsubmit="savePurchaseOrder(event)" class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-5">
+          <input type="hidden" id="po-edit-id" value="" />
+          <div id="po-edit-banner" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900">
+            <div class="flex items-center gap-2">
+              <i data-lucide="edit-3" class="w-4 h-4 text-indigo-700 shrink-0"></i>
+              <span>Mode Edit Pemesanan: <strong id="po-edit-banner-number" class="font-mono font-extrabold">-</strong> — Perubahan akan langsung memperbarui data pada <strong>Penerimaan Pemesanan</strong>.</span>
+            </div>
+            <button type="button" onclick="resetOrderForm()" class="px-3 py-1 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-300 text-indigo-800 font-bold text-[11px] self-start sm:self-auto shrink-0 cursor-pointer">
+              Batal Edit
+            </button>
+          </div>
           <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
-            <h3 class="text-sm font-extrabold text-slate-800">Form Pemesanan</h3>
+            <h3 id="po-form-title" class="text-sm font-extrabold text-slate-800">Form Pemesanan</h3>
             <span class="text-[11px] font-semibold text-[#124E96]">Apoteker Penanggung Jawab: <span id="sp-form-apj-label">apt. Diah Suci Ramadhani, S.Farm</span></span>
           </div>
 
@@ -2405,8 +2415,8 @@
                 <span>Estimasi Total Pesanan: <strong id="order-draft-grand-total" class="text-base font-extrabold text-[#124E96] ml-1">Rp 0</strong></span>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="resetOrderForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset Form</button>
-                <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold shadow-xs">Simpan &amp; Terbitkan SP</button>
+                <button id="po-reset-btn" type="button" onclick="resetOrderForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset Form</button>
+                <button id="po-submit-btn" type="submit" class="px-6 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold shadow-xs">Simpan &amp; Terbitkan SP</button>
               </div>
             </div>
           </div>
@@ -6555,15 +6565,15 @@
       return { batch: batch || '-', expiry: expiry || '-' };
     }
 
-    function recordStockCardMutation(medName, { type, refNo, note, qtyIn = 0, qtyOut = 0, balanceAfter = null, date = null, supplier = null, batch = null, expiry = null }) {
+    function recordStockCardMutation(medName, { type, refNo, note, qtyIn = 0, qtyOut = 0, balanceAfter = null, date = null, supplier = null, batch = null, expiry = null, skipSave = false }) {
       const cleanName = (medName || '').trim();
       if (!cleanName) return;
       const key = cleanName.toLowerCase();
       if (!Array.isArray(stockCards[key])) {
         stockCards[key] = [];
       }
-      const invMatch = (batch && inventory.find(m => m.name.toLowerCase() === key && (m.batch || '').toLowerCase() === String(batch).toLowerCase()))
-        || inventory.find(m => m.name.toLowerCase() === key);
+      const invMatch = (batch && inventory.find(m => String(m?.name || '').trim().toLowerCase() === key && String(m?.batch || '').trim().toLowerCase() === String(batch).trim().toLowerCase()))
+        || inventory.find(m => String(m?.name || '').trim().toLowerCase() === key);
       const mstMatch = masterItems.find(m => (m.name || '').trim().toLowerCase() === key);
       const resolvedSupplier = (supplier || '').trim() || (invMatch?.supplier || '').trim() || (mstMatch?.manufacturer || '').trim() || '-';
       const resolvedBatch = (batch || '').trim() || (invMatch?.batch || '').trim() || '-';
@@ -6587,7 +6597,7 @@
         qtyOut: Math.max(0, Number(qtyOut || 0)),
         balanceAfter: computedBalance
       });
-      saveState(STORAGE_KEYS.STOCK_CARDS, stockCards);
+      if (!skipSave) saveState(STORAGE_KEYS.STOCK_CARDS, stockCards);
     }
 
     function formatRupiah(num) {
@@ -11339,25 +11349,8 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
         if (poChanged) if (batchCollector) batchCollector[STORAGE_KEYS.ORDERS] = purchaseOrders; else saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
       }
 
-      // 5. Penerimaan Pemesanan (LPB)
-      if (Array.isArray(goodsReceipts)) {
-        let lpbChanged = false;
-        goodsReceipts.forEach(lpb => {
-          if (!Array.isArray(lpb.items)) return;
-          lpb.items.forEach(it => {
-            if (isLinked(it, 'name')) {
-              it.masterId = masterId;
-              it.name = newMaster.name;
-              it.largestUnit = newLargeUnit;
-              it.smallestUnit = newUnit;
-              it.conversion = newConv;
-              lpbChanged = true;
-              totalUpdated++;
-            }
-          });
-        });
-        if (lpbChanged) if (batchCollector) batchCollector[STORAGE_KEYS.RECEIPTS] = goodsReceipts; else saveState(STORAGE_KEYS.RECEIPTS, goodsReceipts);
-      }
+      // 5. Penerimaan Pemesanan (LPB) — Snapshot historis faktur yang sudah disimpan TIDAK boleh diubah
+      // agar konversi, satuan, jumlah masuk stok, dan harga pada LPB tetap sesuai saat terakhir disimpan.
 
       // 6. Kartu Stok
       if (stockCards && typeof stockCards === 'object') {
@@ -12529,6 +12522,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
     }
 
     function regenerateOrderNumber() {
+      if ((document.getElementById('po-edit-id')?.value || '').trim()) return;
       const spType = document.getElementById('po-sp-type')?.value || 'SP Reguler';
       const prefixMap = {
         'SP Reguler': 'SP-REG',
@@ -13042,6 +13036,17 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
     }
 
     function resetOrderForm() {
+      const editIdEl = document.getElementById('po-edit-id');
+      if (editIdEl) editIdEl.value = '';
+      const bannerEl = document.getElementById('po-edit-banner');
+      if (bannerEl) bannerEl.classList.add('hidden');
+      const titleEl = document.getElementById('po-form-title');
+      if (titleEl) titleEl.textContent = 'Form Pemesanan';
+      const resetBtn = document.getElementById('po-reset-btn');
+      if (resetBtn) resetBtn.textContent = 'Reset Form';
+      const submitBtn = document.getElementById('po-submit-btn');
+      if (submitBtn) submitBtn.textContent = 'Simpan & Terbitkan SP';
+
       document.getElementById('order-form')?.reset();
       const dateEl = document.getElementById('po-date');
       if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
@@ -13050,8 +13055,147 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       addOrderRow();
     }
 
+    function editPurchaseOrder(poId) {
+      const po = purchaseOrders.find(x => x.id === poId);
+      if (!po) return;
+      if (po.status === 'Diterima Lengkap') {
+        showToast(`SP ${po.poNumber} sudah diterima lengkap sehingga tidak dapat diedit.`, 'warning');
+        return;
+      }
+      if (po.status === 'Dibatalkan') {
+        showToast(`SP ${po.poNumber} sudah dibatalkan sehingga tidak dapat diedit.`, 'warning');
+        return;
+      }
+
+      const editIdEl = document.getElementById('po-edit-id');
+      if (editIdEl) editIdEl.value = po.id;
+      const bannerEl = document.getElementById('po-edit-banner');
+      if (bannerEl) bannerEl.classList.remove('hidden');
+      const bannerNumEl = document.getElementById('po-edit-banner-number');
+      if (bannerNumEl) bannerNumEl.textContent = po.poNumber || '-';
+      const titleEl = document.getElementById('po-form-title');
+      if (titleEl) titleEl.textContent = `Edit Pemesanan (${po.poNumber})`;
+      const resetBtn = document.getElementById('po-reset-btn');
+      if (resetBtn) resetBtn.textContent = 'Batal Edit';
+      const submitBtn = document.getElementById('po-submit-btn');
+      if (submitBtn) submitBtn.textContent = 'Simpan Perubahan SP';
+
+      const catEl = document.getElementById('po-category');
+      if (catEl) catEl.value = po.category || 'Obat Reguler';
+      const numEl = document.getElementById('po-number');
+      if (numEl) numEl.value = po.poNumber || '';
+      const dateEl = document.getElementById('po-date');
+      if (dateEl) dateEl.value = po.date || new Date().toISOString().slice(0, 10);
+      const supEl = document.getElementById('po-supplier');
+      if (supEl) supEl.value = po.supplier || '';
+      const typeEl = document.getElementById('po-sp-type');
+      if (typeEl) typeEl.value = po.spType || 'SP Reguler';
+      const notesEl = document.getElementById('po-notes');
+      if (notesEl) notesEl.value = po.notes || '';
+
+      orderDraftRows = (po.items || []).map((it, i) => {
+        const masterObj = findLinkedMasterItem(it) || masterItems.find(m =>
+          (it.masterId && m.id === it.masterId) ||
+          String(m.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
+        );
+        const invMatch = inventory.find(inv =>
+          (masterObj && inv.masterId && inv.masterId === masterObj.id) ||
+          String(inv.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase()
+        );
+        const largestUnit = (masterObj?.largestUnit || it.largestUnit || 'BOX').trim();
+        const mediumUnit = (masterObj?.mediumUnit || it.mediumUnit || '').trim();
+        const smallestUnit = (masterObj?.smallestUnit || it.smallestUnit || 'Strip').trim();
+        const mediumConversion = Math.max(1, Number(masterObj?.mediumConversion || it.mediumConversion || 1));
+        const smallConversion = Math.max(1, Number(masterObj?.smallConversion || it.smallConversion || 1));
+        const conversion = Math.max(1, Number(masterObj?.conversion || it.conversion || 1));
+        const orderUnit = (it.orderUnit || largestUnit).trim();
+        return {
+          rowId: 'row-' + Date.now() + '-' + i + '-' + Math.random().toString(36).slice(2, 6),
+          masterId: masterObj?.id || it.masterId || '',
+          name: masterObj?.name || it.name || '',
+          qty: Math.max(1, Number(it.qtyOrdered || 1)),
+          qtyReceived: Math.max(0, Number(it.qtyReceived || 0)),
+          price: Math.max(0, Number(it.price || 0)),
+          discountPct: Math.max(0, Number(it.discountPct || 0)),
+          ppnPct: it.ppnPct !== undefined && it.ppnPct !== null ? Number(it.ppnPct) : Number(settings.ppnRate ?? 11),
+          largestUnit,
+          mediumConversion,
+          mediumUnit,
+          smallConversion,
+          smallestUnit,
+          orderUnit,
+          conversion,
+          currentStock: invMatch ? Number(invMatch.stock || 0) : 0,
+          drugClass: masterObj?.drugClass || it.drugClass || 'Bebas'
+        };
+      });
+
+      if (orderDraftRows.length === 0) addOrderRow();
+      else renderOrderDraftTable();
+
+      safeRefreshIcons();
+      document.getElementById('order-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`Memuat SP ${po.poNumber} untuk diedit.`, 'info');
+    }
+
+    function syncActiveReceivingWithUpdatedPo(poId) {
+      const sel = document.getElementById('rec-po-select');
+      if (!sel) return;
+      const currentSelected = sel.value;
+
+      // Snapshot input yang sedang dikerjakan user pada Penerimaan jika PO ini sedang dibuka
+      const savedRowStates = new Map();
+      if (currentSelected === poId) {
+        const rows = document.querySelectorAll('#receiving-items-tbody tr[data-rec-idx]');
+        rows.forEach(tr => {
+          const isSplit = tr.getAttribute('data-is-split') === 'true';
+          if (isSplit) return;
+          const itemKey = (tr.getAttribute('data-item-key') || tr.querySelector('td')?.textContent || '').trim().toLowerCase();
+          if (!itemKey) return;
+          savedRowStates.set(itemKey, {
+            batch: tr.querySelector('.rec-batch-input')?.value || '',
+            ed: tr.querySelector('.rec-ed-input')?.value || '',
+            discType: tr.querySelector('.rec-discount-type')?.value || 'PCT',
+            discVal: tr.querySelector('.rec-discount-input')?.value ?? ''
+          });
+        });
+      }
+
+      // Perbarui daftar dropdown SP aktif di menu Penerimaan Pemesanan
+      const openPos = purchaseOrders.filter(p => p.status !== 'Diterima Lengkap' && p.status !== 'Dibatalkan');
+      sel.innerHTML = `<option value="">-- Pilih Surat Pesanan Aktif (${openPos.length}) --</option>` +
+        openPos.map(p => `<option value="${p.id}">${p.poNumber} — ${p.supplier} (${p.date})</option>`).join('');
+
+      if (openPos.some(p => p.id === currentSelected)) {
+        sel.value = currentSelected;
+      }
+
+      // Jika SP yang baru diedit sedang dibuka di Penerimaan, muat ulang barisnya secara langsung & pulihkan batch/ED yang sudah diketik
+      if (currentSelected === poId) {
+        loadPoItemsForReceiving();
+        if (savedRowStates.size > 0) {
+          const po = purchaseOrders.find(x => x.id === poId);
+          document.querySelectorAll('#receiving-items-tbody tr[data-rec-idx]').forEach(tr => {
+            const idx = Number(tr.getAttribute('data-rec-idx'));
+            const poItem = po?.items?.[idx];
+            if (!poItem) return;
+            const keyById = poItem.masterId ? String(poItem.masterId).toLowerCase() : '';
+            const keyByName = String(poItem.name || '').trim().toLowerCase();
+            const prev = (keyById && savedRowStates.get(keyById)) || savedRowStates.get(keyByName);
+            if (!prev) return;
+            const batchEl = tr.querySelector('.rec-batch-input');
+            if (batchEl && prev.batch) batchEl.value = prev.batch;
+            const edEl = tr.querySelector('.rec-ed-input');
+            if (edEl && prev.ed) edEl.value = prev.ed;
+          });
+          updateReceivingTotalPreview();
+        }
+      }
+    }
+
     function savePurchaseOrder(e) {
       e.preventDefault();
+      const editId = (document.getElementById('po-edit-id')?.value || '').trim();
       const supplier = document.getElementById('po-supplier').value.trim();
       if (!supplier) {
         showToast('Suplier (PBF) wajib diisi.', 'error');
@@ -13078,12 +13222,13 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
         const calc = calculateOrderRowTotals(r);
         const masterObj = masterItems.find(m => m.id === r.masterId || String(m.name || '').trim().toLowerCase() === String(r.name || '').trim().toLowerCase());
         const activeIngredient = String((masterObj && masterObj.activeIngredient) || '').trim();
+        const prevRecv = editId ? Math.max(0, Number(r.qtyReceived || 0)) : 0;
         return {
           masterId: r.masterId,
           name: r.name,
           activeIngredient,
           qtyOrdered: Number(r.qty),
-          qtyReceived: 0,
+          qtyReceived: prevRecv,
           price: Number(r.price),
           discountPct: Number(r.discountPct),
           ppnPct: Number(r.ppnPct),
@@ -13108,13 +13253,49 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       }
 
       const totalValue = items.reduce((s, i) => s + i.total, 0);
+
+      if (editId) {
+        const existingPo = purchaseOrders.find(x => x.id === editId);
+        if (!existingPo) {
+          showToast('Data Surat Pesanan yang diedit tidak ditemukan.', 'error');
+          return;
+        }
+        const invalidQtyItem = items.find(it => Number(it.qtyOrdered || 0) < Number(it.qtyReceived || 0));
+        if (invalidQtyItem) {
+          showToast(`Jumlah pesanan "${invalidQtyItem.name}" (${invalidQtyItem.qtyOrdered}) tidak boleh lebih kecil dari jumlah yang sudah diterima (${invalidQtyItem.qtyReceived}).`, 'error');
+          return;
+        }
+
+        existingPo.category = document.getElementById('po-category').value;
+        existingPo.date = document.getElementById('po-date').value;
+        existingPo.supplier = supplier;
+        existingPo.spType = spTypeVal;
+        existingPo.notes = document.getElementById('po-notes').value.trim();
+        existingPo.items = items;
+        existingPo.totalValue = totalValue;
+        existingPo.updatedAt = new Date().toISOString();
+        existingPo.updatedBy = currentUser.name;
+
+        const allDone = items.every(it => Number(it.qtyReceived || 0) >= Number(it.qtyOrdered || 0));
+        const anyRecv = items.some(it => Number(it.qtyReceived || 0) > 0);
+        existingPo.status = allDone ? 'Diterima Lengkap' : (anyRecv ? 'Diterima Sebagian' : 'Menunggu Pengiriman');
+
+        saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
+        syncActiveReceivingWithUpdatedPo(existingPo.id);
+        updateAlertBadges();
+        resetOrderForm();
+        renderPurchaseOrdersHistory();
+        showToast(`Perubahan SP ${existingPo.poNumber} disimpan & langsung diperbarui di Penerimaan Pemesanan!`);
+        return;
+      }
+
       const po = {
         id: 'PO-' + Date.now(),
         poNumber: document.getElementById('po-number').value,
         category: document.getElementById('po-category').value,
         date: document.getElementById('po-date').value,
         supplier,
-        spType: document.getElementById('po-sp-type').value,
+        spType: spTypeVal,
         notes: document.getElementById('po-notes').value.trim(),
         createdBy: currentUser.name,
         status: 'Menunggu Pengiriman',
@@ -13124,6 +13305,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
 
       purchaseOrders.unshift(po);
       saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
+      syncActiveReceivingWithUpdatedPo(po.id);
       updateAlertBadges();
       resetOrderForm();
       renderPurchaseOrdersHistory();
@@ -13227,6 +13409,8 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
         const hasRemainingSome = (po.items || []).some(it => Number(it.qtyOrdered || 0) > Number(it.qtyReceived || 0));
         const canCloseRemaining = canCancel && hasReceivedSome && hasRemainingSome;
         const linkedLpbs = (goodsReceipts || []).filter(lpb => lpb.poNumber === po.poNumber && lpb.invoiceNo);
+        const isAlreadyReceived = po.status === 'Diterima Lengkap' || hasReceivedSome || linkedLpbs.length > 0;
+        const canDeletePo = po.status === 'Dibatalkan' && !isAlreadyReceived;
         const uniqueInvoices = Array.from(new Set(linkedLpbs.map(lpb => String(lpb.invoiceNo).trim()).filter(Boolean)));
         const invoiceBadgesHtml = uniqueInvoices.length > 0
           ? `<div class="mt-1 flex flex-wrap gap-1">${uniqueInvoices.map(inv => {
@@ -13248,10 +13432,13 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
             <td class="py-3 px-3 text-center">
               <div class="inline-flex items-center justify-center gap-1.5 flex-wrap">
                 <button type="button" onclick="openSpPrintModalById('${po.id}')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[#124E96] font-bold text-[11px]">Cetak SP</button>
+                ${canCancel ? `<button type="button" onclick="editPurchaseOrder('${po.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px]" title="Edit Surat Pesanan & sinkronkan langsung ke Penerimaan">Edit</button>` : ''}
                 ${canCloseRemaining ? `<button type="button" onclick="closeRemainingPurchaseOrder('${po.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px]" title="Akhiri sisa pesanan & kurangi hutang PBF">Akhiri Sisa</button>` : ''}
                 ${canCancel
                   ? `<button type="button" onclick="cancelPurchaseOrder('${po.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px]">Batalkan</button>`
-                  : `<button type="button" onclick="deletePurchaseOrder('${po.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 font-bold text-[11px]">Hapus</button>`
+                  : (canDeletePo
+                    ? `<button type="button" onclick="deletePurchaseOrder('${po.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 font-bold text-[11px]">Hapus</button>`
+                    : '')
                 }
               </div>
             </td>
@@ -13941,6 +14128,13 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     function deletePurchaseOrder(poId) {
       const po = purchaseOrders.find(x => x.id === poId);
       if (!po) return;
+      const hasReceived = po.status === 'Diterima Lengkap'
+        || (po.items || []).some(it => Number(it?.qtyReceived || 0) > 0)
+        || (goodsReceipts || []).some(lpb => String(lpb?.poNumber || '').trim() === String(po.poNumber || '').trim());
+      if (hasReceived) {
+        showToast(`Surat Pesanan ${po.poNumber} sudah diterima sehingga tidak dapat dihapus.`, 'warning');
+        return;
+      }
 
       showConfirmModal(
         'Hapus Riwayat Surat Pesanan',
@@ -14421,8 +14615,9 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           .filter((u, i, arr) => arr.findIndex(x => x.toLowerCase() === u.toLowerCase()) === i);
         const safeOrderUnit = orderUnit.replace(/"/g, '&quot;');
         const safeSmallUnit = (item.smallestUnit || '').replace(/"/g, '&quot;');
+        const itemKeyAttr = String(item.masterId || item.name || '').trim().toLowerCase().replace(/"/g, '&quot;');
         return `
-          <tr data-rec-idx="${idx}" data-is-split="false" data-eff-conv="${effConv}" data-order-unit="${safeOrderUnit}" data-small-unit="${safeSmallUnit}" data-unit-tier="${unitTier}" class="hover:bg-[#F2F7FC]/40">
+          <tr data-rec-idx="${idx}" data-item-key="${itemKeyAttr}" data-is-split="false" data-eff-conv="${effConv}" data-order-unit="${safeOrderUnit}" data-small-unit="${safeSmallUnit}" data-unit-tier="${unitTier}" class="hover:bg-[#F2F7FC]/40">
             <td class="py-2.5 px-3 font-bold text-slate-800">${item.name}</td>
             <td class="py-2.5 px-3 text-center font-semibold">${remaining} ${orderUnit}</td>
             <td class="py-2.5 px-3 text-center">
@@ -14879,7 +15074,13 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         totalReceivedAmount += lineAmount;
 
         const chosenRecvUnit = (tr.querySelector('.rec-unit-select')?.value || tr.getAttribute('data-order-unit') || poItem.orderUnit || poItem.largestUnit || 'BOX').trim();
+        const snapMaster = findLinkedMasterItem(poItem);
         receivedItems.push({
+          masterId: poItem.masterId || snapMaster?.id || '',
+          code: snapMaster?.code || poItem.code || '-',
+          activeIngredient: snapMaster?.activeIngredient || poItem.activeIngredient || '',
+          factory: snapMaster?.factory || '',
+          qtyOrderedSnapshot: Number(poItem.qtyOrdered || 0) > 0 ? `${poItem.qtyOrdered} ${poItem.orderUnit || poItem.largestUnit || chosenRecvUnit}` : '-',
           name: poItem.name,
           qtyReceivedBig: qtyRecv,
           largestUnit: chosenRecvUnit,
@@ -15113,8 +15314,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           <td class="py-3 px-3 text-center font-bold">${lpb.items.length} Jenis</td>
           <td class="py-3 px-3 text-center">
             <div class="inline-flex items-center justify-center gap-1.5">
-              <button type="button" onclick="openLpbPrintModal('${lpb.id}')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[#124E96] font-bold text-[11px]">Cetak LPB</button>
-              <button type="button" onclick="deleteGoodsReceipt('${lpb.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px]">Hapus</button>
+              <button type="button" onclick="openLpbPrintModal('${String(lpb.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[#124E96] font-bold text-[11px]">Cetak LPB</button>
             </div>
           </td>
         </tr>
@@ -15122,96 +15322,157 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }).join('');
     }
 
-    function deleteGoodsReceipt(lpbId) {
-      const lpb = goodsReceipts.find(x => x.id === lpbId);
-      if (!lpb) return;
+    function deleteGoodsReceipt(lpbId, lpbNumberFallback = '') {
+      showToast('Faktur yang sudah diterima (LPB) tidak dapat dihapus.', 'warning');
+      return;
+      const targetId = String(lpbId || '').trim();
+      const targetNo = String(lpbNumberFallback || '').trim();
+      const lpbIdx = goodsReceipts.findIndex(x =>
+        (targetId && String(x?.id || '').trim() === targetId) ||
+        (targetNo && String(x?.lpbNumber || '').trim() === targetNo)
+      );
+      if (lpbIdx === -1) {
+        showToast('Data penerimaan (LPB) tidak ditemukan.', 'error');
+        return;
+      }
+      const lpb = goodsReceipts[lpbIdx];
+      const resolvedLpbId = String(lpb.id || targetId);
 
       showConfirmModal(
         'Hapus Penerimaan Pemesanan (LPB)',
-        `Hapus riwayat penerimaan ${lpb.lpbNumber} (Faktur: ${lpb.invoiceNo})?\n\nStok obat yang berasal dari penerimaan ini akan otomatis dikurangi kembali dan status SP (${lpb.poNumber}) akan dibuka kembali.`,
+        `Hapus riwayat penerimaan ${lpb.lpbNumber || '-'} (Faktur: ${lpb.invoiceNo || '-'})?\n\nStok obat yang berasal dari penerimaan ini akan otomatis dikurangi kembali, hutang PBF terkait disesuaikan, dan status SP (${lpb.poNumber || '-'}) akan dibuka kembali.`,
         () => {
-          (lpb.items || []).forEach(item => {
-            const invItem = inventory.find(
-              m => m.name.toLowerCase() === item.name.toLowerCase() &&
-                   (m.batch || '').trim().toLowerCase() === (item.batch || '').trim().toLowerCase()
-            ) || inventory.find(m => m.name.toLowerCase() === item.name.toLowerCase());
-            const outQty = Number(item.addedSmallestUnits || 0);
-            if (invItem) {
-              invItem.stock = Math.max(0, Number(invItem.stock) - outQty);
-            }
-            const totalStockAfter = inventory
-              .filter(m => m.name.toLowerCase() === item.name.toLowerCase())
-              .reduce((sum, m) => sum + Number(m.stock || 0), 0);
+          try {
+            const itemsList = Array.isArray(lpb.items) ? lpb.items : [];
+            itemsList.forEach(item => {
+              if (!item) return;
+              const itemName = String(item.name || '').trim();
+              const itemNameLower = itemName.toLowerCase();
+              const itemBatchLower = String(item.batch || '').trim().toLowerCase();
+              const outQty = Math.max(0, Number(item.addedSmallestUnits || 0));
 
-            recordStockCardMutation(item.name, {
-              type: 'Hapus Penerimaan (LPB)',
-              refNo: lpb.lpbNumber,
-              note: `Pembatalan/hapus penerimaan faktur ${lpb.invoiceNo} (Batch: ${item.batch || '-'})`,
-              qtyIn: 0,
-              qtyOut: outQty,
-              balanceAfter: totalStockAfter
-            });
-          });
+              if (itemNameLower && Array.isArray(inventory)) {
+                const invItem = inventory.find(
+                  m => String(m?.name || '').trim().toLowerCase() === itemNameLower &&
+                       String(m?.batch || '').trim().toLowerCase() === itemBatchLower
+                ) || inventory.find(m => String(m?.name || '').trim().toLowerCase() === itemNameLower);
 
-          const relatedPo = purchaseOrders.find(po => po.poNumber === lpb.poNumber);
-          if (relatedPo) {
-            (lpb.items || []).forEach(item => {
-              const poItem = relatedPo.items.find(pi => pi.name.toLowerCase() === item.name.toLowerCase());
-              if (poItem) {
-                poItem.qtyReceived = Math.max(0, Number(poItem.qtyReceived || 0) - Number(item.qtyReceivedBig || 0));
+                if (invItem) {
+                  invItem.stock = Math.max(0, Number(invItem.stock || 0) - outQty);
+                }
+                const totalStockAfter = inventory
+                  .filter(m => String(m?.name || '').trim().toLowerCase() === itemNameLower)
+                  .reduce((sum, m) => sum + Number(m?.stock || 0), 0);
+
+                recordStockCardMutation(itemName, {
+                  type: 'Hapus Penerimaan (LPB)',
+                  refNo: lpb.lpbNumber || '-',
+                  note: `Pembatalan/hapus penerimaan faktur ${lpb.invoiceNo || '-'} (Batch: ${item.batch || '-'})`,
+                  supplier: lpb.supplier || '',
+                  batch: item.batch || '',
+                  expiry: item.expiry || '',
+                  qtyIn: 0,
+                  qtyOut: outQty,
+                  balanceAfter: totalStockAfter,
+                  skipSave: true
+                });
               }
             });
 
-            const totalReceived = relatedPo.items.reduce((sum, pi) => sum + Number(pi.qtyReceived || 0), 0);
-            const allCompleted = relatedPo.items.every(pi => Number(pi.qtyReceived || 0) >= Number(pi.qtyOrdered || 0));
-            relatedPo.status = allCompleted
-              ? 'Diterima Lengkap'
-              : totalReceived > 0
-                ? 'Diterima Sebagian'
-                : 'Menunggu Pengiriman';
+            const relatedPo = Array.isArray(purchaseOrders)
+              ? purchaseOrders.find(po => po && String(po.poNumber || '').trim() === String(lpb.poNumber || '').trim())
+              : null;
+            if (relatedPo && Array.isArray(relatedPo.items)) {
+              itemsList.forEach(item => {
+                if (!item) return;
+                const itemNameLower = String(item.name || '').trim().toLowerCase();
+                if (!itemNameLower) return;
+                const poItem = relatedPo.items.find(pi => String(pi?.name || '').trim().toLowerCase() === itemNameLower);
+                if (poItem) {
+                  poItem.qtyReceived = Math.max(0, Number(poItem.qtyReceived || 0) - Number(item.qtyReceivedBig || 0));
+                }
+              });
+
+              const totalReceived = relatedPo.items.reduce((sum, pi) => sum + Number(pi?.qtyReceived || 0), 0);
+              const allCompleted = relatedPo.items.length > 0 && relatedPo.items.every(pi => Number(pi?.qtyReceived || 0) >= Number(pi?.qtyOrdered || 0));
+              relatedPo.status = allCompleted
+                ? 'Diterima Lengkap'
+                : totalReceived > 0
+                  ? 'Diterima Sebagian'
+                  : 'Menunggu Pengiriman';
+            }
+
+            let apChanged = false;
+            const lpbFallbackTotal = Number(lpb.totalAmount || 0) > 0
+              ? Number(lpb.totalAmount)
+              : itemsList.reduce((s, it) => s + Number(it?.lineAmount || 0), 0);
+            const lpbMergeKey = getPayableMergeKey(lpb.invoiceNo, lpb.supplier);
+
+            if (Array.isArray(payablesList)) {
+              payablesList = payablesList.filter(ap => {
+                if (!ap) return false;
+                if (ap.status === 'PAID') return true;
+                if (Array.isArray(ap.lpbContributions) && ap.lpbContributions.some(c => String(c?.lpbId || '') === resolvedLpbId || (lpb.lpbNumber && String(c?.lpbNumber || '') === String(lpb.lpbNumber)))) {
+                  const targetContrib = ap.lpbContributions.find(c => String(c?.lpbId || '') === resolvedLpbId || (lpb.lpbNumber && String(c?.lpbNumber || '') === String(lpb.lpbNumber)));
+                  const cutAmt = Number(targetContrib?.amount || lpbFallbackTotal || 0);
+                  ap.lpbContributions = ap.lpbContributions.filter(c => !(String(c?.lpbId || '') === resolvedLpbId || (lpb.lpbNumber && String(c?.lpbNumber || '') === String(lpb.lpbNumber))));
+                  ap.amount = Math.max(0, Math.round(Number(ap.amount || 0)) - Math.round(cutAmt));
+                  apChanged = true;
+                  if (ap.amount <= 0 && ap.lpbContributions.length === 0) return false;
+                  const remAfter = Math.max(0, ap.amount - Number(ap.returnedAmount || 0));
+                  if (remAfter <= 0) ap.status = 'PAID';
+                  return true;
+                }
+                if (String(ap.lpbId || '') === resolvedLpbId) {
+                  apChanged = true;
+                  return false;
+                }
+                if (lpb.lpbNumber && String(ap.notes || '').includes(lpb.lpbNumber) && lpbFallbackTotal > 0) {
+                  ap.amount = Math.max(0, Math.round(Number(ap.amount || 0)) - Math.round(lpbFallbackTotal));
+                  apChanged = true;
+                  if (ap.amount <= 0) return false;
+                  const remAfter = Math.max(0, ap.amount - Number(ap.returnedAmount || 0));
+                  if (remAfter <= 0) ap.status = 'PAID';
+                  return true;
+                }
+                if (lpbMergeKey && getPayableMergeKey(ap.invoiceNo, ap.supplier) === lpbMergeKey && lpbFallbackTotal > 0) {
+                  ap.amount = Math.max(0, Math.round(Number(ap.amount || 0)) - Math.round(lpbFallbackTotal));
+                  apChanged = true;
+                  if (ap.amount <= 0) return false;
+                  const remAfter = Math.max(0, ap.amount - Number(ap.returnedAmount || 0));
+                  if (remAfter <= 0) ap.status = 'PAID';
+                  return true;
+                }
+                return true;
+              });
+            }
+
+            goodsReceipts = goodsReceipts.filter(x => !(
+              (resolvedLpbId && String(x?.id || '').trim() === resolvedLpbId) ||
+              (lpb.lpbNumber && String(x?.lpbNumber || '').trim() === String(lpb.lpbNumber).trim())
+            ));
+
+            const batchUpdates = {
+              [STORAGE_KEYS.STOCK_CARDS]: stockCards,
+              [STORAGE_KEYS.INVENTORY]: inventory,
+              [STORAGE_KEYS.ORDERS]: purchaseOrders,
+              [STORAGE_KEYS.RECEIPTS]: goodsReceipts
+            };
+            if (apChanged) {
+              batchUpdates[STORAGE_KEYS.PAYABLES] = payablesList;
+            }
+            saveStateBatch(batchUpdates);
+
+            initPenerimaanView();
+            if (typeof renderPurchaseOrdersHistory === 'function') renderPurchaseOrdersHistory();
+            if (typeof renderInventoryTable === 'function') renderInventoryTable();
+            if (typeof renderPayablesTable === 'function') renderPayablesTable();
+            updateAlertBadges();
+            showToast(`Penerimaan ${lpb.lpbNumber || '-'} berhasil dihapus & stok telah disesuaikan kembali.`, 'info');
+          } catch (err) {
+            console.error('Gagal menghapus penerimaan (LPB):', err);
+            showToast('Gagal menghapus penerimaan: ' + (err?.message || 'Terjadi kesalahan sistem'), 'error');
           }
-
-          let apChanged = false;
-          const lpbFallbackTotal = (lpb.items || []).reduce((s, it) => s + Number(it.lineAmount || 0), 0);
-          payablesList = payablesList.filter(ap => {
-            if (ap.status === 'PAID') return true;
-            if (Array.isArray(ap.lpbContributions) && ap.lpbContributions.some(c => c.lpbId === lpbId)) {
-              const targetContrib = ap.lpbContributions.find(c => c.lpbId === lpbId);
-              const cutAmt = Number(targetContrib?.amount || lpbFallbackTotal || 0);
-              ap.lpbContributions = ap.lpbContributions.filter(c => c.lpbId !== lpbId);
-              ap.amount = Math.max(0, Math.round(Number(ap.amount || 0)) - cutAmt);
-              apChanged = true;
-              if (ap.amount <= 0 && ap.lpbContributions.length === 0) return false;
-              const remAfter = Math.max(0, ap.amount - Number(ap.returnedAmount || 0));
-              if (remAfter <= 0) ap.status = 'PAID';
-              return true;
-            }
-            if (ap.lpbId === lpbId) {
-              apChanged = true;
-              return false;
-            }
-            if (lpb.lpbNumber && (ap.notes || '').includes(lpb.lpbNumber) && lpbFallbackTotal > 0) {
-              ap.amount = Math.max(0, Math.round(Number(ap.amount || 0)) - lpbFallbackTotal);
-              apChanged = true;
-              if (ap.amount <= 0) return false;
-              const remAfter = Math.max(0, ap.amount - Number(ap.returnedAmount || 0));
-              if (remAfter <= 0) ap.status = 'PAID';
-              return true;
-            }
-            return true;
-          });
-          if (apChanged) {
-            saveState(STORAGE_KEYS.PAYABLES, payablesList);
-          }
-
-          goodsReceipts = goodsReceipts.filter(x => x.id !== lpbId);
-          saveState(STORAGE_KEYS.INVENTORY, inventory);
-          saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
-          saveState(STORAGE_KEYS.RECEIPTS, goodsReceipts);
-
-          initPenerimaanView();
-          updateAlertBadges();
-          showToast(`Penerimaan ${lpb.lpbNumber} dihapus & stok telah disesuaikan kembali.`, 'info');
         }
       );
     }
@@ -15321,17 +15582,25 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           String(m.batch || '').trim().toLowerCase() === String(it.batch || '').trim().toLowerCase()
         );
 
-        const code = masterObj?.code || poItem?.code || '-';
-        const activeIng = masterObj?.activeIngredient || poItem?.activeIngredient || '';
-        const factory = masterObj?.factory || invObj?.factory || '';
+        const code = it.code || masterObj?.code || poItem?.code || '-';
+        const activeIng = it.activeIngredient || masterObj?.activeIngredient || poItem?.activeIngredient || '';
+        const factory = it.factory || masterObj?.factory || invObj?.factory || '';
         const qtyBig = Math.max(0, Number(it.qtyReceivedBig || 0));
-        const conv = Math.max(1, Number(it.conversion || poItem?.conversion || 1));
-        const addedSmall = Math.max(0, Number(it.addedSmallestUnits || (qtyBig * conv)));
+        const addedSmallRaw = Number(it.addedSmallestUnits);
+        const conv = (Number.isFinite(Number(it.conversion)) && Number(it.conversion) > 0)
+          ? Number(it.conversion)
+          : (qtyBig > 0 && Number.isFinite(addedSmallRaw) && addedSmallRaw > 0
+              ? Math.max(1, Math.round((addedSmallRaw / qtyBig) * 1000) / 1000)
+              : Math.max(1, Number(poItem?.conversion || 1)));
+        const addedSmall = (Number.isFinite(addedSmallRaw) && addedSmallRaw > 0)
+          ? addedSmallRaw
+          : Math.max(0, qtyBig * conv);
         const largestUnit = it.largestUnit || poItem?.largestUnit || 'Box';
         const smallestUnit = it.smallestUnit || poItem?.smallestUnit || 'Strip';
-        const qtyOrderedText = poItem && Number(poItem.qtyOrdered || 0) > 0
-          ? `${poItem.qtyOrdered} ${poItem.orderUnit || poItem.largestUnit || largestUnit}`
-          : '-';
+        const qtyOrderedText = it.qtyOrderedSnapshot
+          || (poItem && Number(poItem.qtyOrdered || 0) > 0
+              ? `${poItem.qtyOrdered} ${poItem.orderUnit || poItem.largestUnit || largestUnit}`
+              : '-');
 
         const buyPriceBig = Math.max(0, Number(it.buyPriceBig ?? poItem?.price ?? 0));
         const discPct = Math.max(0, Math.min(100, Number(it.discountPct ?? poItem?.discountPct ?? 0)));
@@ -16433,9 +16702,25 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       );
     }
 
+    function isPayableFromReceivedLpb(ap) {
+      if (!ap) return false;
+      if (ap.lpbId || ap.lpbNumber) return true;
+      if (Array.isArray(ap.lpbContributions) && ap.lpbContributions.length > 0) return true;
+      if (/\bLPB\//i.test(String(ap.notes || ''))) return true;
+      const apKey = getPayableMergeKey(ap.invoiceNo, ap.supplier);
+      if (apKey && Array.isArray(goodsReceipts)) {
+        return goodsReceipts.some(lpb => lpb && getPayableMergeKey(lpb.invoiceNo, lpb.supplier) === apKey);
+      }
+      return false;
+    }
+
     function deletePayableEntry(apId) {
       const ap = payablesList.find(x => x.id === apId);
       if (!ap) return;
+      if (isPayableFromReceivedLpb(ap)) {
+        showToast(`Faktur ${ap.invoiceNo} sudah diterima (LPB) sehingga tidak dapat dihapus.`, 'warning');
+        return;
+      }
       showConfirmModal('Hapus Faktur Hutang PBF', `Hapus data faktur ${ap.invoiceNo} (${ap.supplier})?`, () => {
         payablesList = payablesList.filter(x => x.id !== apId);
         saveState(STORAGE_KEYS.PAYABLES, payablesList);
@@ -16515,30 +16800,31 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const isPaid = ap.status === 'PAID' || (amt > 0 && rem <= 0);
         const diffDays = Math.ceil((new Date(ap.dueDate) - new Date(todayStr)) / (1000 * 60 * 60 * 24));
 
-        let statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Belum Lunas</span>';
+        const isFromLpb = isPayableFromReceivedLpb(ap);
+        let statusBadge = '<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Belum Lunas</span>';
         if (isPaid) {
-          statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Lunas</span>';
+          statusBadge = '<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Lunas</span>';
         } else if (diffDays < 0) {
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Lewat ${Math.abs(diffDays)} hr</span>`;
+          statusBadge = `<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Lewat ${Math.abs(diffDays)} hr</span>`;
         } else if (diffDays <= 7) {
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800">Tempo ${diffDays} hr</span>`;
+          statusBadge = `<span class="inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800">Tempo ${diffDays} hr</span>`;
         }
 
         return `
           <tr class="hover:bg-[#F2F7FC]/50">
-            <td class="py-2.5 px-3 font-mono font-bold text-[#124E96]">${ap.invoiceNo}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-[#124E96] whitespace-nowrap">${ap.invoiceNo}</td>
             <td class="py-2.5 px-3 font-semibold text-slate-900">${ap.supplier}${ap.notes ? `<p class="text-[10px] font-normal text-slate-500">${ap.notes}</p>` : ''}</td>
-            <td class="py-2.5 px-3">${ap.invoiceDate}</td>
-            <td class="py-2.5 px-3 font-semibold">${ap.dueDate}</td>
-            <td class="py-2.5 px-3 text-right">${formatRupiah(amt)}</td>
-            <td class="py-2.5 px-3 text-right text-amber-700">${retAmt > 0 ? '-' + formatRupiah(retAmt) : '-'}</td>
-            <td class="py-2.5 px-3 text-right font-extrabold text-[#124E96]">${formatRupiah(isPaid ? 0 : rem)}</td>
-            <td class="py-2.5 px-3 text-center">${statusBadge}</td>
-            <td class="py-2.5 px-3 text-center">
+            <td class="py-2.5 px-3 whitespace-nowrap">${ap.invoiceDate}</td>
+            <td class="py-2.5 px-3 font-semibold whitespace-nowrap">${ap.dueDate}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">${formatRupiah(amt)}</td>
+            <td class="py-2.5 px-3 text-right text-amber-700 whitespace-nowrap">${retAmt > 0 ? '-' + formatRupiah(retAmt) : '-'}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-[#124E96] whitespace-nowrap">${formatRupiah(isPaid ? 0 : rem)}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">${statusBadge}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
               <div class="inline-flex items-center justify-center gap-1.5">
                 <button type="button" onclick="openPayableModal('${ap.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px]">Edit</button>
                 ${!isPaid ? `<button type="button" onclick="markPayableAsPaid('${ap.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[11px]">Lunasi</button>` : ''}
-                <button type="button" onclick="deletePayableEntry('${ap.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px]">Hapus</button>
+                ${!isFromLpb ? `<button type="button" onclick="deletePayableEntry('${ap.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px]">Hapus</button>` : ''}
               </div>
             </td>
           </tr>
