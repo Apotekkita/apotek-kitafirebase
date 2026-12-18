@@ -59,6 +59,9 @@
     .custom-scroll::-webkit-scrollbar-track { background: #E8F1F8; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #B0C9E2; border-radius: 9999px; }
     .custom-scroll::-webkit-scrollbar-thumb:hover { background: #124E96; }
+    /* Optimasi rendering browser untuk tabel panjang & kartu kasir */
+    tbody tr { content-visibility: auto; contain-intrinsic-size: auto 44px; }
+    #pos-catalog-grid > div { contain: layout style; }
     /* Menyembunyikan spinner bawaan input number agar tampilan kontrol jumlah tetap rapi */
     .pos-qty-input::-webkit-outer-spin-button,
     .pos-qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1325,10 +1328,10 @@
             <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
               <div class="relative flex-1">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="pos-search" type="search" oninput="renderPosCatalog()" placeholder="Cari nama obat atau golongan..."
+                <input id="pos-search" type="search" oninput="onPosSearchInput()" placeholder="Cari nama obat atau golongan..."
                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:border-[#124E96] outline-none" />
               </div>
-              <select id="pos-category-filter" onchange="renderPosCatalog()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white outline-none">
+              <select id="pos-category-filter" onchange="posCatalogDisplayLimit=POS_CATALOG_PAGE_STEP; renderPosCatalog()" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium bg-white outline-none">
                 <option value="ALL">Semua Golongan</option>
                 <option value="Bebas">Obat Bebas</option>
                 <option value="Bebas Terbatas">Bebas Terbatas</option>
@@ -1658,10 +1661,10 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div class="relative">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="inv-search" type="search" oninput="renderInventoryTable()" placeholder="Cari nama obat, batch, supplier, pabrik..."
+                <input id="inv-search" type="search" oninput="onInventorySearchInput()" placeholder="Cari nama obat, batch, supplier, pabrik..."
                   class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
               </div>
-              <select id="inv-sort-filter" onchange="renderInventoryTable()" class="px-3 py-2.5 rounded-xl border border-[#D5E5F4] bg-[#F2F7FC]/60 text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]">
+              <select id="inv-sort-filter" onchange="invCurrentPage=1; renderInventoryTable()" class="px-3 py-2.5 rounded-xl border border-[#D5E5F4] bg-[#F2F7FC]/60 text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]">
                 <option value="DEFAULT">Urutkan: Default</option>
                 <option value="NAME_ASC">Nama Obat: A → Z</option>
                 <option value="NAME_DESC">Nama Obat: Z → A</option>
@@ -1680,7 +1683,7 @@
                 <option value="MIN_ASC">Perencanaan Stok: Terkecil → Terbesar</option>
                 <option value="MIN_DESC">Perencanaan Stok: Terbesar → Terkecil</option>
               </select>
-              <select id="inv-category-filter" onchange="renderInventoryTable()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
+              <select id="inv-category-filter" onchange="invCurrentPage=1; renderInventoryTable()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
                 <option value="ALL">Semua Golongan</option>
                 <option value="Bebas">Bebas</option>
                 <option value="Bebas Terbatas">Bebas Terbatas</option>
@@ -1692,7 +1695,7 @@
                 <option value="Suplemen/Vitamin">Suplemen/Vitamin</option>
                 <option value="Alat Kesehatan">Alat Kesehatan</option>
               </select>
-              <select id="inv-status-filter" onchange="renderInventoryTable()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
+              <select id="inv-status-filter" onchange="invCurrentPage=1; renderInventoryTable()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
                 <option value="ALL">Semua Status Stok</option>
                 <option value="SAFE">Stok Aman</option>
                 <option value="LOW">Stok Menipis</option>
@@ -1703,13 +1706,13 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
-              <select id="inv-supplier-filter" onchange="renderInventoryTable()" class="lg:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
+              <select id="inv-supplier-filter" onchange="invCurrentPage=1; renderInventoryTable()" class="lg:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
                 <option value="ALL">Semua Supplier (PBF)</option>
               </select>
-              <select id="inv-factory-filter" onchange="renderInventoryTable()" class="lg:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
+              <select id="inv-factory-filter" onchange="invCurrentPage=1; renderInventoryTable()" class="lg:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
                 <option value="ALL">Semua Pabrik</option>
               </select>
-              <select id="inv-unit-filter" onchange="renderInventoryTable()" class="lg:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
+              <select id="inv-unit-filter" onchange="invCurrentPage=1; renderInventoryTable()" class="lg:col-span-3 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
                 <option value="ALL">Semua Satuan</option>
               </select>
               <div class="lg:col-span-3 flex items-center justify-between sm:justify-end gap-2">
@@ -1750,6 +1753,7 @@
               <tbody id="inventory-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
             </table>
           </div>
+          <div id="inv-pagination-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 text-xs"></div>
         </div>
       </section>
 
@@ -1996,7 +2000,7 @@
             </div>
             <div class="relative w-full sm:max-w-md">
               <i data-lucide="search" class="w-4 h-4 text-[#124E96]/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="md-search-input" type="search" oninput="renderMasterDataTable()" placeholder="Cari nama barang, zat aktif, pabrik, kode, supplier (PBF), atau kategori..."
+              <input id="md-search-input" type="search" oninput="onMasterDataSearchInput()" placeholder="Cari nama barang, zat aktif, pabrik, kode, supplier (PBF), atau kategori..."
                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#D5E5F4] bg-[#F2F7FC]/60 focus:bg-white text-xs font-medium outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#7FD486]/40 transition-all" />
             </div>
           </div>
@@ -2024,6 +2028,7 @@
               <tbody id="master-data-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
             </table>
           </div>
+          <div id="md-pagination-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 text-xs"></div>
         </div>
       </section>
 
@@ -2174,12 +2179,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Cari Nama Obat</label>
-              <input id="proc-search" type="search" oninput="renderProcurementTable()" placeholder="Ketik nama obat..."
+              <input id="proc-search" type="search" oninput="onProcurementSearchInput()" placeholder="Ketik nama obat..."
                 class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Filter Status Kebutuhan</label>
-              <select id="proc-filter-mode" onchange="renderProcurementTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold outline-none focus:border-[#124E96]">
+              <select id="proc-filter-mode" onchange="procCurrentPage=1; renderProcurementTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold outline-none focus:border-[#124E96]">
                 <option value="NEEDED">Perlu Dipesan (Stok &le; Perencanaan)</option>
                 <option value="EMPTY">Hanya Stok Habis (0)</option>
                 <option value="ALL">Tampilkan Semua Obat</option>
@@ -2196,7 +2201,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Filter Supplier (PBF)</label>
-              <select id="proc-supplier-filter" onchange="renderProcurementTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
+              <select id="proc-supplier-filter" onchange="procCurrentPage=1; renderProcurementTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none focus:border-[#124E96]">
                 <option value="ALL">Semua Supplier (PBF)</option>
               </select>
             </div>
@@ -2222,6 +2227,7 @@
               <tbody id="procurement-tbody" class="divide-y divide-slate-200 text-xs"></tbody>
             </table>
           </div>
+          <div id="proc-pagination-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 text-xs"></div>
         </div>
       </section>
 
@@ -2341,7 +2347,32 @@
         </form>
 
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
-          <h3 class="text-sm font-extrabold text-slate-800">Daftar Surat Pesanan (SP) Terbit</h3>
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-extrabold text-slate-800">Daftar Surat Pesanan (SP) Terbit</h3>
+              <span id="po-history-count" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F2F7FC] text-[#124E96] border border-[#D5E5F4]">0 SP</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <input id="po-history-date-start" type="date" onchange="onPoHistoryFilterChange()" title="Tanggal Mulai SP"
+                  class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+                <span class="text-slate-400 font-semibold">s.d</span>
+                <input id="po-history-date-end" type="date" onchange="onPoHistoryFilterChange()" title="Tanggal Akhir SP"
+                  class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+              </div>
+              <input id="po-history-search" type="search" oninput="debounceRender('po-hist-search', renderPurchaseOrdersHistory, 180)"
+                placeholder="Cari No. SP, faktur, supplier..."
+                class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#124E96] min-w-[180px]" />
+              <button id="po-btn-today" type="button" onclick="resetPoHistoryFilter('today')" title="Tampilkan SP hari ini"
+                class="px-2.5 py-1.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] border border-[#124E96] text-white font-bold text-[11px] cursor-pointer transition-colors">
+                Hari Ini
+              </button>
+              <button id="po-btn-all" type="button" onclick="resetPoHistoryFilter('all')" title="Tampilkan semua tanggal"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-transparent text-slate-700 font-bold text-[11px] cursor-pointer transition-colors">
+                Semua
+              </button>
+            </div>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[820px]">
               <thead>
@@ -2463,7 +2494,32 @@
         </form>
 
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
-          <h3 class="text-sm font-extrabold text-slate-800">Riwayat Laporan Penerimaan Barang (LPB)</h3>
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-extrabold text-slate-800">Riwayat Laporan Penerimaan Barang (LPB)</h3>
+              <span id="lpb-history-count" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F2F7FC] text-[#124E96] border border-[#D5E5F4]">0 LPB</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <input id="lpb-history-date-start" type="date" onchange="onLpbHistoryFilterChange()" title="Tanggal Mulai Terima"
+                  class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+                <span class="text-slate-400 font-semibold">s.d</span>
+                <input id="lpb-history-date-end" type="date" onchange="onLpbHistoryFilterChange()" title="Tanggal Akhir Terima"
+                  class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+              </div>
+              <input id="lpb-history-search" type="search" oninput="debounceRender('lpb-hist-search', renderLpbHistoryTable, 180)"
+                placeholder="Cari No. LPB, faktur, SP, supplier..."
+                class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#124E96] min-w-[190px]" />
+              <button id="lpb-btn-today" type="button" onclick="resetLpbHistoryFilter('today')" title="Tampilkan LPB hari ini"
+                class="px-2.5 py-1.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] border border-[#124E96] text-white font-bold text-[11px] cursor-pointer transition-colors">
+                Hari Ini
+              </button>
+              <button id="lpb-btn-all" type="button" onclick="resetLpbHistoryFilter('all')" title="Tampilkan semua tanggal"
+                class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-transparent text-slate-700 font-bold text-[11px] cursor-pointer transition-colors">
+                Semua
+              </button>
+            </div>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[780px]">
               <thead>
@@ -2617,13 +2673,24 @@
         </form>
 
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <h3 class="text-sm font-extrabold text-slate-800">Riwayat Retur Barang</h3>
-            <select id="ret-filter-type" onchange="renderReturnsTable()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold self-start">
-              <option value="ALL">Semua Jenis Retur</option>
-              <option value="PBF">Retur ke PBF</option>
-              <option value="SALE">Retur Penjualan</option>
-            </select>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <input id="ret-date-start" type="date" onchange="onRetFilterChange()" title="Tanggal Mulai Retur"
+                  class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+                <span class="text-slate-400 font-semibold">s.d</span>
+                <input id="ret-date-end" type="date" onchange="onRetFilterChange()" title="Tanggal Akhir Retur"
+                  class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+              </div>
+              <select id="ret-filter-type" onchange="renderReturnsTable()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                <option value="ALL">Semua Jenis Retur</option>
+                <option value="PBF">Retur ke PBF</option>
+                <option value="SALE">Retur Penjualan</option>
+              </select>
+              <button id="ret-btn-today" type="button" onclick="resetRetFilter('today')" class="px-2.5 py-1.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] border border-[#124E96] text-white font-bold text-[11px] cursor-pointer transition-colors">Hari Ini</button>
+              <button id="ret-btn-all" type="button" onclick="resetRetFilter('all')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-transparent text-slate-700 font-bold text-[11px] cursor-pointer transition-colors">Semua</button>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[920px]">
@@ -2682,15 +2749,26 @@
         </div>
 
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <input id="ap-search" type="text" oninput="renderPayablesTable()" placeholder="Cari No. Faktur atau nama PBF..."
-              class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
-            <select id="ap-status-filter" onchange="renderPayablesTable()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold self-start">
-              <option value="ALL">Semua Status Faktur</option>
-              <option value="UNPAID">Belum Lunas / Jatuh Tempo</option>
-              <option value="OVERDUE">Lewat Jatuh Tempo</option>
-              <option value="PAID">Lunas</option>
-            </select>
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <input id="ap-search" type="text" oninput="debounceRender('ap-search', renderPayablesTable, 180)" placeholder="Cari No. Faktur atau nama PBF..."
+              class="w-full lg:w-72 px-3.5 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <input id="ap-date-start" type="date" onchange="onApFilterChange()" title="Tanggal Mulai Faktur"
+                  class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+                <span class="text-slate-400 font-semibold">s.d</span>
+                <input id="ap-date-end" type="date" onchange="onApFilterChange()" title="Tanggal Akhir Faktur"
+                  class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+              </div>
+              <select id="ap-status-filter" onchange="renderPayablesTable()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold">
+                <option value="ALL">Semua Status Faktur</option>
+                <option value="UNPAID">Belum Lunas / Jatuh Tempo</option>
+                <option value="OVERDUE">Lewat Jatuh Tempo</option>
+                <option value="PAID">Lunas</option>
+              </select>
+              <button id="ap-btn-today" type="button" onclick="resetApFilter('today')" class="px-2.5 py-1.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] border border-[#124E96] text-white font-bold text-[11px] cursor-pointer transition-colors">Hari Ini</button>
+              <button id="ap-btn-all" type="button" onclick="resetApFilter('all')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-transparent text-slate-700 font-bold text-[11px] cursor-pointer transition-colors">Semua</button>
+            </div>
           </div>
 
           <div class="overflow-x-auto">
@@ -2831,24 +2909,44 @@
         </form>
 
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] shadow-2xs space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900">Daftar Pinjam Meminjam Antar Apotek</h3>
-              <p class="text-[11px] text-slate-500">Kelola pengembalian obat/barang atau hapus catatan yang belum diproses</p>
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Daftar Pinjam Meminjam Antar Apotek</h3>
+                <p class="text-[11px] text-slate-500">Kelola pengembalian obat/barang atau hapus catatan yang belum diproses</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+                <button id="loan-btn-today" type="button" onclick="resetLoanFilter('today')" class="px-3 py-1.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] border border-[#124E96] text-white font-bold text-xs cursor-pointer transition-colors">Hari Ini</button>
+                <button id="loan-btn-all" type="button" onclick="resetLoanFilter('all')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-transparent text-slate-700 font-bold text-xs cursor-pointer transition-colors">Semua</button>
+              </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <input id="loan-search" type="text" oninput="renderPharmacyLoansTable()" placeholder="Cari apotek mitra, obat, atau no. dokumen..."
-                class="px-3 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#124E96] min-w-[210px]" />
-              <select id="loan-filter-type" onchange="renderPharmacyLoansTable()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]">
-                <option value="ALL">Semua Jenis</option>
-                <option value="MEMINJAM">Meminjam dari Apotek Lain</option>
-                <option value="MEMINJAMKAN">Meminjamkan ke Apotek Lain</option>
-              </select>
-              <select id="loan-filter-status" onchange="renderPharmacyLoansTable()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]">
-                <option value="ALL">Semua Status</option>
-                <option value="BELUM">Belum Dikembalikan</option>
-                <option value="SELESAI">Sudah Dikembalikan</option>
-              </select>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center text-xs">
+              <div class="sm:col-span-2 lg:col-span-4 flex items-center gap-1.5">
+                <input id="loan-date-start" type="date" onchange="onLoanFilterChange()" title="Tanggal Mulai Pinjam"
+                  class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+                <span class="text-slate-400 font-semibold shrink-0">s.d</span>
+                <input id="loan-date-end" type="date" onchange="onLoanFilterChange()" title="Tanggal Akhir Pinjam"
+                  class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-4">
+                <input id="loan-search" type="text" oninput="debounceRender('loan-search', renderPharmacyLoansTable, 180)" placeholder="Cari apotek mitra, obat, atau no. dokumen..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#124E96]" />
+              </div>
+              <div class="lg:col-span-2">
+                <select id="loan-filter-type" onchange="renderPharmacyLoansTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]">
+                  <option value="ALL">Semua Jenis</option>
+                  <option value="MEMINJAM">Meminjam dari Apotek Lain</option>
+                  <option value="MEMINJAMKAN">Meminjamkan ke Apotek Lain</option>
+                </select>
+              </div>
+              <div class="lg:col-span-2">
+                <select id="loan-filter-status" onchange="renderPharmacyLoansTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]">
+                  <option value="ALL">Semua Status</option>
+                  <option value="BELUM">Belum Dikembalikan</option>
+                  <option value="SELESAI">Sudah Dikembalikan</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -2935,14 +3033,14 @@
                   <input id="opname-search-input" type="search" autocomplete="off"
                     placeholder="Cari nama barang atau batch (kosongkan untuk semua)..."
                     onfocus="renderOpnameProductDropdown()"
-                    oninput="renderOpnameProductDropdown(); renderOpnameTable();"
+                    oninput="onOpnameSearchInput()"
                     onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('opname-product-dropdown')?.classList.add('hidden'); renderOpnameTable();}"
                     class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs font-medium outline-none focus:border-[#124E96]" />
                 </div>
                 <div id="opname-product-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-[#D5E5F4] rounded-xl shadow-xl max-h-60 overflow-y-auto custom-scroll z-30 divide-y divide-slate-100"></div>
               </div>
 
-              <select id="opname-sort-filter" onchange="renderOpnameTable()"
+              <select id="opname-sort-filter" onchange="opnameCurrentPage=1; renderOpnameTable()"
                 class="px-3 py-2.5 rounded-xl border border-[#D5E5F4] bg-[#F2F7FC]/60 text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]">
                 <option value="DEFAULT">Urutkan: Default</option>
                 <option value="NAME_ASC">Nama Obat: A → Z</option>
@@ -3008,6 +3106,7 @@
               <tbody id="opname-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
             </table>
           </div>
+          <div id="opname-pagination-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 text-xs"></div>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
             <p class="text-[11px] text-slate-500">Pastikan seluruh stok fisik sudah sesuai sebelum menyimpan hasil stok opname.</p>
@@ -3285,6 +3384,7 @@
               <tbody id="stockcard-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
             </table>
           </div>
+          <div id="sc-pagination-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 text-xs"></div>
         </div>
       </section>
 
@@ -3349,7 +3449,7 @@
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Cari Nama Obat / Invoice / Pasien</label>
               <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="so-search" type="search" oninput="renderStockOutView()" placeholder="Ketik nama obat, No. Invoice, batch, atau pasien..."
+                <input id="so-search" type="search" oninput="onStockOutSearchInput()" placeholder="Ketik nama obat, No. Invoice, batch, atau pasien..."
                   class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-[#124E96]" />
               </div>
             </div>
@@ -3398,6 +3498,7 @@
               <tbody id="so-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
             </table>
           </div>
+          <div id="so-pagination-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 text-xs"></div>
         </div>
       </section>
 
@@ -3751,9 +3852,13 @@
                 <option value="Transport / Kurir">Transport / Kurir</option>
                 <option value="Lain-lain">Lain-lain</option>
               </select>
-              <button type="button" onclick="resetOperatingExpensesFilters()"
-                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
-                Reset
+              <button id="opex-btn-today" type="button" onclick="resetOperatingExpensesFilters('today')"
+                class="px-2.5 py-2 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] border border-[#124E96] text-white font-bold text-[11px] cursor-pointer transition-colors">
+                Hari Ini
+              </button>
+              <button id="opex-btn-all" type="button" onclick="resetOperatingExpensesFilters('all')"
+                class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-transparent text-slate-700 font-bold text-[11px] cursor-pointer transition-colors">
+                Semua
               </button>
             </div>
           </div>
@@ -4566,7 +4671,7 @@
             <div class="flex flex-wrap items-center gap-2 text-xs w-full sm:w-auto">
               <div class="relative w-full sm:w-64">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="mp-search-input" type="search" oninput="renderMarginProductTable()" placeholder="Cari nama produk..."
+                <input id="mp-search-input" type="search" oninput="onMarginProductSearchInput()" placeholder="Cari nama produk..."
                   class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-[#124E96]" />
               </div>
             </div>
@@ -4591,6 +4696,7 @@
               <tbody id="mp-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
             </table>
           </div>
+          <div id="mp-pagination-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1 text-xs"></div>
         </div>
       </section>
 <!-- ==================== TAB 13: EKSPOR & IMPOR DATA ==================== -->
@@ -4606,7 +4712,7 @@
             </p>
           </div>
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E6F4EA] text-[#15803D] text-xs font-bold shrink-0 self-start sm:self-auto">
-            <i data-lucide="database" class="w-3.5 h-3.5"></i> 16 Modul Database Terhubung
+            <i data-lucide="database" class="w-3.5 h-3.5"></i> 15 Modul Database Terhubung
           </span>
         </div>
 
@@ -4615,7 +4721,7 @@
           <div class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-4 flex flex-col justify-between">
             <div class="space-y-3">
               <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-[#E6F4EA] text-[#3F9B46] flex items-center justify-center shrink-0">
+                <div class="w-11 h-11 rounded-2xl bg-[#F2F7FC] text-[#124E96] flex items-center justify-center shrink-0">
                   <i data-lucide="download" class="w-5 h-5"></i>
                 </div>
                 <div>
@@ -4664,11 +4770,28 @@
                 <div id="excel-import-preview" class="hidden p-3.5 rounded-2xl bg-[#F2F7FC] border border-[#D5E5F4] text-xs space-y-2"></div>
               </div>
 
-              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 space-y-1">
-                <p class="font-bold flex items-center gap-1.5">
-                  <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i> Tips Keamanan Data:
+              <div class="p-3 rounded-2xl bg-[#E6F4EA]/70 border border-[#7FD486]/60 text-[11px] text-[#0D2E54] space-y-1">
+                <p class="font-bold flex items-center gap-1.5 text-[#15803D]">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i> Perlindungan Backup Otomatis Aktif:
                 </p>
-                <p>Disarankan klik <strong>Unduh Backup Lengkap</strong> terlebih dahulu sebelum melakukan impor dengan mode <em>Timpa Data Lama</em>.</p>
+                <p>Setiap kali Anda menekan <strong>Proses Impor Data Excel</strong>, sistem <strong>otomatis mencadangkan data sebelumnya</strong> &amp; mengunduh file backup otomatis. Akun Pengguna &amp; Hak Akses juga dikunci agar akun Admin/Developer tidak pernah hilang.</p>
+              </div>
+
+              <div id="excel-auto-backup-restore-box" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="font-extrabold text-amber-900">Backup Otomatis Sebelum Impor Tersedia</p>
+                    <p id="excel-auto-backup-meta" class="text-[11px] text-amber-800 mt-0.5">-</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="restoreAutoBackupBeforeImport()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] cursor-pointer">
+                    ↩ Kembalikan Data Sebelum Impor
+                  </button>
+                  <button type="button" onclick="downloadAutoBackupSnapshotAsExcel()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-[11px] cursor-pointer">
+                    Unduh Backup Sebelumnya (.xlsx)
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -4701,12 +4824,12 @@
           <div class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-[#E6F4EA] text-[#3F9B46] flex items-center justify-center shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-[#F2F7FC] text-[#124E96] flex items-center justify-center shrink-0">
                   <i data-lucide="file-plus-2" class="w-4 h-4"></i>
                 </div>
                 <div>
                   <h3 class="text-sm font-extrabold text-[#0D2E54]">4. Unduh Seluruh Template Default Excel</h3>
-                  <p class="text-[11px] text-slate-500">Pilih template modul di bawah atau unduh semua 16 template default sekaligus, lalu impor dengan mode <strong>Gabung</strong></p>
+                  <p class="text-[11px] text-slate-500">Pilih template modul di bawah atau unduh semua 15 template default sekaligus, lalu impor dengan mode <strong>Gabung</strong></p>
                 </div>
               </div>
               <button type="button" onclick="downloadAllDefaultExcelTemplates()" class="px-3.5 py-2 rounded-xl bg-[#3F9B46] hover:bg-[#2E7D32] text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition-colors">
@@ -4756,9 +4879,7 @@
               <button type="button" onclick="downloadExcelTemplate('Tutup_Kasir_Shift')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Manajemen Shift</span>
               </button>
-              <button type="button" onclick="downloadExcelTemplate('Pengguna_Akses')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Pengguna &amp; Akses</span>
-              </button>
+
               <button type="button" onclick="downloadExcelTemplate('Pengaturan_Apotek')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Pengaturan Apotek</span>
               </button>
@@ -5904,6 +6025,386 @@
     let users = loadState(STORAGE_KEYS.USERS, getDefaultUsers());
     let inventory = loadState(STORAGE_KEYS.INVENTORY, getDefaultInventory());
     let masterItems = loadState(STORAGE_KEYS.MASTER_ITEMS, getDefaultMasterItems());
+
+    // ==================== OPTIMASI PERFORMA (INDEX MAP, DEBOUNCE & PAGINATION) ====================
+    const _medikaDebounceTimers = {};
+    function debounceRender(key, fn, delay = 180) {
+      clearTimeout(_medikaDebounceTimers[key]);
+      _medikaDebounceTimers[key] = setTimeout(() => { fn(); }, delay);
+    }
+
+    const POS_CATALOG_PAGE_STEP = 60;
+    let posCatalogDisplayLimit = POS_CATALOG_PAGE_STEP;
+    let invCurrentPage = 1;
+    let invPageSize = 50;
+    let mdCurrentPage = 1;
+    let mdPageSize = 50;
+    let opnameCurrentPage = 1;
+    let opnamePageSize = 50;
+    let mpCurrentPage = 1;
+    let mpPageSize = 50;
+    let procCurrentPage = 1;
+    let procPageSize = 50;
+    let scCurrentPage = 1;
+    let scPageSize = 50;
+    let soCurrentPage = 1;
+    let soPageSize = 50;
+
+    function setStockCardPage(page) {
+      scCurrentPage = Math.max(1, Number(page) || 1);
+      renderStockCardView();
+    }
+    function setStockCardPageSize(sizeVal) {
+      scPageSize = sizeVal === 'ALL' ? 999999 : Math.max(10, Number(sizeVal) || 50);
+      scCurrentPage = 1;
+      renderStockCardView();
+    }
+    function onStockOutSearchInput() {
+      soCurrentPage = 1;
+      debounceRender('so-search', renderStockOutView, 180);
+    }
+    function setStockOutPage(page) {
+      soCurrentPage = Math.max(1, Number(page) || 1);
+      renderStockOutView();
+    }
+    function setStockOutPageSize(sizeVal) {
+      soPageSize = sizeVal === 'ALL' ? 999999 : Math.max(10, Number(sizeVal) || 50);
+      soCurrentPage = 1;
+      renderStockOutView();
+    }
+
+
+    function syncDateQuickButtons(startId, endId, todayBtnId, allBtnId) {
+      const sVal = (document.getElementById(startId)?.value || '').trim();
+      const eVal = (document.getElementById(endId)?.value || '').trim();
+      const todayBtn = document.getElementById(todayBtnId);
+      const allBtn = document.getElementById(allBtnId);
+      if (!todayBtn || !allBtn) return;
+
+      const today = getTodayLocalIsoDate();
+      const isToday = (sVal === today && eVal === today);
+      const isAll = (!sVal && !eVal);
+
+      const activeClasses = ['bg-[#124E96]', 'hover:bg-[#0D2E54]', 'text-white', 'border-[#124E96]', 'shadow-2xs'];
+      const inactiveClasses = ['bg-slate-100', 'hover:bg-slate-200', 'text-slate-700', 'border-transparent'];
+
+      const applyState = (btn, active) => {
+        activeClasses.forEach(c => btn.classList.toggle(c, active));
+        inactiveClasses.forEach(c => btn.classList.toggle(c, !active));
+      };
+
+      applyState(todayBtn, isToday);
+      applyState(allBtn, isAll);
+    }
+
+    let _retDateInitialized = false;
+    function ensureRetDefaultDate() {
+      const sEl = document.getElementById('ret-date-start');
+      const eEl = document.getElementById('ret-date-end');
+      if (!_retDateInitialized && sEl && eEl) {
+        const today = getTodayLocalIsoDate();
+        sEl.value = today;
+        eEl.value = today;
+        _retDateInitialized = true;
+      }
+    }
+    function onRetFilterChange() { _retDateInitialized = true; renderReturnsTable(); }
+    function resetRetFilter(mode = 'today') {
+      const sEl = document.getElementById('ret-date-start');
+      const eEl = document.getElementById('ret-date-end');
+      const tEl = document.getElementById('ret-filter-type');
+      _retDateInitialized = true;
+      if (mode === 'all') { if (sEl) sEl.value = ''; if (eEl) eEl.value = ''; }
+      else { const today = getTodayLocalIsoDate(); if (sEl) sEl.value = today; if (eEl) eEl.value = today; }
+      if (tEl) tEl.value = 'ALL';
+      renderReturnsTable();
+    }
+
+    let _apDateInitialized = false;
+    function ensureApDefaultDate() {
+      const sEl = document.getElementById('ap-date-start');
+      const eEl = document.getElementById('ap-date-end');
+      if (!_apDateInitialized && sEl && eEl) {
+        const today = getTodayLocalIsoDate();
+        sEl.value = today;
+        eEl.value = today;
+        _apDateInitialized = true;
+      }
+    }
+    function onApFilterChange() { _apDateInitialized = true; renderPayablesTable(); }
+    function resetApFilter(mode = 'today') {
+      const sEl = document.getElementById('ap-date-start');
+      const eEl = document.getElementById('ap-date-end');
+      const qEl = document.getElementById('ap-search');
+      const stEl = document.getElementById('ap-status-filter');
+      _apDateInitialized = true;
+      if (mode === 'all') { if (sEl) sEl.value = ''; if (eEl) eEl.value = ''; }
+      else { const today = getTodayLocalIsoDate(); if (sEl) sEl.value = today; if (eEl) eEl.value = today; }
+      if (qEl) qEl.value = '';
+      if (stEl) stEl.value = 'ALL';
+      renderPayablesTable();
+    }
+
+    let _loanDateInitialized = false;
+    function ensureLoanDefaultDate() {
+      const sEl = document.getElementById('loan-date-start');
+      const eEl = document.getElementById('loan-date-end');
+      if (!_loanDateInitialized && sEl && eEl) {
+        const today = getTodayLocalIsoDate();
+        sEl.value = today;
+        eEl.value = today;
+        _loanDateInitialized = true;
+      }
+    }
+    function onLoanFilterChange() { _loanDateInitialized = true; renderPharmacyLoansTable(); }
+    function resetLoanFilter(mode = 'today') {
+      const sEl = document.getElementById('loan-date-start');
+      const eEl = document.getElementById('loan-date-end');
+      const qEl = document.getElementById('loan-search');
+      const tEl = document.getElementById('loan-filter-type');
+      const stEl = document.getElementById('loan-filter-status');
+      _loanDateInitialized = true;
+      if (mode === 'all') { if (sEl) sEl.value = ''; if (eEl) eEl.value = ''; }
+      else { const today = getTodayLocalIsoDate(); if (sEl) sEl.value = today; if (eEl) eEl.value = today; }
+      if (qEl) qEl.value = '';
+      if (tEl) tEl.value = 'ALL';
+      if (stEl) stEl.value = 'ALL';
+      renderPharmacyLoansTable();
+    }
+
+    function onProcurementSearchInput() {
+      procCurrentPage = 1;
+      debounceRender('proc-search', renderProcurementTable, 180);
+    }
+
+    function setProcurementPage(page) {
+      procCurrentPage = Math.max(1, Number(page) || 1);
+      renderProcurementTable();
+      const tblWrap = document.getElementById('procurement-tbody')?.closest('.overflow-x-auto');
+      if (tblWrap) tblWrap.scrollTop = 0;
+    }
+
+    function setProcurementPageSize(sizeVal) {
+      procPageSize = sizeVal === 'ALL' ? 999999 : Math.max(10, Number(sizeVal) || 50);
+      procCurrentPage = 1;
+      renderProcurementTable();
+    }
+
+    function onOpnameSearchInput() {
+      opnameCurrentPage = 1;
+      debounceRender('opname-search', () => {
+        renderOpnameProductDropdown();
+        renderOpnameTable();
+      }, 180);
+    }
+
+    function setOpnamePage(page) {
+      opnameCurrentPage = Math.max(1, Number(page) || 1);
+      renderOpnameTable();
+    }
+
+    function setOpnamePageSize(sizeVal) {
+      opnamePageSize = sizeVal === 'ALL' ? 999999 : Math.max(10, Number(sizeVal) || 50);
+      opnameCurrentPage = 1;
+      renderOpnameTable();
+    }
+
+    function onMarginProductSearchInput() {
+      mpCurrentPage = 1;
+      debounceRender('mp-search', renderMarginProductTable, 180);
+    }
+
+    function setMarginProductPage(page) {
+      mpCurrentPage = Math.max(1, Number(page) || 1);
+      renderMarginProductTable();
+    }
+
+    function setMarginProductPageSize(sizeVal) {
+      mpPageSize = sizeVal === 'ALL' ? 999999 : Math.max(10, Number(sizeVal) || 50);
+      mpCurrentPage = 1;
+      renderMarginProductTable();
+    }
+
+    let _aggStockCache = { invRef: null, sig: '', byMasterId: new Map(), byName: new Map(), todayMs: 0, todayKey: '' };
+    function getAggregatedStockCache() {
+      const mLookup = getMasterItemLookup();
+      const inv = (typeof inventory !== 'undefined' && Array.isArray(inventory)) ? inventory : [];
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+      let stockChecksum = 0;
+      for (let i = 0; i < inv.length; i++) {
+        stockChecksum += Number(inv[i]?.stock || 0) + Number(inv[i]?.minStock || 0) * 0.001;
+      }
+      const sig = `${inv.length}|${stockChecksum}|${mLookup.sig}|${todayKey}`;
+      if (_aggStockCache.invRef === inv && _aggStockCache.sig === sig) {
+        return _aggStockCache;
+      }
+
+      const byMasterId = new Map();
+      const byName = new Map();
+      for (let i = 0; i < inv.length; i++) {
+        const item = inv[i];
+        if (!item) continue;
+        const nm = String(item.name || '').trim().toLowerCase();
+        const master = findLinkedMasterItem(item);
+        const stVal = Math.max(0, Number(item.stock || 0));
+        const minVal = Math.max(0, Number(item.minStock || 0));
+
+        const updateBucket = (map, k) => {
+          if (!k) return;
+          let b = map.get(k);
+          if (!b) {
+            b = { totalStock: 0, batchMinStock: 0, batchCount: 0, master: master || null };
+            map.set(k, b);
+          }
+          b.totalStock += stVal;
+          if (minVal > b.batchMinStock) b.batchMinStock = minVal;
+          b.batchCount += 1;
+          if (!b.master && master) b.master = master;
+        };
+
+        if (master && master.id) updateBucket(byMasterId, master.id);
+        if (item.masterId && (!master || item.masterId !== master.id)) updateBucket(byMasterId, item.masterId);
+        if (nm) updateBucket(byName, nm);
+      }
+
+      now.setHours(0, 0, 0, 0);
+      _aggStockCache = { invRef: inv, sig, byMasterId, byName, todayMs: now.getTime(), todayKey };
+      return _aggStockCache;
+    }
+    let _invColFiltersSig = '';
+
+    const _SVG_PENCIL_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>';
+    const _SVG_TRASH_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
+
+    let _masterLookupCache = { ref: null, len: -1, sig: '', byId: new Map(), byName: new Map() };
+    function getMasterItemLookup() {
+      const list = (typeof masterItems !== 'undefined' && Array.isArray(masterItems)) ? masterItems : [];
+      const len = list.length;
+      const first = len > 0 ? list[0] : null;
+      const last = len > 0 ? list[len - 1] : null;
+      const sig = `${len}|${first?.id || ''}|${first?.name || ''}|${first?.largestUnit || ''}|${first?.mediumUnit || ''}|${first?.smallestUnit || ''}|${first?.conversion || ''}|${last?.id || ''}|${last?.name || ''}|${last?.manufacturer || ''}|${last?.factory || ''}`;
+      if (_masterLookupCache.ref === list && _masterLookupCache.len === len && _masterLookupCache.sig === sig) {
+        return _masterLookupCache;
+      }
+      const byId = new Map();
+      const byName = new Map();
+      for (let i = 0; i < len; i++) {
+        const x = list[i];
+        if (!x) continue;
+        if (x.id) byId.set(x.id, x);
+        const nm = String(x.name || '').trim().toLowerCase();
+        if (nm && !byName.has(nm)) byName.set(nm, x);
+      }
+      _masterLookupCache = { ref: list, len, sig, byId, byName };
+      return _masterLookupCache;
+    }
+
+    function invalidateMasterLookupCache() {
+      _masterLookupCache.sig = '';
+      _invColFiltersSig = '';
+    }
+
+    function findLinkedMasterItem(med) {
+      if (!med) return null;
+      const lookup = getMasterItemLookup();
+      if (med.masterId && lookup.byId.has(med.masterId)) {
+        return lookup.byId.get(med.masterId);
+      }
+      const nm = String(med.name || '').trim().toLowerCase();
+      return nm ? (lookup.byName.get(nm) || null) : null;
+    }
+
+    function onPosSearchInput() {
+      posCatalogDisplayLimit = POS_CATALOG_PAGE_STEP;
+      debounceRender('pos-search', renderPosCatalog, 180);
+    }
+
+    function loadMorePosCatalog(showAll = false) {
+      if (showAll) {
+        posCatalogDisplayLimit = Math.max(inventory.length, POS_CATALOG_PAGE_STEP);
+      } else {
+        posCatalogDisplayLimit += POS_CATALOG_PAGE_STEP;
+      }
+      renderPosCatalog();
+    }
+
+    function onInventorySearchInput() {
+      invCurrentPage = 1;
+      debounceRender('inv-search', renderInventoryTable, 180);
+    }
+
+    function setInventoryPage(page) {
+      invCurrentPage = Math.max(1, Number(page) || 1);
+      renderInventoryTable();
+      const tblWrap = document.getElementById('inventory-tbody')?.closest('.overflow-y-auto');
+      if (tblWrap) tblWrap.scrollTop = 0;
+    }
+
+    function setInventoryPageSize(sizeVal) {
+      invPageSize = sizeVal === 'ALL' ? 999999 : Math.max(10, Number(sizeVal) || 50);
+      invCurrentPage = 1;
+      renderInventoryTable();
+    }
+
+    function onMasterDataSearchInput() {
+      mdCurrentPage = 1;
+      debounceRender('md-search', renderMasterDataTable, 180);
+    }
+
+    function setMasterDataPage(page) {
+      mdCurrentPage = Math.max(1, Number(page) || 1);
+      renderMasterDataTable();
+      const tblWrap = document.getElementById('master-data-tbody')?.closest('.overflow-y-auto');
+      if (tblWrap) tblWrap.scrollTop = 0;
+    }
+
+    function setMasterDataPageSize(sizeVal) {
+      mdPageSize = sizeVal === 'ALL' ? 999999 : Math.max(10, Number(sizeVal) || 50);
+      mdCurrentPage = 1;
+      renderMasterDataTable();
+    }
+
+    function renderTablePaginationBar(barId, totalItems, currentPage, pageSize, onPageFnName, onSizeFnName, unitWord = 'item') {
+      const bar = document.getElementById(barId);
+      if (!bar) return;
+      if (totalItems === 0) {
+        bar.innerHTML = '';
+        return;
+      }
+      const isAll = pageSize >= 999999;
+      const totalPages = isAll ? 1 : Math.max(1, Math.ceil(totalItems / pageSize));
+      const safePage = Math.min(Math.max(1, currentPage), totalPages);
+      const startIdx = isAll ? 0 : (safePage - 1) * pageSize;
+      const endIdx = isAll ? totalItems : Math.min(totalItems, startIdx + pageSize);
+
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+          <span>Menampilkan <strong class="text-[#124E96]">${startIdx + 1}–${endIdx}</strong> dari <strong class="text-slate-900">${totalItems}</strong> ${unitWord}</span>
+          <span class="text-slate-300">|</span>
+          <label class="inline-flex items-center gap-1.5 font-semibold text-slate-600">
+            <span>Tampil:</span>
+            <select onchange="${onSizeFnName}(this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-[#124E96] outline-none focus:border-[#124E96]">
+              <option value="50" ${pageSize === 50 ? 'selected' : ''}>50 / hal</option>
+              <option value="100" ${pageSize === 100 ? 'selected' : ''}>100 / hal</option>
+              <option value="250" ${pageSize === 250 ? 'selected' : ''}>250 / hal</option>
+              <option value="ALL" ${isAll ? 'selected' : ''}>Semua</option>
+            </select>
+          </label>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="${onPageFnName}(1)" ${safePage <= 1 ? 'disabled' : ''}
+            class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#F2F7FC] text-[#124E96] font-bold text-[11px] disabled:opacity-40 disabled:cursor-not-allowed">« Awal</button>
+          <button type="button" onclick="${onPageFnName}(${safePage - 1})" ${safePage <= 1 ? 'disabled' : ''}
+            class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#F2F7FC] text-[#124E96] font-bold text-[11px] disabled:opacity-40 disabled:cursor-not-allowed">‹ Prev</button>
+          <span class="px-2.5 py-1.5 rounded-lg bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] font-extrabold text-[11px] whitespace-nowrap">Hal ${safePage} / ${totalPages}</span>
+          <button type="button" onclick="${onPageFnName}(${safePage + 1})" ${safePage >= totalPages ? 'disabled' : ''}
+            class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#F2F7FC] text-[#124E96] font-bold text-[11px] disabled:opacity-40 disabled:cursor-not-allowed">Next ›</button>
+          <button type="button" onclick="${onPageFnName}(${totalPages})" ${safePage >= totalPages ? 'disabled' : ''}
+            class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#F2F7FC] text-[#124E96] font-bold text-[11px] disabled:opacity-40 disabled:cursor-not-allowed">Akhir »</button>
+        </div>
+      `;
+    }
     let purchaseOrders = loadState(STORAGE_KEYS.ORDERS, []);
     let goodsReceipts = loadState(STORAGE_KEYS.RECEIPTS, []);
     let transactions = loadState(STORAGE_KEYS.TRANSACTIONS, []);
@@ -7153,30 +7654,27 @@
     }
 
     function getAggregatedItemStockInfo(med) {
+      const cache = getAggregatedStockCache();
       const key = (med.name || '').trim().toLowerCase();
-      const master = masterItems.find(m =>
-        (med.masterId && m.id === med.masterId) ||
-        (m.name || '').trim().toLowerCase() === key
-      );
-      const matchedBatches = inventory.filter(inv =>
-        (master && inv.masterId && inv.masterId === master.id) ||
-        (inv.name || '').trim().toLowerCase() === key
-      );
-      const totalStock = matchedBatches.reduce((sum, b) => sum + Math.max(0, Number(b.stock || 0)), 0);
-      const batchMinStock = matchedBatches.length > 0
-        ? Math.max(...matchedBatches.map(b => Math.max(0, Number(b.minStock || 0))))
-        : Math.max(0, Number(med.minStock || 0));
+      const master = findLinkedMasterItem(med);
+      const bucket = (master && master.id && cache.byMasterId.get(master.id))
+        || (med.masterId && cache.byMasterId.get(med.masterId))
+        || (key && cache.byName.get(key))
+        || null;
+
+      const totalStock = bucket ? bucket.totalStock : Math.max(0, Number(med.stock || 0));
+      const batchMinStock = bucket ? bucket.batchMinStock : Math.max(0, Number(med.minStock || 0));
+      const batchCount = bucket ? bucket.batchCount : 1;
       const minStock = master && master.minStock !== undefined && master.minStock !== null && master.minStock !== ''
         ? Math.max(0, Number(master.minStock))
         : batchMinStock;
-      return { totalStock, minStock, batchCount: matchedBatches.length, master };
+      return { totalStock, minStock, batchCount, master };
     }
 
     function getMedicineStatus(med) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const exp = new Date(med.expiry);
-      const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+      const cache = getAggregatedStockCache();
+      const expMs = med.expiry ? Date.parse(med.expiry) : NaN;
+      const diffDays = Number.isNaN(expMs) ? 9999 : Math.ceil((expMs - cache.todayMs) / 86400000);
 
       if (diffDays <= 0) return { code: 'EXPIRED', label: 'Kedaluwarsa (ED)', cls: 'bg-rose-100 text-rose-800' };
       if (diffDays <= 90) return { code: 'NEAR_ED', label: `Mendekati ED (${diffDays} hr)`, cls: 'bg-orange-100 text-orange-800' };
@@ -7310,7 +7808,8 @@
       if (apPill) apPill.textContent = `${dueApItems.length} Tempo`;
 
       const listEl = document.getElementById('topbar-notif-list');
-      if (!listEl) return;
+      const popEl = document.getElementById('topbar-notif-popover');
+      if (!listEl || (popEl && popEl.classList.contains('hidden'))) return;
 
       if (edItems.length === 0 && lowItems.length === 0 && dueApItems.length === 0) {
         listEl.innerHTML = `<div class="py-8 px-4 text-center text-slate-400">Tidak ada peringatan ED, stok menipis, maupun hutang jatuh tempo.</div>`;
@@ -7560,7 +8059,10 @@ function renderDashboardCharts() {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      grid.innerHTML = filtered.map(m => {
+      const visibleList = filtered.slice(0, posCatalogDisplayLimit);
+      const remainingCount = Math.max(0, filtered.length - visibleList.length);
+
+      const cardsHtml = visibleList.map(m => {
         const outOfStock = Number(m.stock) <= 0;
         const key = (m.name || '').trim().toLowerCase();
         const isFefoPriority = !outOfStock && activeBatchCountByName[key] > 1 && earliestBatchIdByName[key] === m.id;
@@ -7636,6 +8138,22 @@ function renderDashboardCharts() {
           </div>
         `;
       }).join('');
+
+      const loadMoreHtml = remainingCount > 0
+        ? `<div class="col-span-full flex flex-col sm:flex-row items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#F2F7FC] border border-[#D5E5F4] text-xs">
+            <span class="text-slate-600 font-medium">Menampilkan <strong class="text-[#124E96]">${visibleList.length}</strong> dari <strong class="text-slate-900">${filtered.length}</strong> obat</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="loadMorePosCatalog(false)" class="px-3.5 py-1.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white font-bold text-[11px] transition-colors">
+                + Muat ${Math.min(POS_CATALOG_PAGE_STEP, remainingCount)} Obat Lagi
+              </button>
+              <button type="button" onclick="loadMorePosCatalog(true)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#E6F4EA] border border-[#D5E5F4] text-[#124E96] font-bold text-[11px] transition-colors">
+                Tampilkan Semua (${filtered.length})
+              </button>
+            </div>
+          </div>`
+        : '';
+
+      grid.innerHTML = cardsHtml + loadMoreHtml;
     }
 
     function isPosSpecialPriceMode() {
@@ -7833,9 +8351,7 @@ function renderDashboardCharts() {
     }
 
     function getPosUnitButtonsForMed(med) {
-      const md = (typeof masterItems !== 'undefined' ? masterItems : []).find(
-        x => (med.masterId && x.id === med.masterId) || (x.name || '').trim().toLowerCase() === (med.name || '').trim().toLowerCase()
-      );
+      const md = findLinkedMasterItem(med);
       const conv = Math.max(1, Number(md?.conversion || 1));
       const normUnit = (s) => String(s || '').replace(/\s+/g, ' ').trim();
       const smallUnit = normUnit(med.unit || md?.smallestUnit || 'Pcs');
@@ -8446,12 +8962,16 @@ function renderDashboardCharts() {
       const supSel = document.getElementById('inv-supplier-filter');
       const facSel = document.getElementById('inv-factory-filter');
       const unitSel = document.getElementById('inv-unit-filter');
+      const mLookup = getMasterItemLookup();
+      const sig = `${inventory.length}|${inventory[0]?.id || ''}|${inventory[inventory.length - 1]?.id || ''}|${mLookup.sig}`;
+      if (_invColFiltersSig === sig && supSel && supSel.options.length > 1) return;
+      _invColFiltersSig = sig;
       const supSet = new Set();
       const facSet = new Set();
       const unitSet = new Set();
 
       inventory.forEach(m => {
-        const linkedMaster = masterItems.find(x => (m.masterId && x.id === m.masterId) || (x.name || '').toLowerCase() === (m.name || '').toLowerCase());
+        const linkedMaster = findLinkedMasterItem(m);
         const sup = ((m.supplier || '').trim() || (linkedMaster?.manufacturer || '').trim());
         const fac = ((m.factory || '').trim() || (linkedMaster?.factory || '').trim());
         const unit = (m.unit || '').trim();
@@ -8483,6 +9003,7 @@ function renderDashboardCharts() {
       setVal('inv-supplier-filter', 'ALL');
       setVal('inv-factory-filter', 'ALL');
       setVal('inv-unit-filter', 'ALL');
+      invCurrentPage = 1;
       renderInventoryTable();
     }
 
@@ -8500,7 +9021,7 @@ function renderDashboardCharts() {
 
       const filtered = inventory.filter(m => {
         const st = getMedicineStatus(m).code;
-        const linkedMaster = masterItems.find(x => (m.masterId && x.id === m.masterId) || (x.name || '').toLowerCase() === (m.name || '').toLowerCase());
+        const linkedMaster = findLinkedMasterItem(m);
         const supRaw = (m.supplier || '').trim() || (linkedMaster?.manufacturer || '').trim();
         const facRaw = (m.factory || '').trim() || (linkedMaster?.factory || '').trim();
         const unitRaw = (m.unit || '').trim();
@@ -8569,15 +9090,19 @@ function renderDashboardCharts() {
 
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="19" class="py-8 text-center text-slate-400">Tidak ada data obat yang sesuai filter.</td></tr>`;
+        renderTablePaginationBar('inv-pagination-bar', 0, 1, invPageSize, 'setInventoryPage', 'setInventoryPageSize', 'item');
         return;
       }
 
-      tbody.innerHTML = filtered.map((m, idx) => {
+      const invTotalPages = invPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(filtered.length / invPageSize));
+      if (invCurrentPage > invTotalPages) invCurrentPage = invTotalPages;
+      const invStartIdx = invPageSize >= 999999 ? 0 : (invCurrentPage - 1) * invPageSize;
+      const invPageItems = invPageSize >= 999999 ? filtered : filtered.slice(invStartIdx, invStartIdx + invPageSize);
+
+      tbody.innerHTML = invPageItems.map((m, localIdx) => {
+        const idx = invStartIdx + localIdx;
         const st = getMedicineStatus(m);
-        const linkedMaster = masterItems.find(x =>
-          (m.masterId && x.id === m.masterId) ||
-          (x.name || '').trim().toLowerCase() === (m.name || '').trim().toLowerCase()
-        );
+        const linkedMaster = findLinkedMasterItem(m);
         const supLabel = (m.supplier || '').trim() || (linkedMaster?.manufacturer || '').trim() || '-';
         const factoryLabel = (m.factory || '').trim() || (linkedMaster?.factory || '').trim() || '-';
 
@@ -8638,14 +9163,14 @@ function renderDashboardCharts() {
             <td class="py-3 px-3 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${st.cls}">${st.label}</span></td>
             <td class="py-3 px-3 text-center">
               <div class="inline-flex items-center gap-1">
-                <button onclick="openMedicineModal('${m.id}')" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button onclick="deleteMedicine('${m.id}')" class="p-1.5 rounded-lg text-rose-700 hover:bg-rose-50" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <button onclick="openMedicineModal('${m.id}')" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50" title="Edit">${_SVG_PENCIL_ICON}</button>
+                <button onclick="deleteMedicine('${m.id}')" class="p-1.5 rounded-lg text-rose-700 hover:bg-rose-50" title="Hapus">${_SVG_TRASH_ICON}</button>
               </div>
             </td>
           </tr>
         `;
       }).join('');
-      safeRefreshIcons();
+      renderTablePaginationBar('inv-pagination-bar', filtered.length, invCurrentPage, invPageSize, 'setInventoryPage', 'setInventoryPageSize', 'item');
     }
 
     function renderMedMasterDropdown() {
@@ -10871,10 +11396,17 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
 
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="14" class="py-8 text-center text-slate-400">Belum ada data master barang yang sesuai.</td></tr>`;
+        renderTablePaginationBar('md-pagination-bar', 0, 1, mdPageSize, 'setMasterDataPage', 'setMasterDataPageSize', 'barang');
         return;
       }
 
-      tbody.innerHTML = filtered.map((item, idx) => {
+      const mdTotalPages = mdPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(filtered.length / mdPageSize));
+      if (mdCurrentPage > mdTotalPages) mdCurrentPage = mdTotalPages;
+      const mdStartIdx = mdPageSize >= 999999 ? 0 : (mdCurrentPage - 1) * mdPageSize;
+      const mdPageItems = mdPageSize >= 999999 ? filtered : filtered.slice(mdStartIdx, mdStartIdx + mdPageSize);
+
+      tbody.innerHTML = mdPageItems.map((item, localIdx) => {
+        const idx = mdStartIdx + localIdx;
         const isAktif = item.status === 'Aktif';
         return `
           <tr class="hover:bg-[#F2F7FC]/60 transition-colors">
@@ -10895,22 +11427,19 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
             </td>
             <td class="py-2.5 px-3 text-center">
               <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="editMasterItem('${item.id}')" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button type="button" onclick="deleteMasterItem('${item.id}')" class="p-1.5 rounded-lg text-rose-700 hover:bg-rose-50" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="editMasterItem('${item.id}')" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-50" title="Edit">${_SVG_PENCIL_ICON}</button>
+                <button type="button" onclick="deleteMasterItem('${item.id}')" class="p-1.5 rounded-lg text-rose-700 hover:bg-rose-50" title="Hapus">${_SVG_TRASH_ICON}</button>
               </div>
             </td>
           </tr>
         `;
       }).join('');
-      safeRefreshIcons();
+      renderTablePaginationBar('md-pagination-bar', filtered.length, mdCurrentPage, mdPageSize, 'setMasterDataPage', 'setMasterDataPageSize', 'barang');
     }
 
     // ==================== PENGADAAN / DEFEKTA ====================
     function getMasterInfoForMedicine(med) {
-      const matched = masterItems.find(m =>
-        (med.masterId && m.id === med.masterId) ||
-        m.name.toLowerCase() === (med.name || '').toLowerCase()
-      );
+      const matched = findLinkedMasterItem(med);
       if (matched) {
         return {
           masterId: matched.id,
@@ -10929,30 +11458,85 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       };
     }
 
+    let _procCatalogCache = { invRef: null, mdRef: null, sig: '', catalog: [] };
     function getProcurementCatalog() {
+      const mLookup = getMasterItemLookup();
+      let invChecksum = 0;
+      for (let i = 0; i < inventory.length; i++) {
+        const b = inventory[i];
+        invChecksum += Number(b?.stock || 0) + Number(b?.minStock || 0) * 0.01 + Number(b?.buyPrice || 0) * 0.0001;
+      }
+      let mdMinChecksum = 0;
+      for (let i = 0; i < masterItems.length; i++) {
+        const m = masterItems[i];
+        mdMinChecksum += (m?.minStock !== undefined && m?.minStock !== null && m?.minStock !== '' ? Number(m.minStock) : -1) * (i + 1) * 0.001;
+      }
+      const sig = `${inventory.length}|${invChecksum}|${mLookup.sig}|${mdMinChecksum}`;
+      if (_procCatalogCache.invRef === inventory && _procCatalogCache.mdRef === masterItems && _procCatalogCache.sig === sig) {
+        return _procCatalogCache.catalog;
+      }
+
+      // 0. Indeks batch inventaris sekali jalan O(M) agar pencocokan Master Data menjadi O(1)
+      const invByMasterId = new Map();
+      const invByName = new Map();
+      for (let i = 0; i < inventory.length; i++) {
+        const inv = inventory[i];
+        if (!inv) continue;
+        if (inv.masterId) {
+          let arr = invByMasterId.get(inv.masterId);
+          if (!arr) { arr = []; invByMasterId.set(inv.masterId, arr); }
+          arr.push(inv);
+        }
+        const nm = (inv.name || '').trim().toLowerCase();
+        if (nm) {
+          let arr = invByName.get(nm);
+          if (!arr) { arr = []; invByName.set(nm, arr); }
+          arr.push(inv);
+        }
+      }
+
       const catalog = [];
       const seenKeys = new Set();
 
       // 1. Ambil semua item aktif dari Master Data Barang dan akumulasi stok dari seluruh batch di Inventaris
-      masterItems.filter(m => m.status !== 'Nonaktif').forEach(master => {
+      for (let i = 0; i < masterItems.length; i++) {
+        const master = masterItems[i];
+        if (!master || master.status === 'Nonaktif') continue;
         const key = (master.name || '').trim().toLowerCase();
-        if (!key || seenKeys.has(key)) return;
+        if (!key || seenKeys.has(key)) continue;
         seenKeys.add(key);
 
-        const matchedBatches = inventory.filter(inv =>
-          (inv.masterId && inv.masterId === master.id) ||
-          (inv.name || '').trim().toLowerCase() === key
-        );
+        const byIdArr = master.id ? invByMasterId.get(master.id) : null;
+        const byNameArr = invByName.get(key) || null;
+        let matchedBatches = [];
+        if (byIdArr && byNameArr) {
+          const seenBatch = new Set(byIdArr);
+          matchedBatches = byIdArr.slice();
+          for (let j = 0; j < byNameArr.length; j++) {
+            if (!seenBatch.has(byNameArr[j])) matchedBatches.push(byNameArr[j]);
+          }
+        } else if (byIdArr) {
+          matchedBatches = byIdArr;
+        } else if (byNameArr) {
+          matchedBatches = byNameArr;
+        }
 
-        const totalStock = matchedBatches.reduce((sum, b) => sum + Math.max(0, Number(b.stock || 0)), 0);
-        const batchMinStock = matchedBatches.length > 0
-          ? Math.max(...matchedBatches.map(b => Math.max(0, Number(b.minStock || 0))))
-          : 10;
+        let totalStock = 0;
+        let batchMinStock = matchedBatches.length > 0 ? 0 : 10;
+        let refBatch = null;
+        for (let j = 0; j < matchedBatches.length; j++) {
+          const b = matchedBatches[j];
+          totalStock += Math.max(0, Number(b.stock || 0));
+          const bm = Math.max(0, Number(b.minStock || 0));
+          if (bm > batchMinStock) batchMinStock = bm;
+          if (!refBatch && Number(b.buyPrice || 0) > 0) refBatch = b;
+        }
+        if (!refBatch && matchedBatches.length > 0) refBatch = matchedBatches[0];
+
         const minStock = master.minStock !== undefined && master.minStock !== null && master.minStock !== ''
           ? Math.max(0, Number(master.minStock))
           : batchMinStock;
 
-        const refBatch = matchedBatches.find(b => Number(b.buyPrice || 0) > 0) || matchedBatches[0] || null;
         const supplierName = (master.manufacturer || '').trim() || (refBatch?.supplier || '').trim();
 
         catalog.push({
@@ -10972,15 +11556,18 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
           buyPrice: Number(refBatch?.buyPrice || 0),
           batchCount: matchedBatches.length
         });
-      });
+      }
 
       // 2. Fallback untuk item inventaris yang belum terdaftar di Master Data (digabung per nama item)
-      const orphanMap = {};
-      inventory.forEach(inv => {
+      const orphanMap = Object.create(null);
+      for (let i = 0; i < inventory.length; i++) {
+        const inv = inventory[i];
+        if (!inv) continue;
         const key = (inv.name || '').trim().toLowerCase();
-        if (!key || seenKeys.has(key)) return;
-        if (!orphanMap[key]) {
-          orphanMap[key] = {
+        if (!key || seenKeys.has(key)) continue;
+        let orphan = orphanMap[key];
+        if (!orphan) {
+          orphan = orphanMap[key] = {
             id: 'orphan-' + key,
             masterId: '',
             code: '-',
@@ -10998,14 +11585,17 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
             batchCount: 0
           };
         }
-        orphanMap[key].stock += Math.max(0, Number(inv.stock || 0));
-        orphanMap[key].minStock = Math.max(orphanMap[key].minStock, Math.max(0, Number(inv.minStock || 0)));
-        if (!orphanMap[key].buyPrice && Number(inv.buyPrice || 0) > 0) orphanMap[key].buyPrice = Number(inv.buyPrice);
-        if (!orphanMap[key].supplier && inv.supplier) orphanMap[key].supplier = inv.supplier;
-        orphanMap[key].batchCount += 1;
-      });
+        orphan.stock += Math.max(0, Number(inv.stock || 0));
+        orphan.minStock = Math.max(orphan.minStock, Math.max(0, Number(inv.minStock || 0)));
+        if (!orphan.buyPrice && Number(inv.buyPrice || 0) > 0) orphan.buyPrice = Number(inv.buyPrice);
+        if (!orphan.supplier && inv.supplier) orphan.supplier = inv.supplier;
+        orphan.batchCount += 1;
+      }
 
-      Object.values(orphanMap).forEach(item => catalog.push(item));
+      const orphanValues = Object.values(orphanMap);
+      for (let i = 0; i < orphanValues.length; i++) catalog.push(orphanValues[i]);
+
+      _procCatalogCache = { invRef: inventory, mdRef: masterItems, sig, catalog };
       return catalog;
     }
 
@@ -11507,12 +12097,13 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       renderProcurementTable();
     }
 
-    function getFilteredProcurementItems() {
-      const q = (document.getElementById('proc-search')?.value || '').toLowerCase();
+    function getFilteredProcurementItems(catalogArg = null) {
+      const q = (document.getElementById('proc-search')?.value || '').trim().toLowerCase();
       const mode = document.getElementById('proc-filter-mode')?.value || 'NEEDED';
       const sup = document.getElementById('proc-supplier-filter')?.value || 'ALL';
+      const source = Array.isArray(catalogArg) ? catalogArg : getProcurementCatalog();
 
-      return getProcurementCatalog().filter(m => {
+      return source.filter(m => {
         const matchQ = (m.name || '').toLowerCase().includes(q) || (m.supplier || '').toLowerCase().includes(q) || (m.code || '').toLowerCase().includes(q);
         const matchSup = sup === 'ALL' || (m.supplier || '') === sup;
         let matchMode = true;
@@ -11550,13 +12141,19 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       document.getElementById('proc-kpi-total-box').textContent = `${totalOrderBig} Satuan Besar`;
       document.getElementById('proc-kpi-est-cost').textContent = formatRupiah(totalEstCost);
 
-      const items = getFilteredProcurementItems();
+      const items = getFilteredProcurementItems(catalog);
       if (items.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada obat yang memerlukan pengadaan berdasarkan filter saat ini.</td></tr>`;
+        renderTablePaginationBar('proc-pagination-bar', 0, 1, procPageSize, 'setProcurementPage', 'setProcurementPageSize', 'item');
         return;
       }
 
-      tbody.innerHTML = items.map(m => {
+      const procTotalPages = procPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(items.length / procPageSize));
+      if (procCurrentPage > procTotalPages) procCurrentPage = procTotalPages;
+      const procStartIdx = procPageSize >= 999999 ? 0 : (procCurrentPage - 1) * procPageSize;
+      const procPageItems = procPageSize >= 999999 ? items : items.slice(procStartIdx, procStartIdx + procPageSize);
+
+      tbody.innerHTML = procPageItems.map(m => {
         const isDirtyMin = Object.prototype.hasOwnProperty.call(procurementMinStockDrafts, m.id);
         const minStock = Math.max(0, Number(isDirtyMin ? procurementMinStockDrafts[m.id] : (m.minStock || 0)));
         const currentStock = Math.max(0, Number(m.stock || 0));
@@ -11622,6 +12219,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
           </tr>
         `;
       }).join('');
+      renderTablePaginationBar('proc-pagination-bar', items.length, procCurrentPage, procPageSize, 'setProcurementPage', 'setProcurementPageSize', 'item');
     }
 
     function transferSelectedDefektaToSp() {
@@ -12391,15 +12989,90 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       openSpPrintModal(po);
     }
 
+    let _poHistoryDateInitialized = false;
+    function getTodayLocalIsoDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function ensurePoHistoryDefaultDate() {
+      const startEl = document.getElementById('po-history-date-start');
+      const endEl = document.getElementById('po-history-date-end');
+      if (!_poHistoryDateInitialized && startEl && endEl) {
+        const today = getTodayLocalIsoDate();
+        startEl.value = today;
+        endEl.value = today;
+        _poHistoryDateInitialized = true;
+      }
+    }
+
+    function onPoHistoryFilterChange() {
+      _poHistoryDateInitialized = true;
+      renderPurchaseOrdersHistory();
+    }
+
+    function resetPoHistoryFilter(mode = 'today') {
+      const startEl = document.getElementById('po-history-date-start');
+      const endEl = document.getElementById('po-history-date-end');
+      const searchEl = document.getElementById('po-history-search');
+      _poHistoryDateInitialized = true;
+      if (mode === 'all') {
+        if (startEl) startEl.value = '';
+        if (endEl) endEl.value = '';
+      } else {
+        const today = getTodayLocalIsoDate();
+        if (startEl) startEl.value = today;
+        if (endEl) endEl.value = today;
+      }
+      if (searchEl) searchEl.value = '';
+      renderPurchaseOrdersHistory();
+    }
+
     function renderPurchaseOrdersHistory() {
       const tbody = document.getElementById('po-history-tbody');
       if (!tbody) return;
+      ensurePoHistoryDefaultDate();
+      syncDateQuickButtons('po-history-date-start', 'po-history-date-end', 'po-btn-today', 'po-btn-all');
+
+      const startDate = (document.getElementById('po-history-date-start')?.value || '').trim();
+      const endDate = (document.getElementById('po-history-date-end')?.value || '').trim();
+      const q = (document.getElementById('po-history-search')?.value || '').trim().toLowerCase();
+
+      const filteredPos = purchaseOrders.filter(po => {
+        const dStr = String(po.date || '').slice(0, 10);
+        if (startDate && dStr && dStr < startDate) return false;
+        if (endDate && dStr && dStr > endDate) return false;
+        if ((startDate || endDate) && !dStr) return false;
+        if (q) {
+          const linkedLpbs = (goodsReceipts || []).filter(lpb => lpb.poNumber === po.poNumber && lpb.invoiceNo);
+          const invJoined = linkedLpbs.map(lpb => String(lpb.invoiceNo || '')).join(' ').toLowerCase();
+          const match = (po.poNumber || '').toLowerCase().includes(q)
+            || (po.supplier || '').toLowerCase().includes(q)
+            || (po.spType || '').toLowerCase().includes(q)
+            || (po.status || '').toLowerCase().includes(q)
+            || invJoined.includes(q);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      const countEl = document.getElementById('po-history-count');
+      if (countEl) {
+        countEl.textContent = filteredPos.length === purchaseOrders.length
+          ? `${purchaseOrders.length} SP`
+          : `${filteredPos.length} dari ${purchaseOrders.length} SP`;
+      }
+
       if (purchaseOrders.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada Surat Pesanan (SP) yang diterbitkan.</td></tr>`;
         return;
       }
+      if (filteredPos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada Surat Pesanan (SP) pada tanggal / pencarian ini. Klik <strong>Semua</strong> untuk melihat seluruh riwayat.</td></tr>`;
+        return;
+      }
 
-      tbody.innerHTML = purchaseOrders.map(po => {
+      tbody.innerHTML = filteredPos.map(po => {
         const statusCls = po.status === 'Diterima Lengkap'
           ? 'bg-emerald-100 text-emerald-800'
           : po.status === 'Diterima Sebagian'
@@ -13933,6 +14606,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         showToast('Anda tidak memiliki hak akses ke menu Hutang / Jatuh Tempo PBF.', 'warning');
         return;
       }
+      const _as = document.getElementById('ap-date-start'); const _ae = document.getElementById('ap-date-end'); if (_as) _as.value = ''; if (_ae) _ae.value = ''; _apDateInitialized = true;
       switchTab('hutangpbf');
       const searchEl = document.getElementById('ap-search');
       if (searchEl) {
@@ -13941,15 +14615,82 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
     }
 
+    let _lpbHistoryDateInitialized = false;
+    function ensureLpbHistoryDefaultDate() {
+      const startEl = document.getElementById('lpb-history-date-start');
+      const endEl = document.getElementById('lpb-history-date-end');
+      if (!_lpbHistoryDateInitialized && startEl && endEl) {
+        const today = getTodayLocalIsoDate();
+        startEl.value = today;
+        endEl.value = today;
+        _lpbHistoryDateInitialized = true;
+      }
+    }
+
+    function onLpbHistoryFilterChange() {
+      _lpbHistoryDateInitialized = true;
+      renderLpbHistoryTable();
+    }
+
+    function resetLpbHistoryFilter(mode = 'today') {
+      const startEl = document.getElementById('lpb-history-date-start');
+      const endEl = document.getElementById('lpb-history-date-end');
+      const searchEl = document.getElementById('lpb-history-search');
+      _lpbHistoryDateInitialized = true;
+      if (mode === 'all') {
+        if (startEl) startEl.value = '';
+        if (endEl) endEl.value = '';
+      } else {
+        const today = getTodayLocalIsoDate();
+        if (startEl) startEl.value = today;
+        if (endEl) endEl.value = today;
+      }
+      if (searchEl) searchEl.value = '';
+      renderLpbHistoryTable();
+    }
+
     function renderLpbHistoryTable() {
       const tbody = document.getElementById('lpb-history-tbody');
       if (!tbody) return;
+      ensureLpbHistoryDefaultDate();
+      syncDateQuickButtons('lpb-history-date-start', 'lpb-history-date-end', 'lpb-btn-today', 'lpb-btn-all');
+
+      const startDate = (document.getElementById('lpb-history-date-start')?.value || '').trim();
+      const endDate = (document.getElementById('lpb-history-date-end')?.value || '').trim();
+      const q = (document.getElementById('lpb-history-search')?.value || '').trim().toLowerCase();
+
+      const filteredLpbs = goodsReceipts.filter(lpb => {
+        const dStr = String(lpb.date || '').slice(0, 10);
+        if (startDate && dStr && dStr < startDate) return false;
+        if (endDate && dStr && dStr > endDate) return false;
+        if ((startDate || endDate) && !dStr) return false;
+        if (q) {
+          const match = (lpb.lpbNumber || '').toLowerCase().includes(q)
+            || (lpb.invoiceNo || '').toLowerCase().includes(q)
+            || (lpb.poNumber || '').toLowerCase().includes(q)
+            || (lpb.supplier || '').toLowerCase().includes(q);
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      const countEl = document.getElementById('lpb-history-count');
+      if (countEl) {
+        countEl.textContent = filteredLpbs.length === goodsReceipts.length
+          ? `${goodsReceipts.length} LPB`
+          : `${filteredLpbs.length} dari ${goodsReceipts.length} LPB`;
+      }
+
       if (goodsReceipts.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada riwayat penerimaan barang (LPB).</td></tr>`;
         return;
       }
+      if (filteredLpbs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Tidak ada riwayat penerimaan barang (LPB) pada tanggal / pencarian ini. Klik <strong>Semua</strong> untuk melihat seluruh riwayat.</td></tr>`;
+        return;
+      }
 
-      tbody.innerHTML = goodsReceipts.map(lpb => {
+      tbody.innerHTML = filteredLpbs.map(lpb => {
         const key = getPayableMergeKey(lpb.invoiceNo, lpb.supplier);
         const linkedAp = key
           ? payablesList.find(ap => getPayableMergeKey(ap.invoiceNo, ap.supplier) === key)
@@ -14858,11 +15599,21 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       document.getElementById('ret-kpi-sale-cnt').textContent = `${saleItems.length} transaksi retur kasir`;
       document.getElementById('ret-kpi-units').textContent = `${totalUnits} Unit`;
 
+      ensureRetDefaultDate();
+      syncDateQuickButtons('ret-date-start', 'ret-date-end', 'ret-btn-today', 'ret-btn-all');
+      const startDate = (document.getElementById('ret-date-start')?.value || '').trim();
+      const endDate = (document.getElementById('ret-date-end')?.value || '').trim();
       const filterType = document.getElementById('ret-filter-type')?.value || 'ALL';
-      const filtered = returnsList.filter(r => filterType === 'ALL' || r.type === filterType);
+      const filtered = returnsList.filter(r => {
+        if (filterType !== 'ALL' && r.type !== filterType) return false;
+        const dStr = String(r.date || '').slice(0, 10);
+        if (startDate && (!dStr || dStr < startDate)) return false;
+        if (endDate && (!dStr || dStr > endDate)) return false;
+        return true;
+      });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada data retur barang.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada data retur barang pada tanggal / filter ini. Klik <strong>Semua</strong> untuk melihat seluruh riwayat.</td></tr>`;
         return;
       }
 
@@ -15337,10 +16088,17 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       document.getElementById('ap-kpi-overdue').textContent = `${overdueCount} Faktur`;
       document.getElementById('ap-kpi-paid-cnt').textContent = `${paidCount} Faktur`;
 
+      ensureApDefaultDate();
+      syncDateQuickButtons('ap-date-start', 'ap-date-end', 'ap-btn-today', 'ap-btn-all');
+      const apStartDate = (document.getElementById('ap-date-start')?.value || '').trim();
+      const apEndDate = (document.getElementById('ap-date-end')?.value || '').trim();
       const q = (document.getElementById('ap-search')?.value || '').toLowerCase().trim();
       const statusFilter = document.getElementById('ap-status-filter')?.value || 'ALL';
 
       const filtered = payablesList.filter(ap => {
+        const dStr = String(ap.invoiceDate || ap.dueDate || '').slice(0, 10);
+        if (apStartDate && (!dStr || dStr < apStartDate)) return false;
+        if (apEndDate && (!dStr || dStr > apEndDate)) return false;
         const rem = Math.max(0, Number(ap.amount || 0) - Number(ap.returnedAmount || 0));
         const isPaid = ap.status === 'PAID' || (Number(ap.amount || 0) > 0 && rem <= 0);
         const diffDays = Math.ceil((new Date(ap.dueDate) - new Date(todayStr)) / (1000 * 60 * 60 * 24));
@@ -15682,11 +16440,18 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       document.getElementById('loan-kpi-out').textContent = `${outOpen} Transaksi`;
       document.getElementById('loan-kpi-done').textContent = `${doneCnt} Transaksi`;
 
+      ensureLoanDefaultDate();
+      syncDateQuickButtons('loan-date-start', 'loan-date-end', 'loan-btn-today', 'loan-btn-all');
+      const loanStart = (document.getElementById('loan-date-start')?.value || '').trim();
+      const loanEnd = (document.getElementById('loan-date-end')?.value || '').trim();
       const filterType = document.getElementById('loan-filter-type')?.value || 'ALL';
       const filterStatus = document.getElementById('loan-filter-status')?.value || 'ALL';
       const searchQ = (document.getElementById('loan-search')?.value || '').toLowerCase().trim();
 
       const filtered = pharmacyLoans.filter(l => {
+        const dStr = String(l.date || '').slice(0, 10);
+        if (loanStart && (!dStr || dStr < loanStart)) return false;
+        if (loanEnd && (!dStr || dStr > loanEnd)) return false;
         if (filterType !== 'ALL' && l.type !== filterType) return false;
         if (filterStatus !== 'ALL' && l.status !== filterStatus) return false;
         if (searchQ) {
@@ -16211,10 +16976,17 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada barang yang sesuai pencarian.</td></tr>`;
+        renderTablePaginationBar('opname-pagination-bar', 0, 1, opnamePageSize, 'setOpnamePage', 'setOpnamePageSize', 'item');
         return;
       }
 
-      tbody.innerHTML = filtered.map((m, idx) => {
+      const opTotalPages = opnamePageSize >= 999999 ? 1 : Math.max(1, Math.ceil(filtered.length / opnamePageSize));
+      if (opnameCurrentPage > opTotalPages) opnameCurrentPage = opTotalPages;
+      const opStartIdx = opnamePageSize >= 999999 ? 0 : (opnameCurrentPage - 1) * opnamePageSize;
+      const opPageItems = opnamePageSize >= 999999 ? filtered : filtered.slice(opStartIdx, opStartIdx + opnamePageSize);
+
+      tbody.innerHTML = opPageItems.map((m, localIdx) => {
+        const idx = opStartIdx + localIdx;
         if (!opnameDrafts[m.id]) {
           opnameDrafts[m.id] = { physical: Number(m.stock), note: '', systemStock: Number(m.stock) };
         }
@@ -16246,6 +17018,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           </tr>
         `;
       }).join('');
+      renderTablePaginationBar('opname-pagination-bar', filtered.length, opnameCurrentPage, opnamePageSize, 'setOpnamePage', 'setOpnamePageSize', 'item');
     }
 
     function updateOpnameDraft(medId, field, val) {
@@ -17663,10 +18436,16 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
       if (records.length === 0) {
         tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada riwayat mutasi stok barang yang sesuai dengan parameter pencarian.</td></tr>`;
+        renderTablePaginationBar('sc-pagination-bar', 0, 1, scPageSize, 'setStockCardPage', 'setStockCardPageSize', 'mutasi');
         return;
       }
 
-      tbody.innerHTML = records.map(r => {
+      const scTotalPages = scPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(records.length / scPageSize));
+      if (scCurrentPage > scTotalPages) scCurrentPage = scTotalPages;
+      const scStartIdx = scPageSize >= 999999 ? 0 : (scCurrentPage - 1) * scPageSize;
+      const scPageItems = scPageSize >= 999999 ? records : records.slice(scStartIdx, scStartIdx + scPageSize);
+
+      tbody.innerHTML = scPageItems.map(r => {
         const unitLabel = r.unit || 'Unit';
         const be = getStockCardBatchAndExpiry(r);
         const ketText = r.note && r.note !== '-' ? `${r.type ? '[' + r.type + '] ' : ''}${r.note}` : (r.type || '-');
@@ -17685,6 +18464,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           </tr>
         `;
       }).join('');
+      renderTablePaginationBar('sc-pagination-bar', records.length, scCurrentPage, scPageSize, 'setStockCardPage', 'setStockCardPageSize', 'mutasi');
     }
 
     function printStockCardReport() {
@@ -17883,9 +18663,15 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         }
         if (summaryList.length === 0) {
           tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data pengeluaran stok sesuai filter.</td></tr>`;
+          renderTablePaginationBar('so-pagination-bar', 0, 1, soPageSize, 'setStockOutPage', 'setStockOutPageSize', 'obat');
           return;
         }
-        tbody.innerHTML = summaryList.map((item, idx) => {
+        const soSumTotalPages = soPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(summaryList.length / soPageSize));
+        if (soCurrentPage > soSumTotalPages) soCurrentPage = soSumTotalPages;
+        const soSumStart = soPageSize >= 999999 ? 0 : (soCurrentPage - 1) * soPageSize;
+        const soSumPageItems = soPageSize >= 999999 ? summaryList : summaryList.slice(soSumStart, soSumStart + soPageSize);
+        tbody.innerHTML = soSumPageItems.map((item, localIdx) => {
+          const idx = soSumStart + localIdx;
           const avgPrice = item.totalQty > 0 ? Math.round(item.totalValue / item.totalQty) : 0;
           return `
             <tr class="hover:bg-[#F2F7FC]/60">
@@ -17899,6 +18685,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
             </tr>
           `;
         }).join('');
+        renderTablePaginationBar('so-pagination-bar', summaryList.length, soCurrentPage, soPageSize, 'setStockOutPage', 'setStockOutPageSize', 'obat');
         return;
       }
 
@@ -17922,10 +18709,17 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
       if (rows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">Belum ada data pengeluaran stok obat terjual sesuai filter.</td></tr>`;
+        renderTablePaginationBar('so-pagination-bar', 0, 1, soPageSize, 'setStockOutPage', 'setStockOutPageSize', 'item');
         return;
       }
 
-      tbody.innerHTML = rows.map((r, idx) => {
+      const soDetTotalPages = soPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(rows.length / soPageSize));
+      if (soCurrentPage > soDetTotalPages) soCurrentPage = soDetTotalPages;
+      const soDetStart = soPageSize >= 999999 ? 0 : (soCurrentPage - 1) * soPageSize;
+      const soDetPageItems = soPageSize >= 999999 ? rows : rows.slice(soDetStart, soDetStart + soPageSize);
+
+      tbody.innerHTML = soDetPageItems.map((r, localIdx) => {
+        const idx = soDetStart + localIdx;
         const dtText = r.date
           ? new Date(r.date).toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
           : '-';
@@ -17956,6 +18750,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           </tr>
         `;
       }).join('');
+      renderTablePaginationBar('so-pagination-bar', rows.length, soCurrentPage, soPageSize, 'setStockOutPage', 'setStockOutPageSize', 'item');
     }
 
     function printStockOutReport() {
@@ -18967,7 +19762,21 @@ function printFinanceReport() {
       `).join('');
     }
 
+    let _opexDateInitialized = false;
+    function ensureOpexDefaultDate() {
+      const sEl = document.getElementById('opex-date-start');
+      const eEl = document.getElementById('opex-date-end');
+      if (!_opexDateInitialized && sEl && eEl) {
+        const today = getTodayLocalIsoDate();
+        sEl.value = today;
+        eEl.value = today;
+        _opexDateInitialized = true;
+      }
+    }
+
     function getFilteredOperatingExpenses() {
+      ensureOpexDefaultDate();
+      syncDateQuickButtons('opex-date-start', 'opex-date-end', 'opex-btn-today', 'opex-btn-all');
       const startDate = document.getElementById('opex-date-start')?.value || '';
       const endDate = document.getElementById('opex-date-end')?.value || '';
       const filterCat = document.getElementById('opex-filter-category')?.value || 'ALL';
@@ -18981,12 +19790,19 @@ function printFinanceReport() {
       });
     }
 
-    function resetOperatingExpensesFilters() {
+    function resetOperatingExpensesFilters(mode = 'today') {
       const sEl = document.getElementById('opex-date-start');
       const eEl = document.getElementById('opex-date-end');
       const cEl = document.getElementById('opex-filter-category');
-      if (sEl) sEl.value = '';
-      if (eEl) eEl.value = '';
+      _opexDateInitialized = true;
+      if (mode === 'all') {
+        if (sEl) sEl.value = '';
+        if (eEl) eEl.value = '';
+      } else {
+        const today = getTodayLocalIsoDate();
+        if (sEl) sEl.value = today;
+        if (eEl) eEl.value = today;
+      }
       if (cEl) cEl.value = 'ALL';
       renderOperatingExpensesTable();
     }
@@ -20962,10 +21778,17 @@ function printFinanceReport() {
 
       if (list.length === 0) {
         tbody.innerHTML = `<tr><td colspan="10" class="py-7 text-center text-slate-400">Tidak ada data produk yang sesuai filter.</td></tr>`;
+        renderTablePaginationBar('mp-pagination-bar', 0, 1, mpPageSize, 'setMarginProductPage', 'setMarginProductPageSize', 'produk');
         return;
       }
 
-      tbody.innerHTML = list.map((m, idx) => {
+      const mpTotalPages = mpPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(list.length / mpPageSize));
+      if (mpCurrentPage > mpTotalPages) mpCurrentPage = mpTotalPages;
+      const mpStartIdx = mpPageSize >= 999999 ? 0 : (mpCurrentPage - 1) * mpPageSize;
+      const mpPageItems = mpPageSize >= 999999 ? list : list.slice(mpStartIdx, mpStartIdx + mpPageSize);
+
+      tbody.innerHTML = mpPageItems.map((m, localIdx) => {
+        const idx = mpStartIdx + localIdx;
         const info = getEffectiveProductMargin(m);
         const u = getMarginProductMasterUnits(m);
         const draft = mpUnsavedDrafts[m.id] || null;
@@ -21081,6 +21904,7 @@ function printFinanceReport() {
           </tr>
         `;
       }).join('');
+      renderTablePaginationBar('mp-pagination-bar', list.length, mpCurrentPage, mpPageSize, 'setMarginProductPage', 'setMarginProductPageSize', 'produk');
     }
 
     function loadSettingsForm() {
@@ -21617,7 +22441,6 @@ function printFinanceReport() {
       { sheet: 'Biaya_Rutin', key: STORAGE_KEYS.OPEX_RECURRING, label: 'Biaya Rutin', getter: () => recurringOpex, setter: v => { recurringOpex = v; }, idPrefix: 'recx-' },
       { sheet: 'Tutup_Kasir_Shift', key: STORAGE_KEYS.CASHIER_CLOSINGS, label: 'Manajemen Shift', getter: () => cashierClosings, setter: v => { cashierClosings = v; }, idPrefix: 'cls-' },
       { sheet: 'Supplier_PBF', key: STORAGE_KEYS.SUPPLIERS, label: 'Supplier (PBF)', getter: () => suppliers, setter: v => { suppliers = v; }, idPrefix: 'sup-' },
-      { sheet: 'Pengguna_Akses', key: STORAGE_KEYS.USERS, label: 'Pengguna & Akses', getter: () => users, setter: v => { users = v; }, idPrefix: 'usr-' },
       { sheet: 'Pengaturan_Apotek', key: STORAGE_KEYS.SETTINGS, label: 'Pengaturan Apotek', getter: () => settings, setter: v => { settings = v; }, isSingleObject: true }
     ];
 
@@ -21632,6 +22455,7 @@ function printFinanceReport() {
     }
 
     function renderExcelBackupSummary() {
+      renderAutoBackupRestoreBox();
       const container = document.getElementById('excel-export-summary');
       if (container) {
         container.innerHTML = EXCEL_SHEET_MAP.filter(m => !m.isSingleObject).map(m => {
@@ -21781,43 +22605,166 @@ function printFinanceReport() {
     }
 
     function getDefaultExcelTemplatesMap() {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getTodayLocalIsoDate();
       return {
         Master_Barang: [
-          { code: '159601', name: 'Contoh Paracetamol 500mg', midCode: 'OBT-GEN', largestUnit: 'BOX', smallestUnit: 'Strip', conversion: 10, manufacturer: 'PT Kimia Farma Tbk', subCategory: 'OBAT', drugClass: 'Bebas', status: 'Aktif' }
+          {
+            code: '159601',
+            name: 'Contoh Paracetamol 500mg',
+            activeIngredient: 'Paracetamol 500 mg',
+            largestUnit: 'BOX',
+            mediumConversion: 10,
+            mediumUnit: 'Strip',
+            conversion: 10,
+            smallestUnit: 'Tablet',
+            factory: 'PT Kimia Farma Tbk',
+            manufacturer: 'PT Bina San Prima',
+            drugClass: 'Bebas',
+            status: 'Aktif'
+          }
         ],
         Inventaris_Stok: [
-          { name: 'Contoh Paracetamol 500mg', category: 'Bebas', unit: 'Strip', batch: 'BTH-2601A', expiry: '2028-12-31', buyPrice: 6000, sellPrice: 8000, stock: 50, minStock: 10, supplier: 'PT Bina San Prima' }
+          {
+            name: 'Contoh Paracetamol 500mg',
+            category: 'Bebas',
+            batch: 'BTH-2601A',
+            expiry: '2028-12-31',
+            supplier: 'PT Bina San Prima',
+            factory: 'PT Kimia Farma Tbk',
+            buyPrice: 600,
+            sellPriceLarge: 80000,
+            sellPriceMedium: 8000,
+            sellPrice: 800,
+            largestUnit: 'BOX',
+            mediumUnit: 'Strip',
+            unit: 'Tablet',
+            stock: 500,
+            minStock: 100
+          }
         ],
         Supplier_PBF: [
           { name: 'PT Contoh PBF Nusantara', contact: 'Nama Sales / PIC', phone: '0812-0000-0000', address: 'Jl. Contoh Alamat No. 1' }
         ],
         Transaksi_Kasir: [
-          { invoiceNo: 'INV/20261201/0001', date: today + 'T09:00:00.000Z', customer: 'Umum / Tunai', serviceType: 'Swamedikasi / Umum', cashier: 'Pemilik Apotek', paymentMethod: 'Tunai', subtotal: 16000, discount: 0, tuslah: 0, ppnAmount: 0, rounding: 0, grandTotal: 16000, cashReceived: 20000, change: 4000, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qty":2,"unit":"Strip","price":8000,"buyPrice":6000,"subtotal":16000}]' }
+          {
+            invoiceNo: 'INV/20261201/0001',
+            date: today + 'T09:00:00.000Z',
+            customer: 'Umum / Tunai',
+            serviceType: 'Swamedikasi / Umum',
+            cashier: 'Kasir',
+            paymentMethod: 'Tunai',
+            subtotal: 16000,
+            discount: 0,
+            tuslah: 0,
+            ppnAmount: 0,
+            rounding: 0,
+            grandTotal: 16000,
+            cashReceived: 20000,
+            change: 4000,
+            items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qty":2,"unit":"Strip","price":8000,"buyPrice":6000,"subtotal":16000}]'
+          }
         ],
         Pemesanan_SP: [
-          { poNumber: 'SP/REG/202612/001', date: today, supplier: 'PT Bina San Prima', category: 'Obat Reguler', spType: 'SP Reguler', notes: 'Pengiriman reguler', status: 'Menunggu Penerimaan', totalAmount: 600000, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qty":10,"largestUnit":"BOX","smallestUnit":"Strip","conversion":10,"price":60000,"discount":0,"ppn":11,"total":666000}]' }
+          {
+            poNumber: 'SP-REG/AK/202612/001',
+            date: today,
+            supplier: 'PT Bina San Prima',
+            category: 'Obat Reguler',
+            spType: 'SP Reguler',
+            notes: 'Pengiriman reguler',
+            status: 'Menunggu Penerimaan',
+            totalValue: 666000,
+            items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qtyOrdered":10,"qtyReceived":0,"largestUnit":"BOX","smallestUnit":"Strip","conversion":10,"price":60000,"discount":0,"ppn":11,"total":666000}]'
+          }
         ],
         Penerimaan_Barang: [
-          { lpbNumber: 'LPB/202612/001', invoiceNo: 'FKT-2026-001', poNumber: 'SP/REG/202612/001', supplier: 'PT Bina San Prima', date: today, dueDate: today, totalAmount: 666000, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qtyReceived":10,"conversion":10,"stockAdded":100,"batch":"BTH-2601A","expiry":"2028-12-31","buyPriceLarge":60000}]' }
+          {
+            lpbNumber: 'LPB/AK/202612/001',
+            invoiceNo: 'FKT-2026-001',
+            poNumber: 'SP-REG/AK/202612/001',
+            supplier: 'PT Bina San Prima',
+            date: today,
+            dueDate: today,
+            withPpn: true,
+            ppnRate: 11,
+            totalAmount: 666000,
+            notes: 'Barang diterima dalam kondisi baik',
+            items: '__JSON__[{"name":"Contoh Paracetamol 500mg","qtyReceived":10,"conversion":10,"stockAdded":100,"batch":"BTH-2601A","expiry":"2028-12-31","buyPriceLarge":60000}]'
+          }
         ],
         Retur_Barang: [
-          { returnNo: 'RET/202612/001', date: today, type: 'PBF', partner: 'PT Bina San Prima', itemName: 'Contoh Paracetamol 500mg', qty: 2, unit: 'Strip', unitPrice: 6000, totalAmount: 12000, reason: 'Barang Rusak / Kemasan Cacat', notes: 'Kemasan sobek' }
+          {
+            returnNo: 'RET/202612/001',
+            date: today,
+            type: 'PBF',
+            supplier: 'PT Bina San Prima',
+            itemName: 'Contoh Paracetamol 500mg',
+            qty: 2,
+            unit: 'Strip',
+            unitPrice: 6000,
+            totalAmount: 12000,
+            reason: 'Barang Rusak / Kemasan Cacat',
+            notes: 'Kemasan sobek'
+          }
         ],
         Hutang_PBF: [
-          { invoiceNo: 'FKT-2026-001', supplier: 'PT Bina San Prima', invoiceDate: today, dueDate: today, amount: 666000, returnedAmount: 0, status: 'UNPAID', notes: 'Termin 30 hari' }
+          {
+            invoiceNo: 'FKT-2026-001',
+            supplier: 'PT Bina San Prima',
+            invoiceDate: today,
+            dueDate: today,
+            amount: 666000,
+            returnedAmount: 0,
+            status: 'UNPAID',
+            notes: 'Termin 30 hari'
+          }
         ],
         Kartu_Stok: [
-          { _itemKey: 'contoh paracetamol 500mg', date: today + 'T09:00:00.000Z', itemName: 'Contoh Paracetamol 500mg', type: 'Input Stok Awal', qtyIn: 50, qtyOut: 0, balance: 50, supplier: 'PT Bina San Prima', refNo: 'INIT-001', batch: 'BTH-2601A', expiry: '2028-12-31', note: 'Stok awal' }
+          {
+            _itemKey: 'contoh paracetamol 500mg',
+            date: today + 'T09:00:00.000Z',
+            itemName: 'Contoh Paracetamol 500mg',
+            type: 'Input Stok Awal',
+            qtyIn: 50,
+            qtyOut: 0,
+            balanceAfter: 50,
+            unit: 'Strip',
+            supplier: 'PT Bina San Prima',
+            refNo: 'INIT-001',
+            batch: 'BTH-2601A',
+            expiry: '2028-12-31',
+            note: 'Stok awal'
+          }
         ],
         Pinjam_Apotek: [
-          { docNo: 'PJM/202612/001', date: today, type: 'MEMINJAM', partner: 'Apotek Sehat Bersama', itemName: 'Contoh Paracetamol 500mg', qty: 5, unit: 'Strip', pic: 'apt. Rekanan', notes: 'Dikembalikan setelah faktur PBF datang', status: 'BELUM' }
+          {
+            docNo: 'PJM/202612/001',
+            date: today,
+            type: 'MEMINJAM',
+            partner: 'Apotek Sehat Bersama',
+            itemName: 'Contoh Paracetamol 500mg',
+            qty: 5,
+            unit: 'Strip',
+            pic: 'apt. Rekanan',
+            notes: 'Dikembalikan setelah faktur PBF datang',
+            status: 'BELUM'
+          }
         ],
         Stok_Opname: [
-          { agendaNo: 'SO/202612/001', title: 'Stok Opname Bulanan', date: today, officer: 'Pemilik Apotek', notes: 'Pemeriksaan rak utama', totalItems: 1, diffItems: 0, totalDiffValue: 0, items: '__JSON__[{"name":"Contoh Paracetamol 500mg","batch":"BTH-2601A","expiry":"2028-12-31","systemStock":50,"physicalStock":50,"diff":0,"note":"Sesuai"}]' }
+          {
+            agendaNo: 'SO/202612/001',
+            title: 'Stok Opname Bulanan',
+            date: today,
+            officer: 'Apoteker',
+            notes: 'Pemeriksaan rak utama',
+            totalItems: 1,
+            diffItems: 0,
+            totalDiffValue: 0,
+            items: '__JSON__[{"name":"Contoh Paracetamol 500mg","batch":"BTH-2601A","expiry":"2028-12-31","systemStock":50,"physicalStock":50,"diff":0,"note":"Sesuai"}]'
+          }
         ],
         Biaya_Operasional: [
-          { date: today, category: 'Listrik & Air', amount: 250000, note: 'Pembayaran token listrik', user: 'Pemilik Apotek' }
+          { date: today, category: 'Listrik & Air', amount: 250000, note: 'Pembayaran token listrik', user: 'Kasir' }
         ],
         Biaya_Rutin: [
           { category: 'Internet & ATK', dayOfMonth: 1, amount: 350000, note: 'Tagihan internet bulanan', active: true }
@@ -21825,11 +22772,21 @@ function printFinanceReport() {
         Tutup_Kasir_Shift: [
           { date: today, cashier: 'Kasir Shift Pagi', cashInput: 500000, nonCashInput: 250000, totalInput: 750000, appSales: 750000, opexTotal: 0, diff: 0, status: 'Sesuai', note: 'Shift Pagi' }
         ],
-        Pengguna_Akses: [
-          { name: 'Contoh Kasir', title: 'Kasir / TTK', username: 'kasir1', password: 'password123', role: 'kasir', active: true, permissions: '__JSON__["dashboard","pos","shift","transactions"]' }
-        ],
         Pengaturan_Apotek: [
-          { pharmacyName: 'MedikaOne', tagline: 'Satu Solusi Untuk Apotek Modern', address: 'Jl. Kesehatan Raya No. 45', phone: '(021) 555-0192', sia: '503/SIA/2026/001', apjName: 'apt. Nama Apoteker, S.Farm', sipa: 'SIPA-2026-001', stra: 'STRA-2026-001', profitMargin: 25, ppn: 11, specialPatientDiscount: 10, footerText: 'Terima kasih atas kunjungan Anda. Semoga lekas sembuh.' }
+          {
+            pharmacyName: 'MedikaOne',
+            tagline: 'Satu Solusi Untuk Apotek Modern',
+            address: 'Jl. Kesehatan Raya No. 45',
+            phone: '(021) 555-0192',
+            sia: '503/SIA/2026/001',
+            apjName: 'apt. Nama Apoteker, S.Farm',
+            sipa: 'SIPA-2026-001',
+            stra: 'STRA-2026-001',
+            profitMargin: 25,
+            ppn: 11,
+            specialPatientDiscount: 10,
+            footerText: 'Terima kasih atas kunjungan Anda. Semoga lekas sembuh.'
+          }
         ]
       };
     }
@@ -21939,6 +22896,137 @@ function printFinanceReport() {
       return obj;
     }
 
+
+    function getAutoBackupStorageKey() {
+      return `medikaone_auto_backup_pre_import_${typeof activeTenantId !== 'undefined' ? activeTenantId : 'default'}`;
+    }
+
+    function saveAutoBackupBeforeImport(sourceFileName = '', importMode = 'replace') {
+      try {
+        const snapshotData = {};
+        EXCEL_SHEET_MAP.forEach(item => {
+          snapshotData[item.sheet] = JSON.parse(JSON.stringify(item.getter()));
+        });
+        const payload = {
+          savedAt: new Date().toISOString(),
+          sourceFileName,
+          importMode,
+          savedBy: currentUser ? currentUser.name : 'Sistem',
+          data: snapshotData
+        };
+        try {
+          localStorage.setItem(getAutoBackupStorageKey(), JSON.stringify(payload));
+        } catch (lsErr) {
+          console.warn('Gagal simpan backup otomatis ke localStorage (kapasitas penuh):', lsErr);
+        }
+        // Otomatis unduh file backup .xlsx sebelum impor agar 100% aman
+        try {
+          if (typeof XLSX !== 'undefined') {
+            const wb = XLSX.utils.book_new();
+            EXCEL_SHEET_MAP.forEach(item => {
+              const ws = buildWorksheetFromModule(item);
+              XLSX.utils.book_append_sheet(wb, ws, item.sheet);
+            });
+            const ts = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 16);
+            XLSX.writeFile(wb, `AutoBackup_SebelumImpor_${ts}.xlsx`);
+          }
+        } catch (dlErr) {
+          console.warn('Auto-download backup sebelum impor dilewati:', dlErr);
+        }
+        renderAutoBackupRestoreBox();
+      } catch (err) {
+        console.warn('Gagal membuat backup otomatis sebelum impor:', err);
+      }
+    }
+
+    function renderAutoBackupRestoreBox() {
+      const box = document.getElementById('excel-auto-backup-restore-box');
+      const metaEl = document.getElementById('excel-auto-backup-meta');
+      if (!box || !metaEl) return;
+      try {
+        const raw = localStorage.getItem(getAutoBackupStorageKey());
+        if (!raw) {
+          box.classList.add('hidden');
+          return;
+        }
+        const payload = JSON.parse(raw);
+        if (!payload || !payload.data) {
+          box.classList.add('hidden');
+          return;
+        }
+        const dt = payload.savedAt ? new Date(payload.savedAt).toLocaleString('id-ID') : '-';
+        metaEl.textContent = `Dicadangkan otomatis pada ${dt} sebelum impor "${payload.sourceFileName || 'Excel'}" (oleh ${payload.savedBy || 'Sistem'}).`;
+        box.classList.remove('hidden');
+      } catch (e) {
+        box.classList.add('hidden');
+      }
+    }
+
+    function restoreAutoBackupBeforeImport() {
+      try {
+        const raw = localStorage.getItem(getAutoBackupStorageKey());
+        if (!raw) {
+          showToast('Tidak ada data backup otomatis yang tersimpan.', 'warning');
+          return;
+        }
+        const payload = JSON.parse(raw);
+        if (!payload || !payload.data) {
+          showToast('Data backup otomatis tidak valid.', 'error');
+          return;
+        }
+        if (!confirm('Kembalikan seluruh database ke kondisi sebelum impor Excel terakhir?')) return;
+
+        EXCEL_SHEET_MAP.forEach(item => {
+          if (Object.prototype.hasOwnProperty.call(payload.data, item.sheet)) {
+            item.setter(payload.data[item.sheet]);
+            saveState(item.key, payload.data[item.sheet]);
+          }
+        });
+        invalidateMasterLookupCache();
+        refreshAllViews();
+        if (typeof renderExcelBackupSummary === 'function') renderExcelBackupSummary();
+        showToast('Database berhasil dikembalikan ke kondisi sebelum impor!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memulihkan backup otomatis: ' + err.message, 'error');
+      }
+    }
+
+    function downloadAutoBackupSnapshotAsExcel() {
+      try {
+        if (typeof XLSX === 'undefined') {
+          showToast('Library Excel belum termuat.', 'error');
+          return;
+        }
+        const raw = localStorage.getItem(getAutoBackupStorageKey());
+        if (!raw) {
+          showToast('Tidak ada backup otomatis yang tersimpan.', 'warning');
+          return;
+        }
+        const payload = JSON.parse(raw);
+        const wb = XLSX.utils.book_new();
+        EXCEL_SHEET_MAP.forEach(item => {
+          const val = payload.data?.[item.sheet];
+          let rows = [];
+          if (item.isSingleObject) rows = [flattenForExcel(val || {})];
+          else if (item.isStockCardMap) {
+            Object.entries(val || {}).forEach(([k, arr]) => {
+              (Array.isArray(arr) ? arr : []).forEach(r => rows.push(flattenForExcel({ _itemKey: k, ...r })));
+            });
+          } else {
+            rows = (Array.isArray(val) ? val : []).map(r => flattenForExcel(r));
+          }
+          if (rows.length === 0) rows = [{ __EMPTY__: '' }];
+          const ws = XLSX.utils.json_to_sheet(rows);
+          XLSX.utils.book_append_sheet(wb, ws, item.sheet);
+        });
+        XLSX.writeFile(wb, `Backup_SebelumImpor_${getTodayLocalIsoDate()}.xlsx`);
+        showToast('File backup sebelum impor berhasil diunduh.', 'success');
+      } catch (err) {
+        showToast('Gagal mengunduh backup otomatis: ' + err.message, 'error');
+      }
+    }
+
     function importAllDataFromExcel() {
       if (typeof XLSX === 'undefined') {
         showToast('Library Excel belum termuat. Pastikan koneksi internet aktif.', 'error');
@@ -21967,6 +23055,10 @@ function printFinanceReport() {
         try {
           const data = new Uint8Array(e.target.result);
           const wb = XLSX.read(data, { type: 'array' });
+
+          // Backup otomatis sebelum data diubah oleh impor Excel
+          saveAutoBackupBeforeImport(file.name, importMode);
+
           let importedSheets = 0;
 
           EXCEL_SHEET_MAP.forEach(item => {
