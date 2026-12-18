@@ -12909,17 +12909,44 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       renderOrderDraftTable();
     }
 
+    function getOrderRowUnitFactor(row, unitName) {
+      if (!row) return 1;
+      const smallUnit = String(row.smallestUnit || '').trim().toLowerCase();
+      const medUnit = String(row.mediumUnit || '').trim().toLowerCase();
+      const u = String(unitName || row.orderUnit || row.largestUnit || '').trim().toLowerCase();
+      if (smallUnit && u === smallUnit) return 1;
+      if (medUnit && u === medUnit) return Math.max(1, Number(row.smallConversion || 1));
+      return Math.max(1, Number(row.conversion || 1));
+    }
+
     function updateOrderRowField(rowId, field, value) {
       const row = orderDraftRows.find(r => r.rowId === rowId);
       if (!row) return;
       row[field] = field === 'price' ? Math.max(0, parseRupiahInput(value)) : Math.max(0, Number(value) || 0);
+      if (field === 'price') {
+        const curFactor = getOrderRowUnitFactor(row, row.orderUnit || row.largestUnit);
+        row.baseUnitPriceSmallest = curFactor > 0 ? (row.price / curFactor) : row.price;
+      }
       renderOrderDraftTable();
     }
 
     function updateOrderRowUnit(rowId, unitVal) {
       const row = orderDraftRows.find(r => r.rowId === rowId);
       if (!row) return;
-      row.orderUnit = unitVal || row.largestUnit;
+      const oldUnit = row.orderUnit || row.largestUnit;
+      const newUnit = unitVal || row.largestUnit;
+      if (String(oldUnit || '').trim().toLowerCase() !== String(newUnit || '').trim().toLowerCase()) {
+        const oldFactor = getOrderRowUnitFactor(row, oldUnit);
+        const newFactor = getOrderRowUnitFactor(row, newUnit);
+        if (Number(row.price || 0) > 0 && oldFactor > 0) {
+          const baseSmallest = (typeof row.baseUnitPriceSmallest === 'number' && Number.isFinite(row.baseUnitPriceSmallest) && Math.round(row.baseUnitPriceSmallest * oldFactor) === Math.round(Number(row.price || 0)))
+            ? row.baseUnitPriceSmallest
+            : (Number(row.price || 0) / oldFactor);
+          row.baseUnitPriceSmallest = baseSmallest;
+          row.price = Math.round(baseSmallest * newFactor);
+        }
+      }
+      row.orderUnit = newUnit;
       renderOrderDraftTable();
     }
 
