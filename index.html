@@ -2371,8 +2371,8 @@
                 <i data-lucide="search" class="w-3.5 h-3.5 text-[#3F9B46]"></i>
                 <span>Ketik langsung pada kolom pencarian <strong>Nama Packing Barang</strong> di tabel untuk memilih produk dari Master Data</span>
               </p>
-              <button type="button" onclick="addOrderRow()" class="px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#E6F4EA] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto shrink-0 shadow-2xs transition-colors">
-                <i data-lucide="plus" class="w-3.5 h-3.5 text-[#3F9B46]"></i> Tambah Baris Barang
+              <button type="button" onclick="addOrderRow()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 self-start sm:self-auto shrink-0 shadow-sm transition-colors cursor-pointer">
+                <i data-lucide="plus" stroke-width="2.75" class="w-4 h-4 text-white shrink-0"></i> <span>Tambah Baris Barang</span>
               </button>
               <datalist id="master-product-datalist"></datalist>
             </div>
@@ -2382,7 +2382,7 @@
                 <thead>
                   <tr class="bg-slate-600 text-white text-[10px] font-bold uppercase tracking-wider">
                     <th class="py-2.5 px-2.5 text-center w-10">NO</th>
-                    <th class="py-2.5 px-2.5 min-w-[230px]">NAMA PACKING BARANG</th>
+                    <th class="py-2.5 px-2.5 min-w-[280px]">NAMA PACKING BARANG</th>
                     <th class="py-2.5 px-2.5 text-center w-20">JML</th>
                     <th class="py-2.5 px-2.5 text-right w-28">HARGA (RP)</th>
                     <th class="py-2.5 px-2.5 text-center w-20">DISKON (%)</th>
@@ -2399,8 +2399,10 @@
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-              <div class="text-xs text-slate-600">
-                Estimasi Total Pesanan: <strong id="order-draft-grand-total" class="text-base font-extrabold text-[#124E96] ml-1">Rp 0</strong>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                <span>Total Diskon: <strong id="order-draft-total-discount" class="font-bold text-amber-700 ml-1">Rp 0</strong></span>
+                <span class="text-slate-300 hidden sm:inline">|</span>
+                <span>Estimasi Total Pesanan: <strong id="order-draft-grand-total" class="text-base font-extrabold text-[#124E96] ml-1">Rp 0</strong></span>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="resetOrderForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset Form</button>
@@ -2528,7 +2530,7 @@
                   <th class="py-2.5 px-3">NO. BATCH <span class="text-[#7FD486]">*</span></th>
                   <th class="py-2.5 px-3">TGL ED <span class="text-[#7FD486]">*</span></th>
                   <th class="py-2.5 px-3 text-right">HARGA BELI / SAT. BESAR</th>
-                  <th class="py-2.5 px-3 text-center">DISKON (%)</th>
+                  <th class="py-2.5 px-3 text-center">DISKON (% / RP)</th>
                   <th class="py-2.5 px-3 text-center">BATCH</th>
                 </tr>
               </thead>
@@ -2546,6 +2548,8 @@
               </label>
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs bg-[#F2F7FC] border border-[#D5E5F4] rounded-xl px-3.5 py-2">
                 <span class="text-slate-600">Total Nilai SP: <strong id="rec-po-total-preview" class="text-slate-800">Rp 0</strong></span>
+                <span class="text-slate-300 hidden sm:inline">|</span>
+                <span class="text-slate-600">Total Diskon: <strong id="rec-discount-total-preview" class="text-amber-700 font-bold">Rp 0</strong></span>
                 <span class="text-slate-300 hidden sm:inline">|</span>
                 <span class="text-slate-600"><span id="rec-ppn-total-caption">Nominal Hutang (+ PPN <span id="rec-ppn-rate-label">11</span>%)</span>: <strong id="rec-received-total-preview" class="text-sm font-extrabold text-[#124E96]">Rp 0</strong></span>
                 <span id="rec-merge-ap-preview" class="hidden w-full sm:w-auto text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg"></span>
@@ -6341,14 +6345,22 @@
     const _SVG_PENCIL_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>';
     const _SVG_TRASH_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
 
-    let _masterLookupCache = { ref: null, len: -1, sig: '', byId: new Map(), byName: new Map() };
+    let _masterLookupVersion = 0;
+    let _masterLookupCache = { ref: null, len: -1, ver: -1, sig: '', byId: new Map(), byName: new Map() };
+    function invalidateMasterItemLookupCache() {
+      _masterLookupVersion++;
+      _masterLookupCache.ref = null;
+      _masterLookupCache.len = -1;
+      _masterLookupCache.ver = -1;
+      _masterLookupCache.sig = '';
+    }
     function getMasterItemLookup() {
       const list = (typeof masterItems !== 'undefined' && Array.isArray(masterItems)) ? masterItems : [];
       const len = list.length;
       const first = len > 0 ? list[0] : null;
       const last = len > 0 ? list[len - 1] : null;
-      const sig = `${len}|${first?.id || ''}|${first?.name || ''}|${first?.largestUnit || ''}|${first?.mediumUnit || ''}|${first?.smallestUnit || ''}|${first?.conversion || ''}|${last?.id || ''}|${last?.name || ''}|${last?.manufacturer || ''}|${last?.factory || ''}`;
-      if (_masterLookupCache.ref === list && _masterLookupCache.len === len && _masterLookupCache.sig === sig) {
+      const sig = `${_masterLookupVersion}|${len}|${first?.id || ''}|${first?.name || ''}|${first?.largestUnit || ''}|${first?.mediumUnit || ''}|${first?.smallestUnit || ''}|${first?.conversion || ''}|${last?.id || ''}|${last?.name || ''}|${last?.manufacturer || ''}|${last?.factory || ''}`;
+      if (_masterLookupCache.ref === list && _masterLookupCache.len === len && _masterLookupCache.ver === _masterLookupVersion && _masterLookupCache.sig === sig) {
         return _masterLookupCache;
       }
       const byId = new Map();
@@ -6360,7 +6372,7 @@
         const nm = String(x.name || '').trim().toLowerCase();
         if (nm && !byName.has(nm)) byName.set(nm, x);
       }
-      _masterLookupCache = { ref: list, len, sig, byId, byName };
+      _masterLookupCache = { ref: list, len, ver: _masterLookupVersion, sig, byId, byName };
       return _masterLookupCache;
     }
 
@@ -6610,7 +6622,7 @@
       return Number.isFinite(num) ? Math.max(0, num) : 0;
     }
 
-    function formatDecimalNumberId(val, maxDec = 2) {
+    function formatDecimalNumberId(val, maxDec = 6) {
       if (val === '' || val === null || val === undefined) return '';
       const num = typeof val === 'number' ? Math.max(0, val) : parseDecimalRupiahInput(val);
       if (!Number.isFinite(num)) return '';
@@ -6621,13 +6633,14 @@
       });
     }
 
-    function formatRupiahFlexible(val) {
+    function formatRupiahFlexible(val, maxDec = 6) {
       const num = Number(val || 0);
       if (!Number.isFinite(num)) return 'Rp 0';
-      const rounded = Math.round(num * 100) / 100;
+      const factor = Math.pow(10, maxDec);
+      const rounded = Math.round(num * factor) / factor;
       return 'Rp ' + rounded.toLocaleString('id-ID', {
         minimumFractionDigits: 0,
-        maximumFractionDigits: 2
+        maximumFractionDigits: maxDec
       });
     }
 
@@ -6651,7 +6664,7 @@
       if (firstComma !== -1) {
         hasComma = true;
         intPartRaw = cleaned.slice(0, firstComma).replace(/[^\d]/g, '');
-        decPartRaw = cleaned.slice(firstComma + 1).replace(/[^\d]/g, '').slice(0, 2);
+        decPartRaw = cleaned.slice(firstComma + 1).replace(/[^\d]/g, '').slice(0, 6);
       } else {
         intPartRaw = cleaned.replace(/[^\d]/g, '');
       }
@@ -6683,7 +6696,7 @@
       const raw = String(el.value || '').trim();
       if (!raw) return;
       const num = parseDecimalRupiahInput(raw);
-      el.value = num > 0 ? formatDecimalNumberId(num, 2) : '';
+      el.value = num > 0 ? formatDecimalNumberId(num, 6) : '';
     }
 
     function formatNumberDots(val) {
@@ -11184,9 +11197,14 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       // 1x simpan atomik ke localStorage + Firebase (real-time tanpa delay beruntun)
       saveStateBatch(batchUpdates);
 
-      // Update UI Master Data seketika (tanpa render ganda)
+      invalidateMasterItemLookupCache();
+      // Update UI Master Data & sinkronkan tampilan terkait seketika
       resetMasterDataForm();
       renderMasterDataTable();
+      populateOrderDatalists();
+      if (typeof renderInventoryTable === 'function') renderInventoryTable();
+      if (typeof renderOrderDraftTable === 'function') renderOrderDraftTable();
+      if (typeof refreshActiveReceivingRowsFromMaster === 'function') refreshActiveReceivingRowsFromMaster();
       scheduleAlertBadgesUpdate();
 
       if (syncedOldMaster && syncedNewMaster) {
@@ -11200,22 +11218,38 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
 
     function syncMasterItemChangesAcrossApp(oldMaster, newMaster, batchCollector = null) {
       if (!oldMaster || !newMaster) return 0;
+      invalidateMasterItemLookupCache();
       const oldNameKey = (oldMaster.name || '').trim().toLowerCase();
       const newNameKey = (newMaster.name || '').trim().toLowerCase();
       const masterId = newMaster.id;
       const newCategory = newMaster.drugClass || newMaster.subCategory || 'Bebas';
-      const newUnit = newMaster.smallestUnit || 'Strip';
-      const newLargeUnit = newMaster.largestUnit || 'BOX';
+      const newUnit = (newMaster.smallestUnit || 'Strip').trim();
+      const newMedUnit = (newMaster.mediumUnit || '').trim();
+      const newLargeUnit = (newMaster.largestUnit || 'BOX').trim();
+      const newMedConv = Math.max(1, Number(newMaster.mediumConversion || 1));
+      const newSmallConv = Math.max(1, Number(newMaster.smallConversion || 1));
       const newConv = Math.max(1, Number(newMaster.conversion || 1));
       const newSupplier = (newMaster.manufacturer || '').trim();
       const newFactory = (newMaster.factory || '').trim();
       const newZat = (newMaster.activeIngredient || '').trim();
 
+      const oldLargeUnitKey = (oldMaster.largestUnit || '').trim().toLowerCase();
+      const oldMedUnitKey = (oldMaster.mediumUnit || '').trim().toLowerCase();
+      const oldSmallUnitKey = (oldMaster.smallestUnit || '').trim().toLowerCase();
+
+      const mapOrderUnit = (curUnit) => {
+        const u = String(curUnit || '').trim().toLowerCase();
+        if (!u || u === oldLargeUnitKey) return newLargeUnit;
+        if (oldMedUnitKey && u === oldMedUnitKey) return newMedUnit || newLargeUnit;
+        if (oldSmallUnitKey && u === oldSmallUnitKey) return newUnit;
+        return newLargeUnit;
+      };
+
       const isLinked = (obj, nameField = 'name') => {
         if (!obj) return false;
         if (masterId && obj.masterId && obj.masterId === masterId) return true;
         const n = String(obj[nameField] || obj.name || obj.itemName || '').trim().toLowerCase();
-        return Boolean(oldNameKey && n === oldNameKey);
+        return Boolean((oldNameKey && n === oldNameKey) || (newNameKey && n === newNameKey));
       };
 
       let totalUpdated = 0;
@@ -11229,6 +11263,12 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
             m.name = newMaster.name;
             m.category = newCategory;
             m.unit = newUnit;
+            m.smallestUnit = newUnit;
+            m.mediumUnit = newMedUnit;
+            m.largestUnit = newLargeUnit;
+            m.mediumConversion = newMedConv;
+            m.smallConversion = newSmallConv;
+            m.conversion = newConv;
             m.supplier = newSupplier || m.supplier || '';
             m.factory = newFactory;
             m.activeIngredient = newZat;
@@ -11260,8 +11300,12 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
             r.name = newMaster.name;
             r.activeIngredient = newZat;
             r.largestUnit = newLargeUnit;
+            r.mediumUnit = newMedUnit;
+            r.mediumConversion = newMedConv;
+            r.smallConversion = newSmallConv;
             r.smallestUnit = newUnit;
-            r.unit = newLargeUnit;
+            r.orderUnit = mapOrderUnit(r.orderUnit || r.unit);
+            r.unit = r.orderUnit;
             r.conversion = newConv;
             totalUpdated++;
           }
@@ -11279,8 +11323,12 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
               it.name = newMaster.name;
               it.activeIngredient = newZat;
               it.largestUnit = newLargeUnit;
+              it.mediumUnit = newMedUnit;
+              it.mediumConversion = newMedConv;
+              it.smallConversion = newSmallConv;
               it.smallestUnit = newUnit;
-              it.unit = newLargeUnit;
+              it.orderUnit = mapOrderUnit(it.orderUnit || it.unit);
+              it.unit = it.orderUnit;
               it.conversion = newConv;
               it.drugClass = newCategory;
               poChanged = true;
@@ -12585,21 +12633,21 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
 
       return `
         <button type="button" data-po-opt="1" onclick="${onClickAttr}"
-          class="w-full text-left px-3.5 py-2.5 ${activeCls} transition-colors flex items-center justify-between gap-3">
+          class="w-full text-left px-3.5 py-2.5 ${activeCls} transition-colors flex items-start justify-between gap-3">
           <div class="min-w-0 flex-1 space-y-1">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px] font-bold">${highlightSearchMatch(m.code, query)}</span>
-              <span class="font-bold text-slate-900 text-xs truncate">${highlightSearchMatch(m.name, query)}</span>
-              ${meta.alreadyInPo ? '<span class="px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[9.5px] font-extrabold">Sudah di SP</span>' : ''}
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px] font-bold shrink-0">${highlightSearchMatch(m.code, query)}</span>
+              <span class="font-bold text-slate-900 text-xs whitespace-normal break-words leading-snug">${highlightSearchMatch(m.name, query)}</span>
+              ${meta.alreadyInPo ? '<span class="px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[9.5px] font-extrabold shrink-0">Sudah di SP</span>' : ''}
             </div>
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10.5px] text-slate-500">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-slate-500 leading-snug">
               <span>Kemasan: <strong class="text-slate-700">1 ${m.largestUnit} = ${m.conversion} ${m.smallestUnit}</strong></span>
               <span>•</span>
               <span>${highlightSearchMatch(m.drugClass || 'Bebas', query)}</span>
-              ${m.manufacturer ? `<span>•</span><span class="truncate max-w-[180px]">${highlightSearchMatch(m.manufacturer, query)}</span>` : ''}
+              ${m.manufacturer ? `<span>•</span><span class="whitespace-normal break-words">${highlightSearchMatch(m.manufacturer, query)}</span>` : ''}
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-2 shrink-0 pt-0.5">
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stokBadgeCls}">Stok: ${meta.stok} ${m.smallestUnit}</span>
             <span class="px-2.5 py-1 rounded-lg bg-[#124E96] text-white text-[10px] font-bold">${mode === 'quick' ? (meta.alreadyInPo ? '+1 Jml' : '+ Tambah') : 'Pilih'}</span>
           </div>
@@ -12731,7 +12779,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
         dropEl.classList.add('hidden');
         return;
       }
-      const dropWidth = Math.min(Math.max(rect.width, 340), window.innerWidth - 16);
+      const dropWidth = Math.min(Math.max(rect.width, 480), window.innerWidth - 16);
       const maxLeft = Math.max(8, window.innerWidth - dropWidth - 8);
       const clampedLeft = Math.max(8, Math.min(rect.left, maxLeft));
       dropEl.style.width = dropWidth + 'px';
@@ -12887,9 +12935,11 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       if (!tbody) return;
 
       let grandTotal = 0;
+      let totalDiscount = 0;
       tbody.innerHTML = orderDraftRows.map((row, index) => {
         const calc = calculateOrderRowTotals(row);
         grandTotal += calc.totalWithPpn;
+        totalDiscount += Math.max(0, (row.qty * row.price) - calc.afterDisc);
         const isLinked = Boolean(row.masterId);
         return `
           <tr class="hover:bg-[#F2F7FC]/40">
@@ -12899,7 +12949,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
                 <span class="w-6 h-6 rounded-lg ${isLinked ? 'bg-emerald-100 text-emerald-700' : 'bg-[#F2F7FC] text-[#124E96]'} flex items-center justify-center absolute left-1.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors">
                   <i data-lucide="search" class="w-3.5 h-3.5"></i>
                 </span>
-                <input id="po-prod-input-${row.rowId}" type="search" autocomplete="off" value="${row.name.replace(/"/g, '&quot;')}"
+                <input id="po-prod-input-${row.rowId}" type="search" autocomplete="off" value="${row.name.replace(/"/g, '&quot;')}" title="${row.name.replace(/"/g, '&quot;')}"
                   onfocus="renderOrderRowProductDropdown('${row.rowId}')"
                   oninput="onOrderRowSearchInput('${row.rowId}', this.value)"
                   onkeydown="handleOrderRowSearchKeydown(event, '${row.rowId}')"
@@ -12957,6 +13007,8 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
         `;
       }).join('');
 
+      const tdEl = document.getElementById('order-draft-total-discount');
+      if (tdEl) tdEl.textContent = formatRupiahFlexible(totalDiscount);
       const gtEl = document.getElementById('order-draft-grand-total');
       if (gtEl) gtEl.textContent = formatRupiah(grandTotal);
       safeRefreshIcons();
@@ -13902,18 +13954,78 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       return isReceivingWithPpn() ? getPharmacyPpnRate() : 0;
     }
 
-    function calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, overrideDiscPct = null, overridePpnPct = null) {
+    function getReceivingRowDiscountInfo(tr, poItem, qtyRecv, buyPriceBig) {
+      const qty = Math.max(0, Number(qtyRecv || 0));
+      const price = Math.max(0, Number(buyPriceBig || 0));
+      const gross = qty * price;
+      const typeEl = tr?.querySelector('.rec-discount-type');
+      const discType = typeEl ? typeEl.value : 'PCT';
+      const discEl = tr?.querySelector('.rec-discount-input');
+
+      if (discType === 'RP') {
+        const rawNominal = discEl ? parseDecimalRupiahInput(discEl.value) : 0;
+        const discAmtLine = Math.max(0, Math.min(gross, Number.isFinite(rawNominal) ? rawNominal : 0));
+        const discPct = gross > 0 ? Math.round((discAmtLine / gross) * 10000) / 100 : 0;
+        return { discType: 'RP', discPct, discNominal: discAmtLine, discAmtLine };
+      }
+
+      const rawPctStr = discEl ? String(discEl.value || '').replace(',', '.') : String(poItem?.discountPct || 0);
+      const rawPct = parseFloat(rawPctStr);
+      const discPct = Math.max(0, Math.min(100, Number.isFinite(rawPct) ? rawPct : 0));
+      const discAmtLine = gross * (discPct / 100);
+      return { discType: 'PCT', discPct, discNominal: discAmtLine, discAmtLine };
+    }
+
+    function onReceivingDiscountTypeChange(selEl) {
+      const tr = selEl?.closest('tr');
+      const inp = tr?.querySelector('.rec-discount-input');
+      if (inp) {
+        inp.value = '0';
+        inp.placeholder = selEl.value === 'RP' ? '0,00' : '0';
+      }
+      updateReceivingTotalPreview();
+    }
+
+    function onReceivingDiscountInput(inputEl) {
+      const tr = inputEl?.closest('tr');
+      const discType = tr?.querySelector('.rec-discount-type')?.value || 'PCT';
+      if (discType === 'RP') {
+        sanitizeDecimalPriceInput(inputEl);
+      } else {
+        const cleaned = String(inputEl.value || '').replace(/[^\d.,]/g, '');
+        if (cleaned !== inputEl.value) inputEl.value = cleaned;
+      }
+      updateReceivingTotalPreview();
+    }
+
+    function onReceivingDiscountBlur(inputEl) {
+      const tr = inputEl?.closest('tr');
+      const discType = tr?.querySelector('.rec-discount-type')?.value || 'PCT';
+      if (discType === 'RP') {
+        formatDecimalPriceInputOnBlur(inputEl);
+      }
+      updateReceivingTotalPreview();
+    }
+
+    function calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, overrideDiscPct = null, overridePpnPct = null, discType = 'PCT', overrideDiscNominal = null) {
       const qty = Math.max(0, Number(qtyRecv || 0));
       const price = Math.max(0, Number(buyPriceBig || 0));
       if (qty <= 0 || price <= 0) return 0;
-      const rawDisc = overrideDiscPct !== null && overrideDiscPct !== undefined && overrideDiscPct !== ''
-        ? Number(overrideDiscPct)
-        : Number(poItem?.discountPct || 0);
-      const discPct = Math.max(0, Math.min(100, Number.isNaN(rawDisc) ? 0 : rawDisc));
+      const gross = qty * price;
+      let afterDisc = gross;
+      if (discType === 'RP' && overrideDiscNominal !== null && overrideDiscNominal !== undefined) {
+        const nom = Math.max(0, Math.min(gross, Number(overrideDiscNominal) || 0));
+        afterDisc = Math.max(0, gross - nom);
+      } else {
+        const rawDisc = overrideDiscPct !== null && overrideDiscPct !== undefined && overrideDiscPct !== ''
+          ? Number(overrideDiscPct)
+          : Number(poItem?.discountPct || 0);
+        const discPct = Math.max(0, Math.min(100, Number.isNaN(rawDisc) ? 0 : rawDisc));
+        afterDisc = gross * (1 - discPct / 100);
+      }
       const ppnPct = (overridePpnPct !== null && overridePpnPct !== undefined && overridePpnPct !== '')
         ? Math.max(0, Number(overridePpnPct) || 0)
         : getPharmacyPpnRate();
-      const afterDisc = (qty * price) * (1 - discPct / 100);
       return Math.round(afterDisc * (1 + ppnPct / 100) * 100) / 100;
     }
 
@@ -13944,10 +14056,12 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const poId = document.getElementById('rec-po-select')?.value;
       const po = purchaseOrders.find(x => x.id === poId);
       const poTotEl = document.getElementById('rec-po-total-preview');
+      const discTotEl = document.getElementById('rec-discount-total-preview');
       const recTotEl = document.getElementById('rec-received-total-preview');
 
       if (!po) {
         if (poTotEl) poTotEl.textContent = formatRupiah(0);
+        if (discTotEl) discTotEl.textContent = formatRupiah(0);
         if (recTotEl) recTotEl.textContent = formatRupiah(0);
         const mergePreviewEl = document.getElementById('rec-merge-ap-preview');
         if (mergePreviewEl) {
@@ -13958,6 +14072,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       }
 
       let receivedTotal = 0;
+      let totalDiscount = 0;
       document.querySelectorAll('#receiving-items-tbody tr[data-rec-idx]').forEach(tr => {
         const idx = Number(tr.getAttribute('data-rec-idx'));
         const poItem = po.items[idx];
@@ -13965,13 +14080,15 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const qtyRecv = Math.max(0, Number(tr.querySelector('.rec-qty-input')?.value || 0));
         const priceVal = parseDecimalRupiahInput(tr.querySelector('.rec-price-input')?.value);
         const buyPriceBig = priceVal > 0 ? priceVal : Number(poItem.price || 0);
-        const discEl = tr.querySelector('.rec-discount-input');
-        const discPct = discEl ? Number(discEl.value || 0) : Number(poItem.discountPct || 0);
-        receivedTotal += calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discPct, effPpnRate);
+        const discInfo = getReceivingRowDiscountInfo(tr, poItem, qtyRecv, buyPriceBig);
+        totalDiscount += Math.max(0, Number(discInfo.discAmtLine || 0));
+        receivedTotal += calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discInfo.discPct, effPpnRate, discInfo.discType, discInfo.discNominal);
       });
+      totalDiscount = Math.round(totalDiscount * 1000000) / 1000000;
       receivedTotal = Math.round(receivedTotal * 100) / 100;
 
       if (poTotEl) poTotEl.textContent = formatRupiah(Number(po.totalValue || 0));
+      if (discTotEl) discTotEl.textContent = formatRupiahFlexible(totalDiscount);
       if (recTotEl) recTotEl.textContent = formatRupiahFlexible(receivedTotal);
 
       const mergePreviewEl = document.getElementById('rec-merge-ap-preview');
@@ -14212,6 +14329,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         );
         closeRemBtn.classList.toggle('hidden', !showCloseRem);
       }
+      if (typeof refreshActiveReceivingRowsFromMaster === 'function') refreshActiveReceivingRowsFromMaster();
       renderReceivingInvoiceQuickChips();
       updateReceivingTotalPreview();
       renderLpbHistoryTable();
@@ -14252,27 +14370,44 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const edStr = defaultEd.toISOString().slice(0, 10);
 
       tbody.innerHTML = po.items.map((item, idx) => {
+        const linkedMaster = findLinkedMasterItem(item);
+        if (linkedMaster) {
+          item.masterId = linkedMaster.id;
+          item.name = linkedMaster.name || item.name;
+          item.largestUnit = (linkedMaster.largestUnit || item.largestUnit || 'BOX').trim();
+          item.mediumUnit = (linkedMaster.mediumUnit || '').trim();
+          item.mediumConversion = Math.max(1, Number(linkedMaster.mediumConversion || 1));
+          item.smallConversion = Math.max(1, Number(linkedMaster.smallConversion || 1));
+          item.smallestUnit = (linkedMaster.smallestUnit || item.smallestUnit || 'Strip').trim();
+          item.conversion = Math.max(1, Number(linkedMaster.conversion || 1));
+        }
         const remaining = Math.max(0, item.qtyOrdered - (item.qtyReceived || 0));
-        const orderUnit = item.orderUnit || item.largestUnit;
-        const isSmallOrder = orderUnit.toLowerCase() === (item.smallestUnit || '').toLowerCase();
-        const isMediumOrder = Boolean(item.mediumUnit) && orderUnit.toLowerCase() === (item.mediumUnit || '').toLowerCase();
-        const effConv = isSmallOrder
-          ? 1
-          : isMediumOrder
-            ? Math.max(1, Number(item.smallConversion || 1))
-            : Math.max(1, Number(item.conversion || 1));
+        const orderUnit = (item.orderUnit || item.largestUnit || 'BOX').trim();
+        const unitTier = getReceivingUnitTier(item, orderUnit);
+        const effConv = getEffectiveConvForUnit(item, orderUnit);
         const masukStok = remaining * effConv;
         const unitChain = item.mediumUnit
           ? `1 ${item.largestUnit} = ${item.mediumConversion || 1} ${item.mediumUnit} = ${item.conversion} ${item.smallestUnit}`
           : `1 ${item.largestUnit} = ${item.conversion} ${item.smallestUnit}`;
+        const unitChoices = [item.largestUnit, item.mediumUnit, item.smallestUnit]
+          .filter(Boolean)
+          .filter((u, i, arr) => arr.findIndex(x => x.toLowerCase() === u.toLowerCase()) === i);
+        const safeOrderUnit = orderUnit.replace(/"/g, '&quot;');
+        const safeSmallUnit = (item.smallestUnit || '').replace(/"/g, '&quot;');
         return `
-          <tr data-rec-idx="${idx}" data-is-split="false" data-eff-conv="${effConv}" class="hover:bg-[#F2F7FC]/40">
+          <tr data-rec-idx="${idx}" data-is-split="false" data-eff-conv="${effConv}" data-order-unit="${safeOrderUnit}" data-small-unit="${safeSmallUnit}" data-unit-tier="${unitTier}" class="hover:bg-[#F2F7FC]/40">
             <td class="py-2.5 px-3 font-bold text-slate-800">${item.name}</td>
             <td class="py-2.5 px-3 text-center font-semibold">${remaining} ${orderUnit}</td>
             <td class="py-2.5 px-3 text-center">
-              <input type="number" min="0" max="${remaining}" value="${remaining}"
-                oninput="recalcReceivingRow(this, ${effConv}, '${item.smallestUnit}')"
-                class="rec-qty-input w-20 text-center px-2 py-1.5 rounded-lg border border-slate-200 font-bold" />
+              <div class="flex flex-col items-center gap-1">
+                <input type="number" min="0" max="${remaining}" value="${remaining}"
+                  oninput="recalcReceivingRow(this)"
+                  class="rec-qty-input w-20 text-center px-2 py-1.5 rounded-lg border border-slate-200 font-bold" />
+                <select onchange="onReceivingUnitChange(this)" title="Satuan penerimaan barang (ubah langsung tanpa mengulang)"
+                  class="rec-unit-select w-20 text-center px-1 py-0.5 rounded-md border border-[#D5E5F4] bg-[#F2F7FC] text-[10px] font-bold text-[#124E96] outline-none cursor-pointer">
+                  ${unitChoices.map(u => `<option value="${u.replace(/"/g, '&quot;')}" ${u.toLowerCase() === orderUnit.toLowerCase() ? 'selected' : ''}>${u}</option>`).join('')}
+                </select>
+              </div>
             </td>
             <td class="py-2.5 px-3 text-center text-[11px] font-semibold text-slate-600">${unitChain}</td>
             <td class="py-2.5 px-3 text-center font-extrabold text-emerald-700 rec-converted-cell">+${masukStok} ${item.smallestUnit}</td>
@@ -14285,15 +14420,23 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
                 class="rec-ed-input px-2 py-1.5 rounded-lg border border-slate-200" />
             </td>
             <td class="py-2.5 px-3 text-right">
-              <input type="text" inputmode="decimal" value="${Number(item.price || 0) > 0 ? formatDecimalNumberId(item.price, 2) : ''}" placeholder="0,00"
+              <input type="text" inputmode="decimal" value="${Number(item.price || 0) > 0 ? formatDecimalNumberId(item.price, 6) : ''}" placeholder="0,00"
                 oninput="sanitizeDecimalPriceInput(this); updateReceivingTotalPreview();"
                 onblur="formatDecimalPriceInputOnBlur(this); updateReceivingTotalPreview();"
                 class="rec-price-input w-32 text-right px-2 py-1.5 rounded-lg border border-slate-200 font-semibold outline-none focus:border-[#124E96]" />
             </td>
             <td class="py-2.5 px-3 text-center">
-              <input type="number" min="0" max="100" step="any" value="${Number(item.discountPct || 0)}"
-                oninput="updateReceivingTotalPreview()"
-                class="rec-discount-input w-20 text-center px-2 py-1.5 rounded-lg border border-slate-200 font-semibold" />
+              <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white overflow-hidden focus-within:border-[#124E96]">
+                <select onchange="onReceivingDiscountTypeChange(this)" title="Pilih jenis diskon: Persen (%) atau Nominal (Rp)"
+                  class="rec-discount-type bg-slate-50 border-r border-slate-200 px-1.5 py-1.5 text-[11px] font-bold text-[#124E96] outline-none cursor-pointer">
+                  <option value="PCT" selected>%</option>
+                  <option value="RP">Rp</option>
+                </select>
+                <input type="text" inputmode="decimal" value="${Number(item.discountPct || 0)}" placeholder="0"
+                  oninput="onReceivingDiscountInput(this)"
+                  onblur="onReceivingDiscountBlur(this)"
+                  class="rec-discount-input w-20 text-right px-2 py-1.5 text-xs font-semibold outline-none bg-transparent" />
+              </div>
             </td>
             <td class="py-2.5 px-3 text-center">
               <button type="button" onclick="splitReceivingBatchRow(this, ${idx})"
@@ -14323,23 +14466,36 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const edStr = defaultEd.toISOString().slice(0, 10);
       const suffixChar = String.fromCharCode(65 + existingSplits);
 
-      const orderUnit = item.orderUnit || item.largestUnit;
-      const isSmallOrder = orderUnit.toLowerCase() === (item.smallestUnit || '').toLowerCase();
-      const isMediumOrder = Boolean(item.mediumUnit) && orderUnit.toLowerCase() === (item.mediumUnit || '').toLowerCase();
-      const effConv = isSmallOrder
-        ? 1
-        : isMediumOrder
-          ? Math.max(1, Number(item.smallConversion || 1))
-          : Math.max(1, Number(item.conversion || 1));
+      const linkedMaster = findLinkedMasterItem(item);
+      if (linkedMaster) {
+        item.masterId = linkedMaster.id;
+        item.name = linkedMaster.name || item.name;
+        item.largestUnit = (linkedMaster.largestUnit || item.largestUnit || 'BOX').trim();
+        item.mediumUnit = (linkedMaster.mediumUnit || '').trim();
+        item.mediumConversion = Math.max(1, Number(linkedMaster.mediumConversion || 1));
+        item.smallConversion = Math.max(1, Number(linkedMaster.smallConversion || 1));
+        item.smallestUnit = (linkedMaster.smallestUnit || item.smallestUnit || 'Strip').trim();
+        item.conversion = Math.max(1, Number(linkedMaster.conversion || 1));
+      }
+      const orderUnit = (parentTr?.querySelector('.rec-unit-select')?.value || parentTr?.getAttribute('data-order-unit') || item.orderUnit || item.largestUnit || 'BOX').trim();
+      const unitTier = getReceivingUnitTier(item, orderUnit);
+      const effConv = getEffectiveConvForUnit(item, orderUnit);
       const unitChain = item.mediumUnit
         ? `1 ${item.largestUnit} = ${item.mediumConversion || 1} ${item.mediumUnit} = ${item.conversion} ${item.smallestUnit}`
         : `1 ${item.largestUnit} = ${item.conversion} ${item.smallestUnit}`;
-      const parentDiscVal = parentTr?.querySelector('.rec-discount-input')?.value ?? Number(item.discountPct || 0);
+      const unitChoices = [item.largestUnit, item.mediumUnit, item.smallestUnit]
+        .filter(Boolean)
+        .filter((u, i, arr) => arr.findIndex(x => x.toLowerCase() === u.toLowerCase()) === i);
+      const parentDiscType = parentTr?.querySelector('.rec-discount-type')?.value || 'PCT';
+      const parentDiscVal = parentTr?.querySelector('.rec-discount-input')?.value ?? String(Number(item.discountPct || 0));
 
       const newTr = document.createElement('tr');
       newTr.setAttribute('data-rec-idx', idx);
       newTr.setAttribute('data-is-split', 'true');
-      newTr.setAttribute('data-eff-conv', effConv);
+      newTr.setAttribute('data-eff-conv', String(effConv));
+      newTr.setAttribute('data-order-unit', orderUnit);
+      newTr.setAttribute('data-small-unit', item.smallestUnit || '');
+      newTr.setAttribute('data-unit-tier', unitTier);
       newTr.className = 'bg-[#F2F7FC]/60 hover:bg-[#F2F7FC]';
       newTr.innerHTML = `
         <td class="py-2.5 px-3 pl-6 text-slate-700">
@@ -14347,9 +14503,15 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         </td>
         <td class="py-2.5 px-3 text-center text-[11px] text-slate-400">Pecahan SP</td>
         <td class="py-2.5 px-3 text-center">
-          <input type="number" min="0" max="${remaining}" value="0"
-            oninput="recalcReceivingRow(this, ${effConv}, '${item.smallestUnit}')"
-            class="rec-qty-input w-20 text-center px-2 py-1.5 rounded-lg border border-[#124E96]/40 bg-white font-bold" />
+          <div class="flex flex-col items-center gap-1">
+            <input type="number" min="0" max="${remaining}" value="0"
+              oninput="recalcReceivingRow(this)"
+              class="rec-qty-input w-20 text-center px-2 py-1.5 rounded-lg border border-[#124E96]/40 bg-white font-bold" />
+            <select onchange="onReceivingUnitChange(this)" title="Satuan penerimaan barang (ubah langsung tanpa mengulang)"
+              class="rec-unit-select w-20 text-center px-1 py-0.5 rounded-md border border-[#D5E5F4] bg-white text-[10px] font-bold text-[#124E96] outline-none cursor-pointer">
+              ${unitChoices.map(u => `<option value="${u.replace(/"/g, '&quot;')}" ${u.toLowerCase() === orderUnit.toLowerCase() ? 'selected' : ''}>${u}</option>`).join('')}
+            </select>
+          </div>
         </td>
         <td class="py-2.5 px-3 text-center text-[11px] font-semibold text-slate-600">${unitChain}</td>
         <td class="py-2.5 px-3 text-center font-extrabold text-emerald-700 rec-converted-cell">+0 ${item.smallestUnit}</td>
@@ -14362,15 +14524,23 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
             class="rec-ed-input px-2 py-1.5 rounded-lg border border-slate-200 bg-white" />
         </td>
         <td class="py-2.5 px-3 text-right">
-          <input type="text" inputmode="decimal" value="${Number(item.price || 0) > 0 ? formatDecimalNumberId(item.price, 2) : ''}" placeholder="0,00"
+          <input type="text" inputmode="decimal" value="${Number(item.price || 0) > 0 ? formatDecimalNumberId(item.price, 6) : ''}" placeholder="0,00"
             oninput="sanitizeDecimalPriceInput(this); updateReceivingTotalPreview();"
             onblur="formatDecimalPriceInputOnBlur(this); updateReceivingTotalPreview();"
             class="rec-price-input w-32 text-right px-2 py-1.5 rounded-lg border border-slate-200 font-semibold bg-white outline-none focus:border-[#124E96]" />
         </td>
         <td class="py-2.5 px-3 text-center">
-          <input type="number" min="0" max="100" step="any" value="${Number(parentDiscVal || 0)}"
-            oninput="updateReceivingTotalPreview()"
-            class="rec-discount-input w-20 text-center px-2 py-1.5 rounded-lg border border-slate-200 font-semibold bg-white" />
+          <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white overflow-hidden focus-within:border-[#124E96]">
+            <select onchange="onReceivingDiscountTypeChange(this)" title="Pilih jenis diskon: Persen (%) atau Nominal (Rp)"
+              class="rec-discount-type bg-slate-50 border-r border-slate-200 px-1.5 py-1.5 text-[11px] font-bold text-[#124E96] outline-none cursor-pointer">
+              <option value="PCT" ${parentDiscType === 'PCT' ? 'selected' : ''}>%</option>
+              <option value="RP" ${parentDiscType === 'RP' ? 'selected' : ''}>Rp</option>
+            </select>
+            <input type="text" inputmode="decimal" value="${String(parentDiscVal || '0').replace(/"/g, '&quot;')}" placeholder="${parentDiscType === 'RP' ? '0,00' : '0'}"
+              oninput="onReceivingDiscountInput(this)"
+              onblur="onReceivingDiscountBlur(this)"
+              class="rec-discount-input w-20 text-right px-2 py-1.5 text-xs font-semibold outline-none bg-transparent" />
+          </div>
         </td>
         <td class="py-2.5 px-3 text-center">
           <button type="button" onclick="removeSplitBatchRow(this)"
@@ -14388,11 +14558,138 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       updateReceivingTotalPreview();
     }
 
-    function recalcReceivingRow(inputEl, conversion, smallestUnit) {
+    function getReceivingUnitTier(poItem, unitName) {
+      const largestUnit = (poItem?.largestUnit || 'BOX').trim();
+      const mediumUnit = (poItem?.mediumUnit || '').trim();
+      const smallestUnit = (poItem?.smallestUnit || 'Strip').trim();
+      const uLower = (unitName || poItem?.orderUnit || largestUnit).trim().toLowerCase();
+      if (uLower === smallestUnit.toLowerCase()) return 'SMALL';
+      if (mediumUnit && uLower === mediumUnit.toLowerCase()) return 'MEDIUM';
+      return 'LARGE';
+    }
+
+    function getEffectiveConvForUnit(poItem, unitName) {
+      const tier = getReceivingUnitTier(poItem, unitName);
+      if (tier === 'SMALL') return 1;
+      if (tier === 'MEDIUM') return Math.max(1, Number(poItem?.smallConversion || 1));
+      return Math.max(1, Number(poItem?.conversion || 1));
+    }
+
+    function onReceivingUnitChange(selEl) {
+      const tr = selEl?.closest('tr');
+      if (!tr) return;
+      const idx = Number(tr.getAttribute('data-rec-idx'));
+      const poId = document.getElementById('rec-po-select')?.value;
+      const po = purchaseOrders.find(x => x.id === poId);
+      const poItem = po?.items?.[idx];
+      if (!poItem) return;
+
+      const chosenUnit = (selEl.value || poItem.largestUnit || 'BOX').trim();
+      const tier = getReceivingUnitTier(poItem, chosenUnit);
+      const effConv = getEffectiveConvForUnit(poItem, chosenUnit);
+      tr.setAttribute('data-order-unit', chosenUnit);
+      tr.setAttribute('data-unit-tier', tier);
+      tr.setAttribute('data-eff-conv', String(effConv));
+      tr.setAttribute('data-small-unit', (poItem.smallestUnit || 'Strip').trim());
+      recalcReceivingRow(tr.querySelector('.rec-qty-input'));
+    }
+
+    function recalcReceivingRow(inputEl, fallbackConv = null, fallbackSmallUnit = null) {
+      const tr = inputEl?.closest('tr');
+      if (!tr) return;
       const qty = Math.max(0, Number(inputEl.value) || 0);
-      const tr = inputEl.closest('tr');
-      const cell = tr?.querySelector('.rec-converted-cell');
-      if (cell) cell.textContent = `+${qty * conversion} ${smallestUnit}`;
+      const effConv = Math.max(1, Number(tr.getAttribute('data-eff-conv') || fallbackConv || 1));
+      const smallUnit = tr.getAttribute('data-small-unit') || fallbackSmallUnit || '';
+      const cell = tr.querySelector('.rec-converted-cell');
+      if (cell) cell.textContent = `+${qty * effConv} ${smallUnit}`;
+      updateReceivingTotalPreview();
+    }
+
+    function refreshActiveReceivingRowsFromMaster() {
+      const poId = document.getElementById('rec-po-select')?.value;
+      if (!poId) return;
+      const po = purchaseOrders.find(x => x.id === poId);
+      if (!po || !Array.isArray(po.items)) return;
+
+      const rows = document.querySelectorAll('#receiving-items-tbody tr[data-rec-idx]');
+      if (!rows.length) return;
+
+      rows.forEach(tr => {
+        const idx = Number(tr.getAttribute('data-rec-idx'));
+        const poItem = po.items[idx];
+        if (!poItem) return;
+
+        const linkedMaster = findLinkedMasterItem(poItem);
+        if (linkedMaster) {
+          poItem.masterId = linkedMaster.id;
+          poItem.name = linkedMaster.name || poItem.name;
+          poItem.largestUnit = (linkedMaster.largestUnit || poItem.largestUnit || 'BOX').trim();
+          poItem.mediumUnit = (linkedMaster.mediumUnit || '').trim();
+          poItem.mediumConversion = Math.max(1, Number(linkedMaster.mediumConversion || 1));
+          poItem.smallConversion = Math.max(1, Number(linkedMaster.smallConversion || 1));
+          poItem.smallestUnit = (linkedMaster.smallestUnit || poItem.smallestUnit || 'Strip').trim();
+          poItem.conversion = Math.max(1, Number(linkedMaster.conversion || 1));
+        }
+
+        const largestUnit = (poItem.largestUnit || 'BOX').trim();
+        const mediumUnit = (poItem.mediumUnit || '').trim();
+        const smallestUnit = (poItem.smallestUnit || 'Strip').trim();
+        const mediumConversion = Math.max(1, Number(poItem.mediumConversion || 1));
+        const totalConversion = Math.max(1, Number(poItem.conversion || 1));
+
+        const prevTier = tr.getAttribute('data-unit-tier') || getReceivingUnitTier(poItem, tr.querySelector('.rec-unit-select')?.value || tr.getAttribute('data-order-unit') || poItem.orderUnit || largestUnit);
+        let activeUnit = largestUnit;
+        if (prevTier === 'SMALL') activeUnit = smallestUnit;
+        else if (prevTier === 'MEDIUM') activeUnit = mediumUnit || largestUnit;
+        else activeUnit = largestUnit;
+
+        const unitChoices = [largestUnit, mediumUnit, smallestUnit]
+          .filter(Boolean)
+          .filter((u, i, arr) => arr.findIndex(x => x.toLowerCase() === u.toLowerCase()) === i);
+
+        const unitSel = tr.querySelector('.rec-unit-select');
+        if (unitSel) {
+          unitSel.innerHTML = unitChoices.map(u => `<option value="${u.replace(/"/g, '&quot;')}" ${u.toLowerCase() === activeUnit.toLowerCase() ? 'selected' : ''}>${u}</option>`).join('');
+          unitSel.value = activeUnit;
+        }
+
+        const effConv = getEffectiveConvForUnit(poItem, activeUnit);
+        const unitChain = mediumUnit
+          ? `1 ${largestUnit} = ${mediumConversion} ${mediumUnit} = ${totalConversion} ${smallestUnit}`
+          : `1 ${largestUnit} = ${totalConversion} ${smallestUnit}`;
+
+        tr.setAttribute('data-order-unit', activeUnit);
+        tr.setAttribute('data-small-unit', smallestUnit);
+        tr.setAttribute('data-unit-tier', getReceivingUnitTier(poItem, activeUnit));
+        tr.setAttribute('data-eff-conv', String(effConv));
+
+        const isSplit = tr.getAttribute('data-is-split') === 'true';
+        const tds = tr.querySelectorAll('td');
+        if (tds[0]) {
+          tds[0].innerHTML = isSplit
+            ? `<span class="text-[10.5px] font-bold text-[#124E96]">↳ Batch Tambahan:</span> ${poItem.name}`
+            : poItem.name;
+        }
+        if (tds[1] && !isSplit) {
+          const remaining = Math.max(0, Number(poItem.qtyOrdered || 0) - Number(poItem.qtyReceived || 0));
+          tds[1].textContent = `${remaining} ${poItem.orderUnit || largestUnit}`;
+        }
+
+        const qtyInput = tr.querySelector('.rec-qty-input');
+        const curQty = Math.max(0, Number(qtyInput?.value || 0));
+        if (qtyInput) {
+          qtyInput.setAttribute('oninput', 'recalcReceivingRow(this)');
+        }
+
+        if (tds[3]) {
+          tds[3].textContent = unitChain;
+        }
+        const convCell = tr.querySelector('.rec-converted-cell');
+        if (convCell) {
+          convCell.textContent = `+${curQty * effConv} ${smallestUnit}`;
+        }
+      });
+
       updateReceivingTotalPreview();
     }
 
@@ -14426,12 +14723,12 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const batch = (tr.querySelector('.rec-batch-input')?.value || '').trim() || 'BTH-NEW';
         const expiry = tr.querySelector('.rec-ed-input')?.value;
         const buyPriceBig = parseDecimalRupiahInput(tr.querySelector('.rec-price-input')?.value) || Number(poItem.price || 0);
-        const discInputEl = tr.querySelector('.rec-discount-input');
-        const rawDiscVal = discInputEl ? Number(discInputEl.value || 0) : Number(poItem.discountPct || 0);
-        const discPct = Math.max(0, Math.min(100, Number.isNaN(rawDiscVal) ? 0 : rawDiscVal));
+        const discInfo = getReceivingRowDiscountInfo(tr, poItem, qtyRecv, buyPriceBig);
+        const discPct = discInfo.discPct;
         const effConv = Math.max(1, Number(tr.getAttribute('data-eff-conv') || poItem.conversion || 1));
         const addedSmallestUnits = qtyRecv * effConv;
-        const unitBasePrice = (buyPriceBig * (1 - discPct / 100)) / effConv;
+        const lineAfterDisc = Math.max(0, (qtyRecv * buyPriceBig) - discInfo.discAmtLine);
+        const unitBasePrice = addedSmallestUnits > 0 ? (lineAfterDisc / addedSmallestUnits) : 0;
         const itemPpnRate = effPpnRate;
         const unitBuyPrice = withPpn
           ? Math.round(unitBasePrice * (1 + itemPpnRate / 100))
@@ -14548,22 +14845,25 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           }
         }
 
-        let lineAmount = calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discPct, effPpnRate);
+        let lineAmount = calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discInfo.discPct, effPpnRate, discInfo.discType, discInfo.discNominal);
         if (lineAmount <= 0 && Number(poItem.total || 0) > 0 && Number(poItem.qtyOrdered || 0) > 0) {
           lineAmount = Math.round((Number(poItem.total) / Number(poItem.qtyOrdered)) * qtyRecv);
         }
         totalReceivedAmount += lineAmount;
 
+        const chosenRecvUnit = (tr.querySelector('.rec-unit-select')?.value || tr.getAttribute('data-order-unit') || poItem.orderUnit || poItem.largestUnit || 'BOX').trim();
         receivedItems.push({
           name: poItem.name,
           qtyReceivedBig: qtyRecv,
-          largestUnit: poItem.largestUnit,
-          conversion: poItem.conversion,
+          largestUnit: chosenRecvUnit,
+          conversion: effConv,
           addedSmallestUnits,
           smallestUnit: poItem.smallestUnit,
           buyPriceBig,
           unitBuyPrice,
           discountPct: discPct,
+          discountType: discInfo.discType,
+          discountNominal: discInfo.discAmtLine,
           withPpn,
           ppnRate: effPpnRate,
           lineAmount,
@@ -23588,8 +23888,12 @@ function printFinanceReport() {
         const vOpname = parseSafe(STORAGE_KEYS.OPNAME_AGENDAS); if (Array.isArray(vOpname)) opnameAgendas = vOpname;
 
         if (adaPerubahan) {
+          if (typeof invalidateMasterItemLookupCache === 'function') invalidateMasterItemLookupCache();
           applyBranding();
-          if (currentUser) refreshAllViews();
+          if (currentUser) {
+            refreshAllViews();
+            if (typeof refreshActiveReceivingRowsFromMaster === 'function') refreshActiveReceivingRowsFromMaster();
+          }
         }
       } catch (e) {
         console.error('Gagal membaca data cloud:', e);
