@@ -2476,6 +2476,16 @@
         </div>
 
         <form id="receiving-form" onsubmit="saveGoodsReceipt(event)" class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-5">
+          <input type="hidden" id="rec-edit-lpb-id" value="" />
+          <div id="rec-edit-banner" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <div class="flex items-center gap-2">
+              <i data-lucide="edit-3" class="w-4 h-4 text-amber-700 shrink-0"></i>
+              <span>Mode Edit Penerimaan (LPB): <strong id="rec-edit-banner-number" class="font-mono font-extrabold">-</strong> — Perubahan akan otomatis menyesuaikan stok inventaris, kartu stok, status SP, dan hutang PBF terkait.</span>
+            </div>
+            <button type="button" onclick="cancelEditGoodsReceipt()" class="px-3 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold text-[11px] self-start sm:self-auto shrink-0 cursor-pointer">
+              Batal Edit
+            </button>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
@@ -2565,9 +2575,14 @@
                 <span id="rec-merge-ap-preview" class="hidden w-full sm:w-auto text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg"></span>
               </div>
             </div>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 shrink-0 self-start sm:self-end">
-              <i data-lucide="package-check" class="w-4 h-4"></i> Proses Penerimaan &amp; Tambah Stok
-            </button>
+            <div class="flex items-center gap-2 shrink-0 self-start sm:self-end">
+              <button type="button" id="rec-cancel-edit-btn" onclick="cancelEditGoodsReceipt()" class="hidden px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">
+                Batal Edit
+              </button>
+              <button type="submit" id="rec-submit-btn" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="package-check" class="w-4 h-4"></i> <span id="rec-submit-btn-label">Proses Penerimaan &amp; Tambah Stok</span>
+              </button>
+            </div>
           </div>
         </form>
 
@@ -14806,13 +14821,27 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const poItem = po?.items?.[idx];
       if (!poItem) return;
 
+      const linkedMaster = findLinkedMasterItem(poItem);
+      if (linkedMaster) {
+        poItem.masterId = linkedMaster.id;
+        poItem.largestUnit = (linkedMaster.largestUnit || poItem.largestUnit || 'BOX').trim();
+        poItem.mediumUnit = (linkedMaster.mediumUnit || '').trim();
+        poItem.mediumConversion = Math.max(1, Number(linkedMaster.mediumConversion || 1));
+        poItem.smallConversion = Math.max(1, Number(linkedMaster.smallConversion || 1));
+        poItem.smallestUnit = (linkedMaster.smallestUnit || poItem.smallestUnit || 'Strip').trim();
+        poItem.conversion = Math.max(1, Number(linkedMaster.conversion || 1));
+      }
+
       const chosenUnit = (selEl.value || poItem.largestUnit || 'BOX').trim();
       const tier = getReceivingUnitTier(poItem, chosenUnit);
       const effConv = getEffectiveConvForUnit(poItem, chosenUnit);
+      const smallUnit = (poItem.smallestUnit || 'Strip').trim();
       tr.setAttribute('data-order-unit', chosenUnit);
       tr.setAttribute('data-unit-tier', tier);
       tr.setAttribute('data-eff-conv', String(effConv));
-      tr.setAttribute('data-small-unit', (poItem.smallestUnit || 'Strip').trim());
+      tr.setAttribute('data-small-unit', smallUnit);
+      const convLabel = tr.querySelector('.rec-conv-label');
+      if (convLabel) convLabel.textContent = `1 ${chosenUnit} = ${effConv} ${smallUnit}`;
       recalcReceivingRow(tr.querySelector('.rec-qty-input'));
     }
 
@@ -14915,10 +14944,212 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       updateReceivingTotalPreview();
     }
 
+    function cancelEditGoodsReceipt(silent = false) {
+      const editIdEl = document.getElementById('rec-edit-lpb-id');
+      if (editIdEl) editIdEl.value = '';
+      document.getElementById('rec-edit-banner')?.classList.add('hidden');
+      document.getElementById('rec-cancel-edit-btn')?.classList.add('hidden');
+      const labelEl = document.getElementById('rec-submit-btn-label');
+      if (labelEl) labelEl.textContent = 'Proses Penerimaan & Tambah Stok';
+      const sel = document.getElementById('rec-po-select');
+      if (sel) sel.disabled = false;
+      document.getElementById('receiving-form')?.reset();
+      const tbody = document.getElementById('receiving-items-tbody');
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Pilih Surat Pesanan (SP) terlebih dahulu untuk memuat daftar barang.</td></tr>`;
+      }
+      if (!silent) {
+        initPenerimaanView();
+        showToast('Mode edit penerimaan dibatalkan.', 'info');
+      }
+    }
+
+    function formatDecimalRupiahNumber(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n === 0) return '0';
+      const rounded = Math.round(n * 100) / 100;
+      const parts = String(rounded).split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return parts.length > 1 ? `${parts[0]},${parts[1]}` : parts[0];
+    }
+
+    function editGoodsReceipt(lpbId) {
+      try {
+      const lpb = goodsReceipts.find(x => String(x?.id || '') === String(lpbId || ''));
+      if (!lpb) {
+        showToast('Data penerimaan (LPB) tidak ditemukan.', 'error');
+        return;
+      }
+
+      const po = purchaseOrders.find(x => String(x?.poNumber || '').trim() === String(lpb.poNumber || '').trim());
+      if (!po) {
+        showToast(`Surat Pesanan (${lpb.poNumber || '-'}) tidak ditemukan sehingga LPB tidak dapat diedit.`, 'error');
+        return;
+      }
+
+      const editIdEl = document.getElementById('rec-edit-lpb-id');
+      if (editIdEl) editIdEl.value = lpb.id;
+      document.getElementById('rec-edit-banner')?.classList.remove('hidden');
+      const bannerNum = document.getElementById('rec-edit-banner-number');
+      if (bannerNum) bannerNum.textContent = lpb.lpbNumber || '-';
+      document.getElementById('rec-cancel-edit-btn')?.classList.remove('hidden');
+      const labelEl = document.getElementById('rec-submit-btn-label');
+      if (labelEl) labelEl.textContent = 'Simpan Perubahan Penerimaan (LPB)';
+
+      const sel = document.getElementById('rec-po-select');
+      if (sel) {
+        const hasOpt = Array.from(sel.options).some(o => o.value === po.id);
+        if (!hasOpt) {
+          const opt = document.createElement('option');
+          opt.value = po.id;
+          opt.textContent = `${po.poNumber} — ${po.supplier} (${po.date}) [Mode Edit LPB]`;
+          sel.appendChild(opt);
+        }
+        sel.value = po.id;
+        sel.disabled = true;
+      }
+      document.getElementById('btn-cancel-selected-po')?.classList.add('hidden');
+      document.getElementById('btn-close-remaining-po')?.classList.add('hidden');
+
+      const invEl = document.getElementById('rec-invoice-no');
+      if (invEl) invEl.value = lpb.invoiceNo || '';
+      const dateEl = document.getElementById('rec-date');
+      if (dateEl) dateEl.value = lpb.date || new Date().toISOString().slice(0, 10);
+      const dueEl = document.getElementById('rec-due-date');
+      if (dueEl) dueEl.value = lpb.dueDate || '';
+      const ppnEl = document.getElementById('rec-ppn-mode');
+      if (ppnEl) ppnEl.value = lpb.withPpn === false ? 'NO_PPN' : 'WITH_PPN';
+      const notesEl = document.getElementById('rec-notes');
+      if (notesEl) notesEl.value = lpb.notes || '';
+
+      const tbody = document.getElementById('receiving-items-tbody');
+      if (tbody) {
+        const defaultEd = new Date();
+        defaultEd.setFullYear(defaultEd.getFullYear() + 2);
+        const edFallback = defaultEd.toISOString().slice(0, 10);
+        const usedIdxSet = new Set();
+
+        const rowsHtml = (Array.isArray(lpb.items) ? lpb.items : []).map((lpbItem) => {
+          let idx = (po.items || []).findIndex(pi =>
+            (lpbItem.masterId && pi.masterId === lpbItem.masterId) ||
+            String(pi.name || '').trim().toLowerCase() === String(lpbItem.name || '').trim().toLowerCase()
+          );
+          if (idx === -1) idx = 0;
+          const isSplit = usedIdxSet.has(idx);
+          usedIdxSet.add(idx);
+
+          const poItem = po.items[idx] || {
+            masterId: lpbItem.masterId || '',
+            name: lpbItem.name,
+            qtyOrdered: Number(lpbItem.qtyReceivedBig || 1),
+            price: Number(lpbItem.buyPriceBig || 0),
+            largestUnit: lpbItem.largestUnit || 'BOX',
+            smallestUnit: lpbItem.smallestUnit || 'Strip',
+            conversion: Number(lpbItem.conversion || 1)
+          };
+
+          const linkedMaster = findLinkedMasterItem(poItem) || findLinkedMasterItem(lpbItem);
+          if (linkedMaster) {
+            poItem.masterId = linkedMaster.id;
+            poItem.name = linkedMaster.name || poItem.name;
+            poItem.largestUnit = (linkedMaster.largestUnit || poItem.largestUnit || 'BOX').trim();
+            poItem.mediumUnit = (linkedMaster.mediumUnit || '').trim();
+            poItem.mediumConversion = Math.max(1, Number(linkedMaster.mediumConversion || 1));
+            poItem.smallConversion = Math.max(1, Number(linkedMaster.smallConversion || 1));
+            poItem.smallestUnit = (linkedMaster.smallestUnit || poItem.smallestUnit || 'Strip').trim();
+            poItem.conversion = Math.max(1, Number(linkedMaster.conversion || 1));
+          }
+
+          const unitChoices = [poItem.largestUnit, poItem.mediumUnit, poItem.smallestUnit]
+            .filter(Boolean)
+            .filter((u, i, arr) => arr.findIndex(x => x.toLowerCase() === u.toLowerCase()) === i);
+          const prevUnitLower = String(lpbItem.largestUnit || '').trim().toLowerCase();
+          const matchedMasterUnit = unitChoices.find(u => u.toLowerCase() === prevUnitLower);
+          const orderUnit = (matchedMasterUnit || poItem.largestUnit || 'BOX').trim();
+          const effConv = Math.max(1, getEffectiveConvForUnit(poItem, orderUnit));
+          const qtyRecv = Math.max(0, Number(lpbItem.qtyReceivedBig || 0));
+          const masukStok = Math.max(0, qtyRecv * effConv);
+          const smallUnit = (poItem.smallestUnit || 'Strip').trim();
+          const unitTier = getReceivingUnitTier(poItem, orderUnit);
+          const safeOrderUnit = orderUnit.replace(/"/g, '&quot;');
+          const safeSmallUnit = smallUnit.replace(/"/g, '&quot;');
+          const itemKeyAttr = String(poItem.masterId || poItem.name || '').trim().toLowerCase().replace(/"/g, '&quot;');
+          const discType = lpbItem.discountType === 'RP' ? 'RP' : 'PCT';
+          const discVal = discType === 'RP'
+            ? formatDecimalRupiahNumber(lpbItem.discountNominal || 0)
+            : Number(lpbItem.discountPct || 0);
+          const batchSafe = String(lpbItem.batch || '').replace(/"/g, '&quot;');
+          const edVal = lpbItem.expiry || edFallback;
+
+          return `
+            <tr data-rec-idx="${idx}" data-item-key="${itemKeyAttr}" data-is-split="${isSplit ? 'true' : 'false'}" data-eff-conv="${effConv}" data-order-unit="${safeOrderUnit}" data-small-unit="${safeSmallUnit}" data-unit-tier="${unitTier}" class="hover:bg-[#F2F7FC]/40 ${isSplit ? 'bg-amber-50/30' : ''}">
+              <td class="py-2.5 px-3 font-bold text-slate-900">
+                ${isSplit ? `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9.5px] font-bold mr-1">Split Batch</span>` : ''}${poItem.name}
+              </td>
+              <td class="py-2.5 px-3 text-center font-semibold text-slate-600">${poItem.qtyOrdered || qtyRecv} ${poItem.orderUnit || poItem.largestUnit || orderUnit}</td>
+              <td class="py-2.5 px-3 text-center">
+                <div class="inline-flex items-center gap-1">
+                  <input type="number" min="0" value="${qtyRecv}" oninput="updateReceivingConvertedCell(this)"
+                    class="rec-qty-input w-16 px-2 py-1.5 rounded-lg border border-slate-200 text-center font-extrabold text-[#124E96] outline-none focus:border-[#124E96]" />
+                  <select onchange="onReceivingUnitChange(this)"
+                    class="rec-unit-select px-1.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-700 outline-none focus:border-[#124E96]">
+                    ${unitChoices.map(u => `<option value="${u.replace(/"/g, '&quot;')}" ${u.toLowerCase() === orderUnit.toLowerCase() ? 'selected' : ''}>${u}</option>`).join('')}
+                  </select>
+                </div>
+              </td>
+              <td class="py-2.5 px-3 text-center">
+                <div class="rec-conv-label text-[11px] font-bold text-[#124E96]">1 ${orderUnit} = ${effConv} ${smallUnit}</div>
+              </td>
+              <td class="py-2.5 px-3 text-center font-extrabold text-emerald-700 rec-converted-cell">${masukStok} ${smallUnit}</td>
+              <td class="py-2.5 px-3">
+                <input type="text" required value="${batchSafe}" placeholder="No. Batch..." class="rec-batch-input w-full px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-xs outline-none focus:border-[#124E96]" />
+              </td>
+              <td class="py-2.5 px-3">
+                <input type="date" required value="${edVal}" class="rec-ed-input w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
+              </td>
+              <td class="py-2.5 px-3 text-right">
+                <input type="text" inputmode="decimal" value="${formatDecimalRupiahNumber(lpbItem.buyPriceBig ?? poItem.price ?? 0)}" oninput="updateReceivingTotalPreview()"
+                  class="currency-decimal-input rec-price-input w-28 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#124E96]" />
+              </td>
+              <td class="py-2.5 px-3 text-center">
+                <div class="inline-flex items-center gap-1">
+                  <select onchange="onReceivingDiscountTypeChange(this)" class="rec-discount-type px-1.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[10.5px] font-bold text-[#124E96] outline-none focus:border-[#124E96]">
+                    <option value="PCT" ${discType === 'PCT' ? 'selected' : ''}>%</option>
+                    <option value="RP" ${discType === 'RP' ? 'selected' : ''}>Rp</option>
+                  </select>
+                  <input type="text" inputmode="decimal" value="${discVal}" oninput="updateReceivingTotalPreview()"
+                    class="rec-discount-input ${discType === 'RP' ? 'currency-decimal-input w-24 text-right' : 'w-16 text-center'} px-2 py-1.5 rounded-lg border border-slate-200 font-bold text-xs text-amber-700 outline-none focus:border-[#124E96]" />
+                </div>
+              </td>
+              <td class="py-2.5 px-3 text-center">
+                ${isSplit
+                  ? `<button type="button" onclick="removeReceivingSplitBatchRow(this)" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10.5px]">Hapus</button>`
+                  : `<button type="button" onclick="addReceivingSplitBatchRow(this)" class="px-2 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[#124E96] font-bold text-[10.5px]" title="Tambah baris batch berbeda untuk obat ini">+ Batch</button>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.innerHTML = rowsHtml || `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada item pada LPB ini.</td></tr>`;
+      }
+
+      updateReceivingTotalPreview();
+      safeRefreshIcons();
+      document.getElementById('receiving-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`Memuat ${lpb.lpbNumber} untuk diedit.`, 'info');
+      } catch (err) {
+        console.error('Gagal memuat LPB untuk diedit:', err);
+        showToast('Gagal memuat data penerimaan untuk diedit: ' + (err?.message || 'Terjadi kesalahan'), 'error');
+      }
+    }
+
     function saveGoodsReceipt(e) {
       e.preventDefault();
+      const editLpbId = (document.getElementById('rec-edit-lpb-id')?.value || '').trim();
+      const oldLpb = editLpbId ? goodsReceipts.find(x => String(x?.id || '') === editLpbId) : null;
       const poId = document.getElementById('rec-po-select').value;
-      const po = purchaseOrders.find(x => x.id === poId);
+      const po = purchaseOrders.find(x => x.id === poId)
+        || (oldLpb ? purchaseOrders.find(x => String(x?.poNumber || '').trim() === String(oldLpb.poNumber || '').trim()) : null);
       if (!po) {
         showToast('Pilih Surat Pesanan terlebih dahulu.', 'error');
         return;
@@ -14932,6 +15163,88 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const margin = Number(settings.profitMargin ?? 25);
 
       const rows = document.querySelectorAll('#receiving-items-tbody tr[data-rec-idx]');
+      const hasAnyPositiveQty = Array.from(rows).some(tr => Math.max(0, Number(tr.querySelector('.rec-qty-input')?.value || 0)) > 0);
+      if (!hasAnyPositiveQty) {
+        showToast('Masukkan minimal 1 item dengan jumlah diterima > 0.', 'warning');
+        return;
+      }
+
+      // Jika Mode Edit LPB: kembalikan dulu stok, qtyReceived SP, & kontribusi hutang dari LPB lama sebelum menerapkan hasil edit
+      let preservedPayableReturn = 0;
+      let preservedPayablePaid = false;
+      if (oldLpb) {
+        (Array.isArray(oldLpb.items) ? oldLpb.items : []).forEach(oldItem => {
+          if (!oldItem) return;
+          const oldNameLower = String(oldItem.name || '').trim().toLowerCase();
+          const oldBatchLower = String(oldItem.batch || '').trim().toLowerCase();
+          const oldAdded = Math.max(0, Number(oldItem.addedSmallestUnits || 0));
+          const oldInv = inventory.find(m =>
+            String(m?.name || '').trim().toLowerCase() === oldNameLower &&
+            String(m?.batch || '').trim().toLowerCase() === oldBatchLower
+          ) || inventory.find(m => String(m?.name || '').trim().toLowerCase() === oldNameLower);
+          if (oldInv) {
+            oldInv.stock = Math.max(0, Number(oldInv.stock || 0) - oldAdded);
+          }
+          const oldPoItem = (po.items || []).find(pi =>
+            (oldItem.masterId && pi.masterId === oldItem.masterId) ||
+            String(pi?.name || '').trim().toLowerCase() === oldNameLower
+          );
+          if (oldPoItem) {
+            oldPoItem.qtyReceived = Math.max(0, Number(oldPoItem.qtyReceived || 0) - Number(oldItem.qtyReceivedBig || 0));
+          }
+        });
+
+        const oldFallbackTotal = Number(oldLpb.totalAmount || 0) > 0
+          ? Number(oldLpb.totalAmount)
+          : (Array.isArray(oldLpb.items) ? oldLpb.items.reduce((s, it) => s + Number(it?.lineAmount || 0), 0) : 0);
+        const oldMergeKey = getPayableMergeKey(oldLpb.invoiceNo, oldLpb.supplier);
+
+        if (Array.isArray(payablesList)) {
+          payablesList = payablesList.filter(ap => {
+            if (!ap) return false;
+            const matchContrib = Array.isArray(ap.lpbContributions) && ap.lpbContributions.some(c =>
+              String(c?.lpbId || '') === String(oldLpb.id) || (oldLpb.lpbNumber && String(c?.lpbNumber || '') === String(oldLpb.lpbNumber))
+            );
+            const matchDirect = String(ap.lpbId || '') === String(oldLpb.id)
+              || (oldLpb.lpbNumber && String(ap.notes || '').includes(oldLpb.lpbNumber))
+              || (oldMergeKey && getPayableMergeKey(ap.invoiceNo, ap.supplier) === oldMergeKey);
+
+            if (!matchContrib && !matchDirect) return true;
+
+            if (matchContrib) {
+              const targetC = ap.lpbContributions.find(c =>
+                String(c?.lpbId || '') === String(oldLpb.id) || (oldLpb.lpbNumber && String(c?.lpbNumber || '') === String(oldLpb.lpbNumber))
+              );
+              const cutAmt = Math.round(Number(targetC?.amount || oldFallbackTotal || 0));
+              ap.lpbContributions = ap.lpbContributions.filter(c => !(
+                String(c?.lpbId || '') === String(oldLpb.id) || (oldLpb.lpbNumber && String(c?.lpbNumber || '') === String(oldLpb.lpbNumber))
+              ));
+              ap.amount = Math.max(0, Math.round(Number(ap.amount || 0)) - cutAmt);
+              if (ap.amount <= 0 && ap.lpbContributions.length === 0) {
+                preservedPayableReturn = Number(ap.returnedAmount || 0);
+                preservedPayablePaid = ap.status === 'PAID';
+                return false;
+              }
+              return true;
+            }
+
+            if (String(ap.lpbId || '') === String(oldLpb.id) || (oldMergeKey && getPayableMergeKey(ap.invoiceNo, ap.supplier) === oldMergeKey && Math.abs(Number(ap.amount || 0) - oldFallbackTotal) <= 2)) {
+              preservedPayableReturn = Number(ap.returnedAmount || 0);
+              preservedPayablePaid = ap.status === 'PAID';
+              return false;
+            }
+
+            ap.amount = Math.max(0, Math.round(Number(ap.amount || 0)) - Math.round(oldFallbackTotal));
+            if (ap.amount <= 0) {
+              preservedPayableReturn = Number(ap.returnedAmount || 0);
+              preservedPayablePaid = ap.status === 'PAID';
+              return false;
+            }
+            return true;
+          });
+        }
+      }
+
       const receivedItems = [];
       let overwrittenZeroCount = 0;
       let totalReceivedAmount = 0;
@@ -15115,28 +15428,44 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const payableAmount = Math.max(0, Math.round(totalReceivedAmount * 100) / 100);
 
       const recNotes = (document.getElementById('rec-notes')?.value || '').trim();
-      const lpb = {
-        id: 'LPB-' + Date.now(),
-        lpbNumber: 'LPB/AK/' + recDate.replace(/-/g, '') + '/' + String(goodsReceipts.length + 1).padStart(3, '0'),
-        invoiceNo,
-        poNumber: po.poNumber,
-        spType: po.spType || 'SP Reguler',
-        spCategory: po.category || 'Obat Reguler',
-        supplier: po.supplier,
-        date: recDate,
-        receivedTime: new Date().toTimeString().slice(0, 5),
-        dueDate: finalDueDate,
-        withPpn,
-        ppnRate: effPpnRate,
-        totalAmount: payableAmount,
-        notes: recNotes,
-        poStatusAfter: po.status,
-        payableSynced: true,
-        receivedBy: currentUser.name,
-        items: receivedItems
-      };
-
-      goodsReceipts.unshift(lpb);
+      let lpb;
+      if (oldLpb) {
+        oldLpb.invoiceNo = invoiceNo;
+        oldLpb.date = recDate;
+        oldLpb.dueDate = finalDueDate;
+        oldLpb.withPpn = withPpn;
+        oldLpb.ppnRate = effPpnRate;
+        oldLpb.totalAmount = payableAmount;
+        oldLpb.notes = recNotes;
+        oldLpb.poStatusAfter = po.status;
+        oldLpb.payableSynced = true;
+        oldLpb.updatedAt = new Date().toISOString();
+        oldLpb.updatedBy = currentUser.name;
+        oldLpb.items = receivedItems;
+        lpb = oldLpb;
+      } else {
+        lpb = {
+          id: 'LPB-' + Date.now(),
+          lpbNumber: 'LPB/AK/' + recDate.replace(/-/g, '') + '/' + String(goodsReceipts.length + 1).padStart(3, '0'),
+          invoiceNo,
+          poNumber: po.poNumber,
+          spType: po.spType || 'SP Reguler',
+          spCategory: po.category || 'Obat Reguler',
+          supplier: po.supplier,
+          date: recDate,
+          receivedTime: new Date().toTimeString().slice(0, 5),
+          dueDate: finalDueDate,
+          withPpn,
+          ppnRate: effPpnRate,
+          totalAmount: payableAmount,
+          notes: recNotes,
+          poStatusAfter: po.status,
+          payableSynced: true,
+          receivedBy: currentUser.name,
+          items: receivedItems
+        };
+        goodsReceipts.unshift(lpb);
+      }
 
       let payableMerged = false;
       if (invoiceNo) {
@@ -15151,45 +15480,56 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           invoiceDate: recDate,
           dueDate: finalDueDate,
           amount: payableAmount,
-          returnedAmount: 0,
+          returnedAmount: preservedPayableReturn,
           notes: `Otomatis dari ${po.poNumber} (${lpb.lpbNumber}) • ${ppnNoteText} — ${allCompleted ? 'Terima Lengkap' : 'Terima Sebagian'}`,
-          status: 'UNPAID'
+          status: (preservedPayablePaid || (payableAmount - preservedPayableReturn <= 0 && payableAmount > 0)) ? 'PAID' : 'UNPAID'
         });
         payableMerged = resAp.merged;
       }
 
-      // Simpan semua state inti terlebih dahulu agar sinkronisasi cloud tetap konsisten
-      saveState(STORAGE_KEYS.PAYABLES, payablesList);
-      saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
-      saveState(STORAGE_KEYS.INVENTORY, inventory);
-      saveState(STORAGE_KEYS.RECEIPTS, goodsReceipts);
-
       receivedItems.forEach(ri => {
         const totalStockAllBatches = inventory
-          .filter(m => m.name.toLowerCase() === ri.name.toLowerCase())
-          .reduce((sum, m) => sum + Number(m.stock || 0), 0);
+          .filter(m => String(m?.name || '').trim().toLowerCase() === String(ri.name || '').trim().toLowerCase())
+          .reduce((sum, m) => sum + Number(m?.stock || 0), 0);
 
         recordStockCardMutation(ri.name, {
-          type: 'Penerimaan PBF (LPB)',
+          type: oldLpb ? 'Edit Penerimaan (LPB)' : 'Penerimaan PBF (LPB)',
           refNo: `${lpb.lpbNumber} / Faktur: ${invoiceNo}`,
-          note: `Terima ${ri.qtyReceivedBig} ${ri.largestUnit} (1x${ri.conversion}) • Batch: ${ri.batch} • ED: ${ri.expiry}`,
+          note: `${oldLpb ? 'Edit terima' : 'Terima'} ${ri.qtyReceivedBig} ${ri.largestUnit} (1x${ri.conversion}) • Batch: ${ri.batch} • ED: ${ri.expiry}`,
+          supplier: po.supplier,
+          batch: ri.batch,
+          expiry: ri.expiry,
           qtyIn: Number(ri.addedSmallestUnits || 0),
           qtyOut: 0,
           balanceAfter: totalStockAllBatches,
-          date: recDate + 'T' + new Date().toTimeString().slice(0, 8)
+          date: recDate + 'T' + new Date().toTimeString().slice(0, 8),
+          skipSave: true
         });
       });
 
-      document.getElementById('receiving-form').reset();
-      document.getElementById('receiving-items-tbody').innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Pilih Surat Pesanan (SP) terlebih dahulu untuk memuat daftar barang.</td></tr>`;
+      // Simpan semua state secara atomik agar sinkronisasi cloud tetap konsisten
+      saveStateBatch({
+        [STORAGE_KEYS.PAYABLES]: payablesList,
+        [STORAGE_KEYS.ORDERS]: purchaseOrders,
+        [STORAGE_KEYS.INVENTORY]: inventory,
+        [STORAGE_KEYS.RECEIPTS]: goodsReceipts,
+        [STORAGE_KEYS.STOCK_CARDS]: stockCards
+      });
+
+      cancelEditGoodsReceipt(true);
       updateReceivingTotalPreview();
       initPenerimaanView();
+      renderPurchaseOrdersHistory();
       renderInventoryTable();
       if (typeof renderMarginProductTable === 'function') renderMarginProductTable();
       renderPayablesTable();
       updateAlertBadges();
       const ppnToastLabel = withPpn ? `Dengan PPN ${effPpnRate}%` : 'Tanpa PPN';
-      showToast(`Penerimaan barang (${ppnToastLabel}) diproses, stok & harga beli inventaris tersinkronisasi${payableMerged ? ` (hutang faktur ${invoiceNo} otomatis digabung)` : ''}${overwrittenZeroCount > 0 ? ` (${overwrittenZeroCount} data stok 0 ditimpa)` : ''}!`);
+      if (oldLpb) {
+        showToast(`Perubahan penerimaan ${lpb.lpbNumber} (${ppnToastLabel}) berhasil disimpan! Stok, SP & hutang PBF diperbarui.`);
+      } else {
+        showToast(`Penerimaan barang (${ppnToastLabel}) diproses, stok & harga beli inventaris tersinkronisasi${payableMerged ? ` (hutang faktur ${invoiceNo} otomatis digabung)` : ''}${overwrittenZeroCount > 0 ? ` (${overwrittenZeroCount} data stok 0 ditimpa)` : ''}!`);
+      }
     }
 
     function openLinkedPayableFromLpb(invoiceNo) {
@@ -15315,6 +15655,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           <td class="py-3 px-3 text-center">
             <div class="inline-flex items-center justify-center gap-1.5">
               <button type="button" onclick="openLpbPrintModal('${String(lpb.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[#124E96] font-bold text-[11px]">Cetak LPB</button>
+              <button type="button" onclick="editGoodsReceipt('${String(lpb.id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px]" title="Edit data penerimaan pemesanan (LPB)">Edit</button>
             </div>
           </td>
         </tr>
