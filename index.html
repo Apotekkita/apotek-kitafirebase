@@ -1482,7 +1482,7 @@
         <div id="pos-opex-card" class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="text-sm font-extrabold text-[#124E96]">Input Biaya Operasional Kasir</h3>
+              <h3 class="text-sm font-extrabold text-[#124E96]">Input Biaya Operasional</h3>
               <p class="text-[11px] text-slate-500 mt-0.5">Pengeluaran operasional yang diinput di sini otomatis masuk ke <strong>Laporan Keuangan</strong> &amp; <strong>Riwayat Transaksi</strong> akun yang sedang bertugas</p>
             </div>
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F2F7FC] border border-[#D5E5F4] text-xs self-start sm:self-auto">
@@ -1491,51 +1491,89 @@
             </div>
           </div>
 
-          <form id="pos-opex-form" onsubmit="savePosOperatingExpense(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-start text-xs bg-[#F2F7FC]/60 p-4 rounded-2xl border border-[#D5E5F4]">
-            <div class="lg:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Tanggal <span class="text-rose-600">*</span></label>
-              <input id="pos-opex-date" type="date" required
-                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
-            </div>
-            <div class="lg:col-span-3">
-              <label class="block font-bold text-slate-700 mb-1">Kategori Biaya <span class="text-rose-600">*</span></label>
-              <select id="pos-opex-category" onchange="toggleOpexCustomCategory('pos-opex-category', 'pos-opex-custom-wrap', 'pos-opex-custom-category')" required
-                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold outline-none focus:border-[#124E96]">
-                <option value="Kemasan / Plastik / Etiket">Kemasan / Plastik / Etiket</option>
-                <option value="Listrik & Air">Listrik &amp; Air</option>
-                <option value="Kebersihan & Keamanan">Kebersihan &amp; Keamanan</option>
-                <option value="Internet & ATK">Internet &amp; ATK</option>
-                <option value="Konsumsi / Keperluan Kasir">Konsumsi / Keperluan Kasir</option>
-                <option value="Transport / Kurir">Transport / Kurir</option>
-                <option value="Lain-lain">Lain-lain (Ketik Manual)</option>
-              </select>
-              <div id="pos-opex-custom-wrap" class="hidden mt-1.5">
-                <input id="pos-opex-custom-category" type="text" placeholder="Ketik nama biaya lain-lain..."
-                  class="w-full px-3 py-1.5 rounded-xl border border-[#124E96]/50 bg-white font-semibold outline-none focus:border-[#124E96]" />
+          <form id="pos-opex-form" onsubmit="savePosOperatingExpense(event)" class="bg-[#F2F7FC]/75 p-4 rounded-2xl border border-[#D5E5F4] text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+              <div class="lg:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Tanggal Input <span class="text-rose-600">*</span></label>
+                <input id="pos-opex-date" type="date" required
+                  class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#124E96]/15 transition-all" />
               </div>
-            </div>
-            <div class="lg:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Nominal (Rp) <span class="text-rose-600">*</span></label>
-              <input id="pos-opex-amount" type="text" inputmode="numeric" required placeholder="0"
-                class="currency-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-extrabold text-right text-[#124E96] outline-none focus:border-[#124E96]" />
-            </div>
-            <div class="lg:col-span-3">
-              <label class="block font-bold text-slate-700 mb-1">Keterangan</label>
-              <input id="pos-opex-note" type="text" placeholder="Contoh: Beli plastik klip / air galon..."
-                class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#124E96]" />
-            </div>
-            <div class="lg:col-span-2 sm:pt-5">
-              <button type="submit" class="w-full py-2 px-3 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
-                <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Biaya
-              </button>
+              <div class="lg:col-span-3">
+                <label class="block font-bold text-slate-700 mb-1">Kategori Biaya <span class="text-rose-600">*</span></label>
+                <select id="pos-opex-category" onchange="toggleOpexCustomCategory('pos-opex-category', 'pos-opex-custom-wrap', 'pos-opex-custom-category')" required
+                  class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white font-semibold outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#124E96]/15 transition-all">
+                  <option value="Kemasan / Plastik / Etiket">Kemasan / Plastik / Etiket</option>
+                  <option value="Listrik & Air">Listrik &amp; Air</option>
+                  <option value="Kebersihan & Keamanan">Kebersihan &amp; Keamanan</option>
+                  <option value="Internet & ATK">Internet &amp; ATK</option>
+                  <option value="Konsumsi / Keperluan Kasir">Konsumsi / Keperluan Kasir</option>
+                  <option value="Transport / Kurir">Transport / Kurir</option>
+                  <option value="Lain-lain">Lain-lain (Ketik Manual)</option>
+                </select>
+                <div id="pos-opex-custom-wrap" class="hidden mt-1.5">
+                  <input id="pos-opex-custom-category" type="text" placeholder="Ketik nama biaya lain-lain..."
+                    class="w-full px-3 py-1.5 rounded-xl border border-[#124E96]/50 bg-white font-semibold outline-none focus:border-[#124E96]" />
+                </div>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block font-bold text-slate-700 mb-1">Nominal (Rp) <span class="text-rose-600">*</span></label>
+                <input id="pos-opex-amount" type="text" inputmode="numeric" required placeholder="0"
+                  class="currency-input w-full h-9 px-3 rounded-xl border border-slate-200 bg-white font-extrabold text-right text-[#124E96] outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#124E96]/15 transition-all" />
+              </div>
+              <div class="lg:col-span-3">
+                <label class="block font-bold text-slate-700 mb-1">Keterangan</label>
+                <input id="pos-opex-note" type="text" placeholder="Contoh: Beli plastik klip / air galon..."
+                  class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#124E96] focus:ring-2 focus:ring-[#124E96]/15 transition-all" />
+              </div>
+              <div class="lg:col-span-2">
+                <button type="submit" class="w-full h-9 px-3 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Biaya
+                </button>
+              </div>
             </div>
           </form>
 
+          <div class="pt-2 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] inline-flex items-center justify-center shrink-0">
+                <i data-lucide="history" class="w-3.5 h-3.5"></i>
+              </span>
+              <div>
+                <h4 class="text-xs font-extrabold text-[#124E96] leading-tight">Riwayat Biaya Operasional</h4>
+                <p class="text-[10.5px] text-slate-500">Filter daftar riwayat berdasarkan rentang tanggal</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 bg-slate-50/90 border border-slate-200/80 rounded-2xl px-3 py-1.5 self-start lg:self-auto">
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 pr-1">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#124E96]"></i>
+                <span>Filter Tanggal:</span>
+              </span>
+              <div class="flex items-center gap-1.5">
+                <input id="pos-opex-filter-date-start" type="date" onchange="onPosOpexFilterChange()" title="Tanggal Mulai Riwayat Biaya"
+                  class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white font-medium text-xs outline-none focus:border-[#124E96]" />
+                <span class="text-slate-400 font-semibold text-[11px]">s.d</span>
+                <input id="pos-opex-filter-date-end" type="date" onchange="onPosOpexFilterChange()" title="Tanggal Akhir Riwayat Biaya"
+                  class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white font-medium text-xs outline-none focus:border-[#124E96]" />
+              </div>
+              <div class="flex items-center gap-1.5 pl-1 border-l border-slate-200">
+                <button id="pos-opex-btn-today" type="button" onclick="resetPosOpexFilter('today')" title="Tampilkan riwayat biaya hari ini"
+                  class="h-8 px-3 rounded-lg bg-[#124E96] hover:bg-[#0D2E54] border border-[#124E96] text-white font-bold text-[11px] cursor-pointer transition-colors">
+                  Hari Ini
+                </button>
+                <button id="pos-opex-btn-all" type="button" onclick="resetPosOpexFilter('all')" title="Tampilkan semua tanggal"
+                  class="h-8 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 border border-transparent text-slate-700 font-bold text-[11px] cursor-pointer transition-colors">
+                  Semua
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-            <table class="w-full text-left border-collapse min-w-[640px]">
+            <table class="w-full text-left border-collapse min-w-[760px]">
               <thead>
                 <tr class="bg-slate-600 text-white text-[10.5px] font-bold uppercase tracking-wider">
                   <th class="py-2 px-3">Tanggal</th>
+                  <th class="py-2 px-3">Kasir</th>
                   <th class="py-2 px-3">Kategori</th>
                   <th class="py-2 px-3">Keterangan</th>
                   <th class="py-2 px-3 text-right">Nominal</th>
@@ -1551,7 +1589,7 @@
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-extrabold text-[#124E96]">Input Pendapatan Karyawan</h3>
+              <h3 class="text-sm font-extrabold text-[#124E96]">Input Pendapatan</h3>
               <p class="text-[11px] text-slate-500">Masukkan setoran pendapatan fisik &amp; non-tunai karyawan untuk membandingkan apakah sesuai dengan total penjualan barang di aplikasi</p>
             </div>
             <button id="shift-print-closings-btn" type="button" onclick="printCashierClosingsReport()"
@@ -1561,16 +1599,11 @@
           </div>
 
           <form id="cashier-closing-form" onsubmit="saveCashierClosing(event)" class="bg-[#F2F7FC]/60 rounded-2xl p-4 border border-[#D5E5F4] space-y-3.5 text-xs">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Tanggal <span class="text-rose-600">*</span></label>
                 <input id="cc-date" type="date" required onchange="updateCashierClosingPreview()"
                   class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Karyawan / Kasir <span class="text-rose-600">*</span></label>
-                <select id="cc-cashier" required onchange="updateCashierClosingPreview()"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold outline-none focus:border-[#124E96]"></select>
               </div>
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Pendapatan Tunai (Rp) <span class="text-rose-600">*</span></label>
@@ -1603,20 +1636,51 @@
             </div>
           </form>
 
-          <div id="shift-closings-history-wrap" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="shift-closings-history-wrap" class="hidden space-y-3 pt-2 border-t border-slate-100">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
               <div class="flex items-center gap-2">
-                <h4 class="text-xs font-extrabold text-[#124E96] uppercase tracking-wider">Riwayat Pendapatan Input</h4>
+                <span class="w-7 h-7 rounded-xl bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                </span>
+                <div>
+                  <h4 class="text-xs font-extrabold text-[#124E96] leading-tight">Riwayat Pendapatan</h4>
+                  <p class="text-[10.5px] text-slate-500">Filter daftar riwayat berdasarkan rentang tanggal</p>
+                </div>
               </div>
-              <button id="btn-config-shift-history-access" type="button" onclick="toggleShiftHistoryAccessPanel()"
-                class="hidden px-3 py-1 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
-                <i data-lucide="users" class="w-3.5 h-3.5"></i> Atur Siapa yang Dapat Melihat
-              </button>
+              <div class="flex flex-wrap items-center gap-2 self-start lg:self-auto">
+                <div class="flex flex-wrap items-center gap-2 bg-slate-50/90 border border-slate-200/80 rounded-2xl px-3 py-1.5">
+                  <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 pr-1">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#124E96]"></i>
+                    <span>Filter Tanggal:</span>
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <input id="cc-history-date-start" type="date" onchange="onCashierClosingFilterChange()" title="Tanggal Mulai Riwayat Pendapatan"
+                      class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white font-medium text-xs outline-none focus:border-[#124E96]" />
+                    <span class="text-slate-400 font-semibold text-[11px]">s.d</span>
+                    <input id="cc-history-date-end" type="date" onchange="onCashierClosingFilterChange()" title="Tanggal Akhir Riwayat Pendapatan"
+                      class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white font-medium text-xs outline-none focus:border-[#124E96]" />
+                  </div>
+                  <div class="flex items-center gap-1.5 pl-1 border-l border-slate-200">
+                    <button id="cc-btn-today" type="button" onclick="resetCashierClosingFilter('today')" title="Tampilkan riwayat pendapatan hari ini"
+                      class="h-8 px-3 rounded-lg bg-[#124E96] hover:bg-[#0D2E54] border border-[#124E96] text-white font-bold text-[11px] cursor-pointer transition-colors">
+                      Hari Ini
+                    </button>
+                    <button id="cc-btn-all" type="button" onclick="resetCashierClosingFilter('all')" title="Tampilkan semua tanggal"
+                      class="h-8 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 border border-transparent text-slate-700 font-bold text-[11px] cursor-pointer transition-colors">
+                      Semua
+                    </button>
+                  </div>
+                </div>
+                <button id="btn-config-shift-history-access" type="button" onclick="toggleShiftHistoryAccessPanel()"
+                  class="hidden px-3 py-2 rounded-2xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                  <i data-lucide="users" class="w-3.5 h-3.5"></i> Atur Siapa yang Dapat Melihat
+                </button>
+              </div>
             </div>
             <div id="shift-history-access-panel" class="hidden rounded-2xl bg-[#F2F7FC] border border-[#D5E5F4] p-3.5 space-y-2.5 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p class="font-extrabold text-[#124E96]">Pengaturan Akses Lihat Riwayat Pendapatan Input</p>
+                  <p class="font-extrabold text-[#124E96]">Pengaturan Akses Lihat Riwayat Pendapatan</p>
                   <p class="text-[10.5px] text-slate-500">Centang akun yang diizinkan melihat tabel riwayat &amp; mencetak rekonsiliasi pendapatan shift (Developer selalu memiliki akses).</p>
                 </div>
                 <button type="button" onclick="toggleShiftHistoryAccessPanel(false)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[10.5px] font-bold text-slate-600">Tutup</button>
@@ -1628,7 +1692,7 @@
               <thead>
                 <tr class="bg-slate-600 text-white text-[10.5px] font-bold uppercase tracking-wider">
                   <th class="py-2.5 px-3">Tanggal</th>
-                  <th class="py-2.5 px-3">Karyawan / Kasir</th>
+                  <th class="py-2.5 px-3">Kasir</th>
                   <th class="py-2.5 px-3 text-right">Pendapatan Diinput</th>
                   <th class="py-2.5 px-3 text-right">Penjualan Aplikasi</th>
                   <th class="py-2.5 px-3 text-right">Selisih</th>
@@ -5844,7 +5908,7 @@
       { key: 'dashboard', label: 'Dashboard Ringkasan' },
       { key: 'pos', label: 'Kasir' },
       { key: 'shift', label: 'Manajemen Shift' },
-      { key: 'shift_history', label: 'Lihat Riwayat Pendapatan Input' },
+      { key: 'shift_history', label: 'Lihat Riwayat Pendapatan' },
       { key: 'inventory', label: 'Inventaris & Stok Obat' },
       { key: 'masterdata', label: 'Master Data Barang' },
       { key: 'pengadaan', label: 'Pengadaan / Defekta' },
@@ -17700,10 +17764,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     function initPosOpexCard() {
       const dateEl = document.getElementById('pos-opex-date');
       if (dateEl && !dateEl.value) {
-        dateEl.value = new Date().toISOString().slice(0, 10);
+        dateEl.value = getTodayLocalIsoDate();
       }
       const userLbl = document.getElementById('pos-opex-user-label');
-      if (userLbl) userLbl.textContent = currentUser?.name || '-';
+      if (userLbl) userLbl.textContent = 'Semua Akun';
       renderPosOpexList();
     }
 
@@ -17760,37 +17824,87 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       });
     }
 
+    let _posOpexDateInitialized = false;
+    function ensurePosOpexDefaultDate() {
+      const sEl = document.getElementById('pos-opex-filter-date-start');
+      const eEl = document.getElementById('pos-opex-filter-date-end');
+      if (!_posOpexDateInitialized && sEl && eEl) {
+        const today = getTodayLocalIsoDate();
+        sEl.value = today;
+        eEl.value = today;
+        _posOpexDateInitialized = true;
+      }
+    }
+
+    function onPosOpexFilterChange() {
+      _posOpexDateInitialized = true;
+      renderPosOpexList();
+    }
+
+    function resetPosOpexFilter(mode = 'today') {
+      const sEl = document.getElementById('pos-opex-filter-date-start');
+      const eEl = document.getElementById('pos-opex-filter-date-end');
+      _posOpexDateInitialized = true;
+      if (mode === 'all') {
+        if (sEl) sEl.value = '';
+        if (eEl) eEl.value = '';
+      } else {
+        const today = getTodayLocalIsoDate();
+        if (sEl) sEl.value = today;
+        if (eEl) eEl.value = today;
+      }
+      renderPosOpexList();
+    }
+
     function renderPosOpexList() {
       const tbody = document.getElementById('pos-opex-tbody');
       if (!tbody) return;
-      const todayStr = new Date().toISOString().slice(0, 10);
+      ensurePosOpexDefaultDate();
+      syncDateQuickButtons('pos-opex-filter-date-start', 'pos-opex-filter-date-end', 'pos-opex-btn-today', 'pos-opex-btn-all');
+
+      const startDate = (document.getElementById('pos-opex-filter-date-start')?.value || '').trim();
+      const endDate = (document.getElementById('pos-opex-filter-date-end')?.value || '').trim();
       const myName = (currentUser?.name || '').trim().toLowerCase();
+      const isOwner = currentUser?.role === 'owner';
 
-      const todayMine = operatingExpenses.filter(o =>
-        (o.date || '').slice(0, 10) === todayStr &&
-        (o.user || '').trim().toLowerCase() === myName
-      );
-      const todaySum = todayMine.reduce((s, o) => s + Number(o.amount || 0), 0);
+      const filteredAll = operatingExpenses.filter(o => {
+        const dStr = (o.date || '').slice(0, 10);
+        if (startDate && dStr < startDate) return false;
+        if (endDate && dStr > endDate) return false;
+        return true;
+      });
+      const filteredSum = filteredAll.reduce((s, o) => s + Number(o.amount || 0), 0);
 
+      const userLbl = document.getElementById('pos-opex-user-label');
+      if (userLbl) userLbl.textContent = 'Semua Akun';
       const totEl = document.getElementById('pos-opex-today-total');
-      if (totEl) totEl.textContent = formatRupiah(todaySum);
+      if (totEl) totEl.textContent = formatRupiah(filteredSum);
 
-      if (todayMine.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-slate-400">Belum ada biaya operasional yang diinput hari ini oleh ${currentUser?.name || 'Anda'}.</td></tr>`;
+      if (filteredAll.length === 0) {
+        const emptyMsg = (startDate || endDate)
+          ? 'Belum ada biaya operasional yang diinput pada tanggal yang dipilih.'
+          : 'Belum ada biaya operasional yang diinput.';
+        tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-slate-400">${emptyMsg}</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = todayMine.map(o => `
+      tbody.innerHTML = filteredAll.map(o => {
+        const canDelete = isOwner || (o.user || '').trim().toLowerCase() === myName;
+        return `
         <tr class="hover:bg-[#F2F7FC]/60">
           <td class="py-2 px-3 font-mono text-slate-600">${o.date}</td>
+          <td class="py-2 px-3 font-bold text-slate-900">${o.user || '-'}</td>
           <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F2F7FC] text-[#124E96] border border-[#D5E5F4]">${o.category}</span></td>
           <td class="py-2 px-3 text-slate-700">${o.note || '-'}</td>
           <td class="py-2 px-3 text-right font-extrabold text-rose-700">${formatRupiah(o.amount)}</td>
           <td class="py-2 px-3 text-center">
-            <button type="button" onclick="deletePosOrTrxOperatingExpense('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10.5px]">Hapus</button>
+            ${canDelete
+              ? `<button type="button" onclick="deletePosOrTrxOperatingExpense('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10.5px]">Hapus</button>`
+              : `<span class="text-slate-300">-</span>`}
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderTransactionsOpexTable() {
@@ -17862,28 +17976,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     function initCashierClosingSection() {
       const dateEl = document.getElementById('cc-date');
       if (dateEl && !dateEl.value) {
-        dateEl.value = new Date().toISOString().slice(0, 10);
-      }
-
-      const sel = document.getElementById('cc-cashier');
-      if (sel) {
-        const isOwner = currentUser?.role === 'owner';
-        const prevVal = sel.value;
-        if (isOwner) {
-          const names = new Set();
-          users.forEach(u => { if (u.name) names.add(u.name); });
-          transactions.forEach(t => { if (t.cashier) names.add(t.cashier); });
-          const sorted = Array.from(names).sort((a, b) => a.localeCompare(b, 'id'));
-          sel.innerHTML = sorted.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
-          sel.disabled = false;
-          if (prevVal && sorted.includes(prevVal)) sel.value = prevVal;
-          else if (currentUser?.name && sorted.includes(currentUser.name)) sel.value = currentUser.name;
-        } else {
-          const myName = currentUser?.name || '';
-          sel.innerHTML = `<option value="${myName.replace(/"/g, '&quot;')}">${myName}</option>`;
-          sel.value = myName;
-          sel.disabled = true;
-        }
+        dateEl.value = getTodayLocalIsoDate();
       }
 
       updateCashierClosingPreview();
@@ -17896,8 +17989,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     }
 
     function updateCashierClosingPreview() {
-      const dateVal = document.getElementById('cc-date')?.value || new Date().toISOString().slice(0, 10);
-      const cashierVal = document.getElementById('cc-cashier')?.value || currentUser?.name || '';
+      const dateVal = document.getElementById('cc-date')?.value || getTodayLocalIsoDate();
+      const cashierVal = (currentUser?.name || '').trim();
       const cashVal = Math.max(0, parseRupiahInput(document.getElementById('cc-cash')?.value));
       const nonCashVal = Math.max(0, parseRupiahInput(document.getElementById('cc-noncash')?.value));
       const totalInput = cashVal + nonCashVal;
@@ -17931,9 +18024,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     function saveCashierClosing(e) {
       e.preventDefault();
       const dateVal = document.getElementById('cc-date')?.value;
-      const cashierVal = (currentUser?.role === 'owner'
-        ? document.getElementById('cc-cashier')?.value
-        : currentUser?.name) || '';
+      const cashierVal = (currentUser?.name || '').trim();
       const cashAmount = Math.max(0, parseRupiahInput(document.getElementById('cc-cash')?.value));
       const nonCashAmount = Math.max(0, parseRupiahInput(document.getElementById('cc-noncash')?.value));
       const note = (document.getElementById('cc-note')?.value || '').trim();
@@ -18054,18 +18145,56 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       saveState(STORAGE_KEYS.USERS, users);
       updateShiftHistoryAccessBadge();
       showToast(allow
-        ? `${target.name} kini dapat melihat Riwayat Pendapatan Input.`
-        : `Akses lihat Riwayat Pendapatan Input untuk ${target.name} dicabut.`, 'info');
+        ? `${target.name} kini dapat melihat Riwayat Pendapatan.`
+        : `Akses lihat Riwayat Pendapatan untuk ${target.name} dicabut.`, 'info');
+    }
+
+    let _ccHistoryDateInitialized = false;
+    function ensureCashierClosingDefaultDate() {
+      const sEl = document.getElementById('cc-history-date-start');
+      const eEl = document.getElementById('cc-history-date-end');
+      if (!_ccHistoryDateInitialized && sEl && eEl) {
+        const today = getTodayLocalIsoDate();
+        sEl.value = today;
+        eEl.value = today;
+        _ccHistoryDateInitialized = true;
+      }
+    }
+
+    function onCashierClosingFilterChange() {
+      _ccHistoryDateInitialized = true;
+      renderCashierClosingsTable();
+    }
+
+    function resetCashierClosingFilter(mode = 'today') {
+      const sEl = document.getElementById('cc-history-date-start');
+      const eEl = document.getElementById('cc-history-date-end');
+      _ccHistoryDateInitialized = true;
+      if (mode === 'all') {
+        if (sEl) sEl.value = '';
+        if (eEl) eEl.value = '';
+      } else {
+        const today = getTodayLocalIsoDate();
+        if (sEl) sEl.value = today;
+        if (eEl) eEl.value = today;
+      }
+      renderCashierClosingsTable();
     }
 
     function getFilteredCashierClosings() {
+      ensureCashierClosingDefaultDate();
       const canSeeAll = canViewShiftClosingsHistory();
       const myName = (currentUser?.name || '').trim().toLowerCase();
+      const startDate = (document.getElementById('cc-history-date-start')?.value || '').trim();
+      const endDate = (document.getElementById('cc-history-date-end')?.value || '').trim();
 
       return (Array.isArray(cashierClosings) ? cashierClosings : [])
         .filter(c => {
           if (!c) return false;
           if (!canSeeAll && (c.cashier || '').trim().toLowerCase() !== myName) return false;
+          const dStr = String(c.date || '').slice(0, 10);
+          if (startDate && dStr < startDate) return false;
+          if (endDate && dStr > endDate) return false;
           return true;
         })
         .sort((a, b) => {
@@ -18078,10 +18207,17 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     function renderCashierClosingsTable() {
       const tbody = document.getElementById('cashier-closings-tbody');
       if (!tbody) return;
+      ensureCashierClosingDefaultDate();
+      syncDateQuickButtons('cc-history-date-start', 'cc-history-date-end', 'cc-btn-today', 'cc-btn-all');
 
       const list = getFilteredCashierClosings();
+      const startDate = (document.getElementById('cc-history-date-start')?.value || '').trim();
+      const endDate = (document.getElementById('cc-history-date-end')?.value || '').trim();
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-7 text-center text-slate-400">Belum ada input pendapatan karyawan pada periode ini.</td></tr>`;
+        const emptyMsg = (startDate || endDate)
+          ? 'Belum ada riwayat pendapatan pada tanggal yang dipilih.'
+          : 'Belum ada riwayat pendapatan karyawan.';
+        tbody.innerHTML = `<tr><td colspan="8" class="py-7 text-center text-slate-400">${emptyMsg}</td></tr>`;
         return;
       }
 
@@ -18132,7 +18268,15 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       document.getElementById('print-area').innerHTML = `
         <div class="space-y-4 text-xs">
           ${getPharmacyKopHtml('LAPORAN REKONSILIASI PENDAPATAN KARYAWAN', `
-            <p class="text-[10.5px] text-slate-600 mt-1.5">Dicetak: ${new Date().toLocaleString('id-ID')}</p>
+            <p class="text-[10.5px] text-slate-600 mt-1.5">Periode: ${(() => {
+              const s = (document.getElementById('cc-history-date-start')?.value || '').trim();
+              const e = (document.getElementById('cc-history-date-end')?.value || '').trim();
+              if (s && e && s === e) return s;
+              if (s && e) return `${s} s.d ${e}`;
+              if (s) return `Mulai ${s}`;
+              if (e) return `Sampai ${e}`;
+              return 'Semua Tanggal';
+            })()} • Dicetak: ${new Date().toLocaleString('id-ID')}</p>
           `)}
           <table class="w-full border-collapse border border-slate-300 text-[11px]">
             <thead>
