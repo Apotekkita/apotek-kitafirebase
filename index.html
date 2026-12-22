@@ -1560,9 +1560,14 @@
         <!-- Biaya Operasional Kasir (Terhubung ke Laporan Keuangan & Riwayat Transaksi User Aktif) -->
         <div id="pos-opex-card" class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-sm font-extrabold text-[#124E96]">Input Biaya Operasional</h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">Pengeluaran operasional yang diinput di sini otomatis masuk ke <strong>Laporan Keuangan</strong> &amp; <strong>Riwayat Transaksi</strong> akun yang sedang bertugas</p>
+            <div class="flex items-start gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 inline-flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                <i data-lucide="wallet-cards" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h3 class="text-sm font-extrabold text-[#124E96]">Input Biaya Operasional</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Pengeluaran operasional yang diinput di sini otomatis masuk ke <strong>Laporan Keuangan</strong> &amp; <strong>Riwayat Transaksi</strong> akun yang sedang bertugas</p>
+              </div>
             </div>
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F2F7FC] border border-[#D5E5F4] text-xs self-start sm:self-auto">
               <span class="text-slate-500 font-semibold">Biaya Hari Ini (<span id="pos-opex-user-label">-</span>):</span>
@@ -1667,9 +1672,14 @@
         <!-- Input Pendapatan Karyawan & Cek Kesesuaian Penjualan Aplikasi -->
         <div class="bg-white rounded-3xl p-5 border border-[#D5E5F4] space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm font-extrabold text-[#124E96]">Input Pendapatan</h3>
-              <p class="text-[11px] text-slate-500">Masukkan setoran pendapatan fisik &amp; non-tunai karyawan untuk membandingkan apakah sesuai dengan total penjualan barang di aplikasi</p>
+            <div class="flex items-start gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 inline-flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                <i data-lucide="banknote" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h3 class="text-sm font-extrabold text-[#124E96]">Input Pendapatan</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Masukkan setoran pendapatan fisik &amp; non-tunai karyawan untuk membandingkan apakah sesuai dengan total penjualan barang di aplikasi</p>
+              </div>
             </div>
             <button id="shift-print-closings-btn" type="button" onclick="printCashierClosingsReport()"
               class="hidden px-3.5 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start shrink-0">
