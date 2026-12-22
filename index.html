@@ -1435,7 +1435,7 @@
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Pasien / Pelanggan</label>
-                <input id="pos-customer" type="text" placeholder="Umum / Tunai" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
+                <input id="pos-customer" type="text" autocomplete="off" placeholder="Umum / Tunai" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Jenis Layanan</label>
@@ -9463,7 +9463,10 @@ function renderDashboardCharts() {
       }
 
       posCart = [];
-      document.getElementById('pos-discount').value = 0;
+      const custEl = document.getElementById('pos-customer');
+      if (custEl) custEl.value = '';
+      const svcEl = document.getElementById('pos-service-type');
+      if (svcEl) svcEl.value = 'Swamedikasi / Umum';
       const pmEl = document.getElementById('pos-price-mode');
       if (pmEl) pmEl.value = 'NORMAL';
       document.getElementById('pos-special-mode-badge')?.classList.add('hidden');
@@ -9473,13 +9476,21 @@ function renderDashboardCharts() {
         spDiscEl.value = getDefaultSpecialPatientDiscount();
         spDiscEl.dataset.manualOverride = '0';
       }
+      const discEl = document.getElementById('pos-discount');
+      if (discEl) discEl.value = 0;
       const tuslahEl = document.getElementById('pos-tuslah');
       if (tuslahEl) tuslahEl.value = 0;
+      const ppnEl = document.getElementById('pos-use-ppn');
+      if (ppnEl) ppnEl.checked = false;
       const autoRoundEl = document.getElementById('pos-auto-rounding');
       if (autoRoundEl) autoRoundEl.checked = true;
       const roundEl = document.getElementById('pos-rounding');
       if (roundEl) roundEl.value = 0;
-      document.getElementById('pos-cash-received').value = '';
+      const payMethodEl = document.getElementById('pos-payment-method');
+      if (payMethodEl) payMethodEl.value = 'Tunai';
+      const cashEl = document.getElementById('pos-cash-received');
+      if (cashEl) cashEl.value = '';
+      toggleCashInput();
       renderPosCatalog();
       renderPosCart();
       refreshTransactionDependentViews();
