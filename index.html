@@ -1056,10 +1056,10 @@
               <span class="leading-snug truncate">Pengeluaran Stok</span>
             </span>
           </button>
-          <button data-tab="pinjam" data-label="pinjam meminjam apotek" onclick="switchTab('pinjam')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
+          <button data-tab="pinjam" data-label="pinjam meminjam" onclick="switchTab('pinjam')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
             <span class="flex items-center gap-2.5 min-w-0">
               <span class="nav-icon-box"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></span>
-              <span class="leading-snug truncate">Pinjam Meminjam Apotek</span>
+              <span class="leading-snug truncate">Pinjam Meminjam</span>
             </span>
           </button>
           <button data-tab="opname" data-label="stok opname" onclick="switchTab('opname')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
@@ -1103,10 +1103,10 @@
               <span class="leading-snug truncate">Pengguna &amp; Hak Akses</span>
             </span>
           </button>
-          <button data-tab="settings" data-label="pengaturan apotek" onclick="switchTab('settings')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
+          <button data-tab="settings" data-label="pengaturan aplikasi" onclick="switchTab('settings')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
             <span class="flex items-center gap-2.5 min-w-0">
               <span class="nav-icon-box"><i data-lucide="settings" class="w-4 h-4"></i></span>
-              <span class="leading-snug truncate">Pengaturan Apotek</span>
+              <span class="leading-snug truncate">Pengaturan Aplikasi</span>
             </span>
           </button>
           <button data-tab="marginproduk" data-label="harga produk tertentu" onclick="switchTab('marginproduk')" class="nav-item sidebar-nav-btn group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold text-left">
@@ -1468,14 +1468,14 @@
                           class="w-full pl-2.5 pr-6 py-1 rounded-lg border border-emerald-300 bg-white text-xs font-extrabold text-right text-emerald-800 outline-none focus:border-[#124E96]" />
                         <span class="text-[10.5px] font-bold text-emerald-700 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">%</span>
                       </div>
-                      <button type="button" onclick="resetPosSpecialDiscountToDefault()" title="Kembalikan ke diskon default Pengaturan Apotek"
+                      <button type="button" onclick="resetPosSpecialDiscountToDefault()" title="Kembalikan ke diskon default Pengaturan Aplikasi"
                         class="px-2 py-1 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-[10px] font-bold text-emerald-800">
                         Default
                       </button>
                     </div>
                   </div>
                   <p id="pos-special-mode-hint" class="text-[10px] text-emerald-800 leading-snug">
-                    Mengikuti diskon default Pengaturan Apotek &amp; Harga Produk Tertentu. Ketik persentase di atas atau edit harga Rp manual per item di keranjang.
+                    Mengikuti diskon default Pengaturan Aplikasi &amp; Harga Produk Tertentu. Ketik persentase di atas atau edit harga Rp manual per item di keranjang.
                   </p>
                 </div>
               </div>
@@ -2177,42 +2177,55 @@
 
       <!-- ==================== TAB 4B: PENGADAAN / DEFEKTA ==================== -->
       <section id="tab-pengadaan" class="tab-section hidden space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
-          <div>
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
+          <div class="min-w-0">
             <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="clipboard-list" class="page-header-icon w-6 h-6 shrink-0"></i><span>Pengadaan Obat (Defekta)</span></h2>
             <p class="text-xs text-slate-500 mt-1">Perencanaan pemesanan otomatis berdasarkan <strong>Perencanaan Stok Pengadaan</strong> yang dibutuhkan per item</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 self-start">
-            <button type="button" onclick="toggleProcurementSettingsPanel()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
-              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Pengaturan Perencanaan
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
+            <button type="button" onclick="toggleProcurementSettingsPanel()" class="h-10 px-3.5 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i> <span>Pengaturan Perencanaan</span>
             </button>
-            <button type="button" id="proc-btn-save-all" onclick="saveAllProcurementMinStocks()" class="px-3.5 py-2.5 rounded-xl bg-[#3F9B46] hover:bg-[#2E7D32] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer">
-              <i data-lucide="save" class="w-4 h-4"></i> <span>Simpan Perencanaan Stok</span>
-              <span id="proc-unsaved-badge" class="hidden px-1.5 py-0.2 rounded-full bg-amber-300 text-[#0D2E54] text-[10px] font-extrabold">0</span>
+            <button type="button" id="proc-btn-save-all" onclick="saveAllProcurementMinStocks()" class="h-10 px-3.5 rounded-xl bg-[#3F9B46] hover:bg-[#2E7D32] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-xs transition-colors cursor-pointer">
+              <i data-lucide="save" class="w-4 h-4 shrink-0"></i> <span>Simpan Perencanaan</span>
+              <span id="proc-unsaved-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-300 text-[#0D2E54] text-[10px] font-extrabold leading-none">0</span>
             </button>
-            <button type="button" id="proc-btn-cancel-all" onclick="cancelAllProcurementMinStocks()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer">
-              <i data-lucide="x-circle" class="w-4 h-4"></i> <span>Batalkan</span>
+            <button type="button" id="proc-btn-cancel-all" onclick="cancelAllProcurementMinStocks()" class="hidden h-10 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer">
+              <i data-lucide="x-circle" class="w-4 h-4 shrink-0"></i> <span>Batalkan</span>
             </button>
-            <button type="button" onclick="printDefektaReport()" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="printer" class="w-4 h-4"></i> Cetak Daftar Defekta
+            <button type="button" onclick="printDefektaReport()" class="h-10 px-3.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer">
+              <i data-lucide="printer" class="w-4 h-4 shrink-0"></i> <span>Cetak Defekta</span>
             </button>
-            <button type="button" onclick="transferSelectedDefektaToSp()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold flex items-center gap-2 shadow-xs">
-              <i data-lucide="arrow-right-circle" class="w-4 h-4"></i> Buat SP dari Item Terpilih (<span id="proc-selected-count">0</span>)
+            <button type="button" onclick="transferSelectedDefektaToSp()" class="h-10 px-4 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-xs transition-colors cursor-pointer">
+              <i data-lucide="arrow-right-circle" class="w-4 h-4 shrink-0"></i> <span>Buat SP Terpilih</span>
+              <span id="proc-selected-count" class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[10.5px] font-extrabold leading-none">0</span>
             </button>
           </div>
         </div>
 
         <!-- Panel Pengaturan & Penyimpanan Perencanaan Stok Pengadaan -->
         <div id="proc-settings-panel" class="hidden bg-white rounded-3xl p-5 border border-[#D5E5F4] shadow-2xs space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-sm font-extrabold text-[#124E96] flex items-center gap-2">
-                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#3F9B46]"></i>
-                <span>Pengaturan &amp; Penyimpanan Perencanaan Stok Pengadaan</span>
-              </h3>
-              <p class="text-[11px] text-slate-500 mt-0.5">Atur mode penyimpanan, nilai perencanaan stok massal, serta simpan atau muat daftar perencanaan pengadaan</p>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-[#F2F7FC] border border-[#124E96]/25 text-[#124E96] inline-flex items-center justify-center shrink-0 shadow-2xs">
+                <svg class="w-5 h-5 text-[#124E96]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="21" x2="14" y1="4" y2="4"></line>
+                  <line x1="10" x2="3" y1="4" y2="4"></line>
+                  <line x1="21" x2="12" y1="12" y2="12"></line>
+                  <line x1="8" x2="3" y1="12" y2="12"></line>
+                  <line x1="21" x2="16" y1="20" y2="20"></line>
+                  <line x1="12" x2="3" y1="20" y2="20"></line>
+                  <line x1="14" x2="14" y1="2" y2="6"></line>
+                  <line x1="8" x2="8" y1="10" y2="14"></line>
+                  <line x1="16" x2="16" y1="18" y2="22"></line>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-sm font-extrabold text-[#124E96] leading-tight">Pengaturan &amp; Penyimpanan Perencanaan Stok Pengadaan</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Atur mode penyimpanan, nilai perencanaan stok massal, serta simpan atau muat daftar perencanaan pengadaan</p>
+              </div>
             </div>
-            <button type="button" onclick="toggleProcurementSettingsPanel(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer">Tutup</button>
+            <button type="button" onclick="toggleProcurementSettingsPanel(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold cursor-pointer shrink-0">Tutup</button>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
@@ -2237,6 +2250,19 @@
                     <option value="ALL">Semua Obat</option>
                   </select>
                 </div>
+              </div>
+              <div class="rounded-xl bg-white/90 border border-[#D5E5F4] p-2.5 space-y-2">
+                <label for="proc-custom-mult-input" class="block text-[10.5px] font-bold text-[#124E96]">Tambah Kelipatan Default Kustom (x Perencanaan)</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="proc-custom-mult-input" type="number" min="0.5" max="20" step="0.1" placeholder="Contoh: 2.5 atau 4"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); addCustomProcurementMultiplier();}"
+                    class="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-[#124E96] outline-none focus:border-[#124E96]" />
+                  <button type="button" onclick="addCustomProcurementMultiplier()"
+                    class="px-3 py-1.5 rounded-lg bg-[#3F9B46] hover:bg-[#2E7D32] text-white text-[11px] font-bold shrink-0 cursor-pointer transition-colors">
+                    + Tambah
+                  </button>
+                </div>
+                <div id="proc-custom-mult-chips" class="hidden flex flex-wrap gap-1.5 pt-0.5"></div>
               </div>
               <label class="flex items-start gap-2 cursor-pointer select-none bg-white rounded-xl border border-[#D5E5F4] px-3 py-2">
                 <input id="proc-cfg-autosave" type="checkbox" class="mt-0.5 w-3.5 h-3.5 rounded accent-[#3F9B46]" />
@@ -2350,10 +2376,10 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+          <div class="overflow-x-auto overflow-y-auto max-h-[62vh] custom-scroll border border-slate-200 rounded-2xl relative">
             <table class="w-full text-left border-collapse min-w-[1060px]">
-              <thead>
-                <tr class="bg-[#124E96] text-white text-[10px] font-bold uppercase tracking-wider">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-slate-600 text-white text-[10.5px] font-bold uppercase tracking-wider shadow-xs">
                   <th class="py-2.5 px-2.5 text-center w-10">
                     <input type="checkbox" id="proc-check-all" onchange="toggleAllProcurementChecks(this.checked)" class="rounded" />
                   </th>
@@ -2968,8 +2994,8 @@
       <section id="tab-pinjam" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
           <div>
-            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="arrow-left-right" class="page-header-icon w-6 h-6 shrink-0"></i><span>Pinjam Meminjam Barang Antar Apotek</span></h2>
-            <p class="text-xs text-slate-500 mt-1">Pencatatan peminjaman &amp; peminjaman keluar obat/alkes dengan apotek mitra beserta penyesuaian stok &amp; pelunasan otomatis</p>
+            <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="arrow-left-right" class="page-header-icon w-6 h-6 shrink-0"></i><span>Pinjam Meminjam</span></h2>
+            <p class="text-xs text-slate-500 mt-1">Pencatatan peminjaman &amp; peminjaman keluar obat/alkes beserta penyesuaian stok &amp; pengembalian otomatis</p>
           </div>
           <button type="button" onclick="printPharmacyLoansReport()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 self-start shrink-0">
             <i data-lucide="printer" class="w-4 h-4"></i> Cetak Rekap Pinjam Meminjam
@@ -2979,7 +3005,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="bg-white rounded-2xl p-4 border border-[#D5E5F4] shadow-2xs">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-bold text-slate-500">Meminjam dari Apotek Lain</p>
+              <p class="text-[11px] font-bold text-slate-500">Meminjam</p>
               <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
             </div>
             <p id="loan-kpi-in" class="text-xl font-extrabold text-amber-700 mt-1">0 Transaksi</p>
@@ -2987,7 +3013,7 @@
           </div>
           <div class="bg-white rounded-2xl p-4 border border-[#D5E5F4] shadow-2xs">
             <div class="flex items-center justify-between">
-              <p class="text-[11px] font-bold text-slate-500">Dipinjamkan ke Apotek Lain</p>
+              <p class="text-[11px] font-bold text-slate-500">Dipinjamkan</p>
               <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
             </div>
             <p id="loan-kpi-out" class="text-xl font-extrabold text-rose-700 mt-1">0 Transaksi</p>
@@ -3007,8 +3033,8 @@
         <form id="pharmacy-loan-form" onsubmit="savePharmacyLoan(event)" class="bg-white rounded-3xl p-6 border border-[#D5E5F4] shadow-2xs space-y-5">
           <div class="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <div>
-              <h3 class="text-sm font-extrabold text-slate-900">Form Catat Pinjam / Meminjamkan Barang</h3>
-              <p class="text-[11px] text-slate-500">Lengkapi data apotek mitra, obat/barang, jumlah, dan catatan pengembalian</p>
+              <h3 class="text-sm font-extrabold text-slate-900">Form Pinjam Meminjam</h3>
+              <p class="text-[11px] text-slate-500">Lengkapi data pihak/mitra, obat/barang, jumlah, dan catatan pengembalian</p>
             </div>
             <span class="text-[11px] font-bold text-[#124E96] bg-[#F2F7FC] px-3 py-1 rounded-full border border-[#D5E5F4] self-start sm:self-auto">
               Sinkron Inventaris &amp; Kartu Stok
@@ -3019,14 +3045,14 @@
             <div class="md:col-span-4">
               <label class="block font-bold text-slate-700 mb-1">Jenis Transaksi <span class="text-rose-600">*</span></label>
               <select id="loan-type" onchange="updateLoanImpactPreview()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-bold text-[#124E96] outline-none focus:border-[#124E96]">
-                <option value="MEMINJAM">Meminjam dari Apotek Lain (+ Stok Masuk)</option>
-                <option value="MEMINJAMKAN">Meminjamkan ke Apotek Lain (- Stok Keluar)</option>
+                <option value="MEMINJAM">Meminjam (+ Stok Masuk)</option>
+                <option value="MEMINJAMKAN">Meminjamkan (- Stok Keluar)</option>
               </select>
             </div>
 
             <div class="md:col-span-5">
-              <label class="block font-bold text-slate-700 mb-1">Nama Apotek Mitra <span class="text-rose-600">*</span></label>
-              <input id="loan-partner" list="loan-partners-datalist" type="text" required placeholder="Contoh: Apotek Sehat Bersama"
+              <label class="block font-bold text-slate-700 mb-1">Nama Pihak / Mitra <span class="text-rose-600">*</span></label>
+              <input id="loan-partner" list="loan-partners-datalist" type="text" required placeholder="Contoh: Apotek Sehat Bersama / Nama Peminjam"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-medium outline-none focus:border-[#124E96]" />
               <datalist id="loan-partners-datalist"></datalist>
             </div>
@@ -3060,7 +3086,7 @@
             </div>
 
             <div class="md:col-span-4">
-              <label class="block font-bold text-slate-700 mb-1">PIC / Petugas Apotek Mitra</label>
+              <label class="block font-bold text-slate-700 mb-1">PIC / Petugas</label>
               <input id="loan-pic" type="text" placeholder="Nama apoteker / kurir pengambil" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#124E96]" />
             </div>
 
@@ -3084,7 +3110,7 @@
           <div class="space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Daftar Pinjam Meminjam Antar Apotek</h3>
+                <h3 class="text-sm font-extrabold text-slate-900">Daftar Pinjam Meminjam</h3>
                 <p class="text-[11px] text-slate-500">Kelola pengembalian obat/barang atau hapus catatan yang belum diproses</p>
               </div>
               <div class="flex items-center gap-2 shrink-0 self-start sm:self-auto">
@@ -3102,14 +3128,14 @@
                   class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]" />
               </div>
               <div class="sm:col-span-2 lg:col-span-4">
-                <input id="loan-search" type="text" oninput="debounceRender('loan-search', renderPharmacyLoansTable, 180)" placeholder="Cari apotek mitra, obat, atau no. dokumen..."
+                <input id="loan-search" type="text" oninput="debounceRender('loan-search', renderPharmacyLoansTable, 180)" placeholder="Cari pihak/mitra, obat, atau no. dokumen..."
                   class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#124E96]" />
               </div>
               <div class="lg:col-span-2">
                 <select id="loan-filter-type" onchange="renderPharmacyLoansTable()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-medium outline-none focus:border-[#124E96]">
                   <option value="ALL">Semua Jenis</option>
-                  <option value="MEMINJAM">Meminjam dari Apotek Lain</option>
-                  <option value="MEMINJAMKAN">Meminjamkan ke Apotek Lain</option>
+                  <option value="MEMINJAM">Meminjam</option>
+                  <option value="MEMINJAMKAN">Meminjamkan</option>
                 </select>
               </div>
               <div class="lg:col-span-2">
@@ -3129,7 +3155,7 @@
                   <th class="py-2.5 px-3">No. Dokumen</th>
                   <th class="py-2.5 px-3">Tanggal</th>
                   <th class="py-2.5 px-3">Jenis</th>
-                  <th class="py-2.5 px-3">Apotek Mitra</th>
+                  <th class="py-2.5 px-3">Pihak / Mitra</th>
                   <th class="py-2.5 px-3">Nama Obat / Barang</th>
                   <th class="py-2.5 px-3 text-center">Jumlah</th>
                   <th class="py-2.5 px-3">Catatan</th>
@@ -4175,7 +4201,7 @@
       <!-- ==================== TAB 11: PENGATURAN APOTEK & MARGIN ==================== -->
       <section id="tab-settings" class="tab-section hidden space-y-6">
         <div class="bg-white p-5 rounded-3xl border border-[#D5E5F4] shadow-2xs">
-          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="settings" class="page-header-icon w-6 h-6 shrink-0"></i><span>Pengaturan Apotek, Margin &amp; Profil</span></h2>
+          <h2 class="text-2xl font-extrabold text-[#124E96] tracking-tight flex items-center gap-2.5"><i data-lucide="settings" class="page-header-icon w-6 h-6 shrink-0"></i><span>Pengaturan Aplikasi</span></h2>
           <p class="text-xs text-slate-500 mt-1">Konfigurasi identitas apotek, Apoteker Penanggung Jawab, margin keuntungan default, serta akun pemilik</p>
         </div>
 
@@ -5053,7 +5079,7 @@
               </button>
 
               <button type="button" onclick="downloadExcelTemplate('Pengaturan_Apotek')" class="px-3 py-2 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-xs font-bold flex items-center gap-1.5 transition-colors text-left">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Pengaturan Apotek</span>
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Template Pengaturan Aplikasi</span>
               </button>
             </div>
           </div>
@@ -6026,13 +6052,13 @@
       { key: 'hutangpbf', label: 'Hutang / Jatuh Tempo PBF' },
       { key: 'stockcard', label: 'Kartu Stok' },
       { key: 'stockout', label: 'Pengeluaran Stok' },
-      { key: 'pinjam', label: 'Pinjam Meminjam Apotek' },
+      { key: 'pinjam', label: 'Pinjam Meminjam' },
       { key: 'opname', label: 'Stok Opname' },
       { key: 'transactions', label: 'Riwayat Transaksi' },
       { key: 'finance', label: 'Laporan Keuangan' },
       { key: 'biaya', label: 'Biaya Operasional' },
       { key: 'suppliers', label: 'Supplier (PBF)' },
-      { key: 'settings', label: 'Pengaturan Apotek' },
+      { key: 'settings', label: 'Pengaturan Aplikasi' },
       { key: 'marginproduk', label: 'Harga Produk Tertentu' },
       { key: 'backupexcel', label: 'Ekspor dan Impor Data' },
       { key: 'discount', label: 'Beri Diskon Kasir' }
@@ -6544,6 +6570,433 @@
       mdCurrentPage = 1;
       renderMasterDataTable();
     }
+
+    // ==================== UNIVERSAL PROGRESSIVE RENDER & AUTO-SCROLL ENGINE ====================
+    window.MedikaProgressive = (function () {
+      const states = new Map();
+      const nativeInnerHtmlDesc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+
+      function setNativeInnerHtml(el, val) {
+        if (nativeInnerHtmlDesc && nativeInnerHtmlDesc.set) {
+          nativeInnerHtmlDesc.set.call(el, val);
+        } else {
+          el.innerHTML = val;
+        }
+      }
+
+      function getScrollRoot(el) {
+        let p = el ? el.parentElement : null;
+        while (p && p !== document.body && p !== document.documentElement) {
+          const style = window.getComputedStyle(p);
+          const oy = style.overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && p.clientHeight > 0 && p.clientHeight < window.innerHeight - 40) {
+            return p;
+          }
+          p = p.parentElement;
+        }
+        return null; // viewport
+      }
+
+      function cleanup(containerId) {
+        const st = states.get(containerId);
+        if (!st) return;
+        if (st.observer) {
+          try { st.observer.disconnect(); } catch (_) {}
+          st.observer = null;
+        }
+        if (st.scrollEl && st.scrollHandler) {
+          try { st.scrollEl.removeEventListener('scroll', st.scrollHandler); } catch (_) {}
+        }
+        if (st.rafLoadAllId) {
+          cancelAnimationFrame(st.rafLoadAllId);
+          st.rafLoadAllId = 0;
+        }
+        if (st.sentinel && st.sentinel.parentNode) {
+          st.sentinel.parentNode.removeChild(st.sentinel);
+        }
+        states.delete(containerId);
+      }
+
+      function pauseInactive(activeTabName) {
+        const activeSec = document.getElementById(`tab-${activeTabName}`);
+        states.forEach((st, id) => {
+          const el = document.getElementById(id);
+          if (!el || (activeSec && !activeSec.contains(el))) {
+            if (st.observer) {
+              try { st.observer.disconnect(); } catch (_) {}
+              st.observer = null;
+            }
+            if (st.scrollEl && st.scrollHandler) {
+              try { st.scrollEl.removeEventListener('scroll', st.scrollHandler); } catch (_) {}
+              st.scrollHandler = null;
+            }
+            if (st.rafLoadAllId) {
+              cancelAnimationFrame(st.rafLoadAllId);
+              st.rafLoadAllId = 0;
+            }
+          }
+        });
+      }
+
+      function buildSentinelElement(st) {
+        const remaining = st.total - st.rendered;
+        if (remaining <= 0) return null;
+
+        if (st.isGrid) {
+          const div = document.createElement('div');
+          div.className = 'col-span-full medika-prog-sentinel h-px pointer-events-none';
+          div.setAttribute('aria-hidden', 'true');
+          return div;
+        } else {
+          const tr = document.createElement('tr');
+          tr.className = 'medika-prog-sentinel border-0';
+          tr.setAttribute('aria-hidden', 'true');
+          const td = document.createElement('td');
+          td.colSpan = Math.max(1, st.colSpan || 10);
+          td.className = 'p-0 h-px border-0';
+          tr.appendChild(td);
+          return tr;
+        }
+      }
+
+      function updateStatusBar(st) {
+        if (!st.statusBarId) return;
+        const bar = document.getElementById(st.statusBarId);
+        if (!bar) return;
+        if (st.total === 0) {
+          bar.innerHTML = '';
+          return;
+        }
+        const safeId = String(st.containerId).replace(/'/g, "\\'");
+        bar.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+            <span>Menampilkan <strong class="text-[#124E96]">${st.rendered}</strong> dari <strong class="text-slate-900">${st.total}</strong> ${st.unitWord}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="window.MedikaProgressive.scrollToTop('${safeId}')"
+              class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition-colors cursor-pointer">
+              &uarr; Ke Atas
+            </button>
+          </div>
+        `;
+      }
+
+      function attachObserver(st) {
+        if (st.observer) {
+          try { st.observer.disconnect(); } catch (_) {}
+          st.observer = null;
+        }
+        if (st.scrollEl && st.scrollHandler) {
+          try { st.scrollEl.removeEventListener('scroll', st.scrollHandler); } catch (_) {}
+          st.scrollHandler = null;
+        }
+        if (!st.sentinel || st.rendered >= st.total) return;
+
+        const rootEl = getScrollRoot(st.el);
+        st.scrollRoot = rootEl;
+
+        if (typeof IntersectionObserver !== 'undefined') {
+          st.observer = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                appendNext(st.containerId);
+                break;
+              }
+            }
+          }, {
+            root: rootEl,
+            rootMargin: '280px 0px',
+            threshold: 0.01
+          });
+          st.observer.observe(st.sentinel);
+        }
+
+        // Passive scroll fallback for dynamic containers
+        const scrollTarget = rootEl || window;
+        st.scrollEl = scrollTarget;
+        let ticking = false;
+        st.scrollHandler = () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            ticking = false;
+            if (!st.sentinel || !st.sentinel.isConnected) return;
+            const rect = st.sentinel.getBoundingClientRect();
+            const limitY = rootEl ? rootEl.getBoundingClientRect().bottom + 260 : window.innerHeight + 260;
+            if (rect.top <= limitY) {
+              appendNext(st.containerId);
+            }
+          });
+        };
+        scrollTarget.addEventListener('scroll', st.scrollHandler, { passive: true });
+      }
+
+      function appendNext(containerId, customStep) {
+        const st = states.get(containerId);
+        if (!st || st.isAppending || st.rendered >= st.total) return;
+        const el = document.getElementById(containerId);
+        if (!el) { cleanup(containerId); return; }
+        st.isAppending = true;
+
+        if (st.sentinel && st.sentinel.parentNode) {
+          st.sentinel.parentNode.removeChild(st.sentinel);
+          st.sentinel = null;
+        }
+
+        const stepSize = customStep || st.step;
+        const start = st.rendered;
+        const end = Math.min(st.total, start + stepSize);
+
+        if (st.mode === 'nodes') {
+          const frag = document.createDocumentFragment();
+          for (let i = start; i < end; i++) {
+            frag.appendChild(st.nodes[i]);
+          }
+          el.appendChild(frag);
+          if (el.querySelector('[data-lucide]')) safeRefreshIcons(el);
+        } else {
+          let batchHtml = '';
+          for (let i = start; i < end; i++) {
+            batchHtml += st.renderItemFn(st.items[i], i);
+          }
+          el.insertAdjacentHTML('beforeend', batchHtml);
+          if (batchHtml.indexOf('data-lucide') !== -1) safeRefreshIcons(el);
+        }
+
+        st.rendered = end;
+        if (st.rendered < st.total) {
+          st.sentinel = buildSentinelElement(st);
+          if (st.sentinel) el.appendChild(st.sentinel);
+          attachObserver(st);
+        } else {
+          if (st.observer) { try { st.observer.disconnect(); } catch (_) {} st.observer = null; }
+          if (st.scrollEl && st.scrollHandler) { try { st.scrollEl.removeEventListener('scroll', st.scrollHandler); } catch (_) {} st.scrollHandler = null; }
+        }
+
+        updateStatusBar(st);
+        if (typeof st.onBatchAppended === 'function') {
+          try { st.onBatchAppended(st.rendered, st.total); } catch (_) {}
+        }
+        st.isAppending = false;
+      }
+
+      function loadAll(containerId) {
+        const st = states.get(containerId);
+        if (!st || st.rendered >= st.total) return;
+        if (st.rafLoadAllId) cancelAnimationFrame(st.rafLoadAllId);
+        const stepChunk = () => {
+          const cur = states.get(containerId);
+          if (!cur || cur.rendered >= cur.total) return;
+          appendNext(containerId, 80);
+          if (cur.rendered < cur.total) {
+            cur.rafLoadAllId = requestAnimationFrame(stepChunk);
+          } else {
+            cur.rafLoadAllId = 0;
+          }
+        };
+        st.rafLoadAllId = requestAnimationFrame(stepChunk);
+      }
+
+      function scrollToTop(containerId) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const rootEl = getScrollRoot(el);
+        if (rootEl) {
+          rootEl.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          const tableWrap = el.closest('.overflow-x-auto, .tab-section') || el;
+          tableWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function renderList(containerId, items, renderItemFn, opts = {}) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        cleanup(containerId);
+
+        const list = Array.isArray(items) ? items : [];
+        const initialBatch = Math.max(10, Number(opts.initialBatch) || 25);
+        const step = Math.max(10, Number(opts.step) || 30);
+        const isGrid = Boolean(opts.isGrid);
+        const colSpan = Number(opts.colSpan) || 10;
+        const unitWord = opts.unitWord || 'item';
+        const statusBarId = opts.statusBarId || null;
+
+        if (list.length === 0) {
+          setNativeInnerHtml(el, opts.emptyHtml || '');
+          if (statusBarId) {
+            const bar = document.getElementById(statusBarId);
+            if (bar) bar.innerHTML = '';
+          }
+          return;
+        }
+
+        const firstEnd = Math.min(list.length, initialBatch);
+        let firstHtml = '';
+        for (let i = 0; i < firstEnd; i++) {
+          firstHtml += renderItemFn(list[i], i);
+        }
+        setNativeInnerHtml(el, firstHtml);
+        if (firstHtml.indexOf('data-lucide') !== -1) safeRefreshIcons(el);
+
+        const st = {
+          mode: 'items',
+          containerId,
+          el,
+          items: list,
+          renderItemFn,
+          total: list.length,
+          rendered: firstEnd,
+          initialBatch,
+          step,
+          isGrid,
+          colSpan,
+          unitWord,
+          statusBarId,
+          sentinel: null,
+          observer: null,
+          scrollEl: null,
+          scrollHandler: null,
+          rafLoadAllId: 0,
+          isAppending: false,
+          onBatchAppended: opts.onBatchAppended || null
+        };
+        states.set(containerId, st);
+
+        if (firstEnd < list.length) {
+          st.sentinel = buildSentinelElement(st);
+          if (st.sentinel) el.appendChild(st.sentinel);
+          attachObserver(st);
+        }
+        updateStatusBar(st);
+      }
+
+      function renderHtmlProgressively(containerId, htmlStr, opts = {}) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        cleanup(containerId);
+
+        const str = String(htmlStr || '');
+        const initialBatch = Math.max(10, Number(opts.initialBatch) || 25);
+        const step = Math.max(10, Number(opts.step) || 30);
+        const isGrid = Boolean(opts.isGrid);
+        const colSpan = Number(opts.colSpan) || 10;
+        const unitWord = opts.unitWord || 'data';
+
+        // Fast path for empty or small HTML strings
+        if (!str || str.length < 1800) {
+          setNativeInnerHtml(el, str);
+          return;
+        }
+
+        const tpl = document.createElement('template');
+        let children = [];
+        if (isGrid) {
+          tpl.innerHTML = str;
+          children = Array.from(tpl.content.children);
+        } else {
+          tpl.innerHTML = `<table><tbody>${str}</tbody></table>`;
+          const tb = tpl.content.querySelector('tbody');
+          children = tb ? Array.from(tb.children) : [];
+        }
+
+        if (children.length <= initialBatch) {
+          setNativeInnerHtml(el, str);
+          return;
+        }
+
+        setNativeInnerHtml(el, '');
+        const firstEnd = Math.min(children.length, initialBatch);
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < firstEnd; i++) {
+          frag.appendChild(children[i]);
+        }
+        el.appendChild(frag);
+        if (el.querySelector('[data-lucide]')) safeRefreshIcons(el);
+
+        const st = {
+          mode: 'nodes',
+          containerId,
+          el,
+          nodes: children,
+          total: children.length,
+          rendered: firstEnd,
+          initialBatch,
+          step,
+          isGrid,
+          colSpan,
+          unitWord,
+          statusBarId: opts.statusBarId || null,
+          sentinel: null,
+          observer: null,
+          scrollEl: null,
+          scrollHandler: null,
+          rafLoadAllId: 0,
+          isAppending: false
+        };
+        states.set(containerId, st);
+
+        st.sentinel = buildSentinelElement(st);
+        if (st.sentinel) el.appendChild(st.sentinel);
+        attachObserver(st);
+      }
+
+      let interceptorsInstalled = false;
+      function installAutoInterceptors() {
+        if (interceptorsInstalled || !nativeInnerHtmlDesc || !nativeInnerHtmlDesc.set) return;
+        interceptorsInstalled = true;
+
+        const targets = [
+          { id: 'dash-alert-tbody', colSpan: 5, initialBatch: 20, step: 25, unitWord: 'item' },
+          { id: 'pos-opex-tbody', colSpan: 6, initialBatch: 20, step: 25, unitWord: 'biaya' },
+          { id: 'cashier-closings-tbody', colSpan: 8, initialBatch: 20, step: 25, unitWord: 'setoran' },
+          { id: 'po-history-tbody', colSpan: 7, initialBatch: 20, step: 25, unitWord: 'SP' },
+          { id: 'lpb-history-tbody', colSpan: 7, initialBatch: 20, step: 25, unitWord: 'LPB' },
+          { id: 'returns-tbody', colSpan: 9, initialBatch: 20, step: 25, unitWord: 'retur' },
+          { id: 'payables-tbody', colSpan: 9, initialBatch: 20, step: 25, unitWord: 'faktur' },
+          { id: 'pharmacy-loans-tbody', colSpan: 9, initialBatch: 20, step: 25, unitWord: 'transaksi' },
+          { id: 'opname-history-tbody', colSpan: 7, initialBatch: 20, step: 25, unitWord: 'agenda' },
+          { id: 'transactions-tbody', colSpan: 7, initialBatch: 25, step: 30, unitWord: 'transaksi' },
+          { id: 'trx-by-account-tbody', colSpan: 10, initialBatch: 20, step: 25, unitWord: 'akun' },
+          { id: 'finance-daily-tbody', colSpan: 7, initialBatch: 25, step: 30, unitWord: 'baris' },
+          { id: 'fin-minus-tbody', colSpan: 8, initialBatch: 20, step: 25, unitWord: 'transaksi' },
+          { id: 'opex-tbody', colSpan: 6, initialBatch: 25, step: 30, unitWord: 'biaya' },
+          { id: 'dev-login-history-tbody', colSpan: 6, initialBatch: 25, step: 30, unitWord: 'aktivitas' },
+          { id: 'suppliers-grid', isGrid: true, initialBatch: 18, step: 24, unitWord: 'supplier' },
+          { id: 'users-list-grid', isGrid: true, initialBatch: 16, step: 20, unitWord: 'pengguna' }
+        ];
+
+        targets.forEach(cfg => {
+          const el = document.getElementById(cfg.id);
+          if (!el) return;
+          try {
+            Object.defineProperty(el, 'innerHTML', {
+              configurable: true,
+              get() {
+                return nativeInnerHtmlDesc.get.call(this);
+              },
+              set(val) {
+                renderHtmlProgressively(cfg.id, val, cfg);
+              }
+            });
+          } catch (_) {}
+        });
+      }
+
+      return {
+        renderList,
+        renderHtmlProgressively,
+        appendNext,
+        loadAll,
+        scrollToTop,
+        cleanup,
+        pauseInactive,
+        installAutoInterceptors
+      };
+    })();
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.MedikaProgressive) window.MedikaProgressive.installAutoInterceptors();
+    });
 
     function renderTablePaginationBar(barId, totalItems, currentPage, pageSize, onPageFnName, onSizeFnName, unitWord = 'item') {
       const bar = document.getElementById(barId);
@@ -7686,14 +8139,14 @@
       hutangpbf: 'Hutang / Jatuh Tempo PBF',
       stockcard: 'Kartu Stok',
       stockout: 'Pengeluaran Stok (Obat Terjual)',
-      pinjam: 'Pinjam Meminjam Apotek',
+      pinjam: 'Pinjam Meminjam',
       opname: 'Stok Opname',
       transactions: 'Riwayat Transaksi',
       finance: 'Laporan Keuangan',
       biaya: 'Biaya Operasional',
       suppliers: 'Supplier (PBF)',
       users: 'Pengguna & Hak Akses',
-      settings: 'Pengaturan Apotek',
+      settings: 'Pengaturan Aplikasi',
       marginproduk: 'Harga Produk Tertentu',
       backupexcel: 'Ekspor dan Impor Data'
     };
@@ -7863,7 +8316,11 @@
         if (apSearchEl) apSearchEl.value = '';
       }
 
-      // 4. Beri kesempatan browser menggambar frame aktif terlebih dahulu (0ms delay klik), lalu render isi tab di frame berikutnya
+      // 4. Hentikan observer tab tidak aktif & beri kesempatan browser menggambar frame aktif (0ms delay klik), lalu render progresif isi tab
+      if (window.MedikaProgressive) window.MedikaProgressive.pauseInactive(tabName);
+      if (prevTab !== tabName && window.scrollY > 120) {
+        try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (_) { window.scrollTo(0, 0); }
+      }
       if (_switchTabRafId) cancelAnimationFrame(_switchTabRafId);
       _switchTabRafId = requestAnimationFrame(() => {
         _switchTabRafId = 0;
@@ -8294,10 +8751,7 @@ function renderDashboardCharts() {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      const visibleList = filtered.slice(0, posCatalogDisplayLimit);
-      const remainingCount = Math.max(0, filtered.length - visibleList.length);
-
-      const cardsHtml = visibleList.map(m => {
+      window.MedikaProgressive.renderList('pos-catalog-grid', filtered, (m) => {
         const outOfStock = Number(m.stock) <= 0;
         const key = (m.name || '').trim().toLowerCase();
         const isFefoPriority = !outOfStock && activeBatchCountByName[key] > 1 && earliestBatchIdByName[key] === m.id;
@@ -8372,23 +8826,7 @@ function renderDashboardCharts() {
             })()}
           </div>
         `;
-      }).join('');
-
-      const loadMoreHtml = remainingCount > 0
-        ? `<div class="col-span-full flex flex-col sm:flex-row items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#F2F7FC] border border-[#D5E5F4] text-xs">
-            <span class="text-slate-600 font-medium">Menampilkan <strong class="text-[#124E96]">${visibleList.length}</strong> dari <strong class="text-slate-900">${filtered.length}</strong> obat</span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="loadMorePosCatalog(false)" class="px-3.5 py-1.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white font-bold text-[11px] transition-colors">
-                + Muat ${Math.min(POS_CATALOG_PAGE_STEP, remainingCount)} Obat Lagi
-              </button>
-              <button type="button" onclick="loadMorePosCatalog(true)" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#E6F4EA] border border-[#D5E5F4] text-[#124E96] font-bold text-[11px] transition-colors">
-                Tampilkan Semua (${filtered.length})
-              </button>
-            </div>
-          </div>`
-        : '';
-
-      grid.innerHTML = cardsHtml + loadMoreHtml;
+      }, { initialBatch: 24, step: 24, isGrid: true, unitWord: 'obat' });
     }
 
     function isPosSpecialPriceMode() {
@@ -8548,7 +8986,7 @@ function renderDashboardCharts() {
       syncPosCartPricesWithMode();
       renderPosCatalog();
       renderPosCart();
-      showToast(`Diskon khusus dikembalikan ke default Pengaturan Apotek (${defDisc}%).`, 'info');
+      showToast(`Diskon khusus dikembalikan ke default Pengaturan Aplikasi (${defDisc}%).`, 'info');
     }
 
     function getCartItemKey(c) {
@@ -9329,13 +9767,7 @@ function renderDashboardCharts() {
         return;
       }
 
-      const invTotalPages = invPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(filtered.length / invPageSize));
-      if (invCurrentPage > invTotalPages) invCurrentPage = invTotalPages;
-      const invStartIdx = invPageSize >= 999999 ? 0 : (invCurrentPage - 1) * invPageSize;
-      const invPageItems = invPageSize >= 999999 ? filtered : filtered.slice(invStartIdx, invStartIdx + invPageSize);
-
-      tbody.innerHTML = invPageItems.map((m, localIdx) => {
-        const idx = invStartIdx + localIdx;
+      window.MedikaProgressive.renderList('inventory-tbody', filtered, (m, idx) => {
         const st = getMedicineStatus(m);
         const linkedMaster = findLinkedMasterItem(m);
         const supLabel = (m.supplier || '').trim() || (linkedMaster?.manufacturer || '').trim() || '-';
@@ -9404,8 +9836,7 @@ function renderDashboardCharts() {
             </td>
           </tr>
         `;
-      }).join('');
-      renderTablePaginationBar('inv-pagination-bar', filtered.length, invCurrentPage, invPageSize, 'setInventoryPage', 'setInventoryPageSize', 'item');
+      }, { initialBatch: 25, step: 30, colSpan: 19, statusBarId: 'inv-pagination-bar', unitWord: 'item' });
     }
 
     function renderMedMasterDropdown() {
@@ -11653,13 +12084,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
         return;
       }
 
-      const mdTotalPages = mdPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(filtered.length / mdPageSize));
-      if (mdCurrentPage > mdTotalPages) mdCurrentPage = mdTotalPages;
-      const mdStartIdx = mdPageSize >= 999999 ? 0 : (mdCurrentPage - 1) * mdPageSize;
-      const mdPageItems = mdPageSize >= 999999 ? filtered : filtered.slice(mdStartIdx, mdStartIdx + mdPageSize);
-
-      tbody.innerHTML = mdPageItems.map((item, localIdx) => {
-        const idx = mdStartIdx + localIdx;
+      window.MedikaProgressive.renderList('master-data-tbody', filtered, (item, idx) => {
         const isAktif = item.status === 'Aktif';
         return `
           <tr class="hover:bg-[#F2F7FC]/60 transition-colors">
@@ -11686,8 +12111,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
             </td>
           </tr>
         `;
-      }).join('');
-      renderTablePaginationBar('md-pagination-bar', filtered.length, mdCurrentPage, mdPageSize, 'setMasterDataPage', 'setMasterDataPageSize', 'barang');
+      }, { initialBatch: 25, step: 30, colSpan: 14, statusBarId: 'md-pagination-bar', unitWord: 'barang' });
     }
 
     // ==================== PENGADAAN / DEFEKTA ====================
@@ -11870,15 +12294,140 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
     const procurementMinStockDrafts = {};
     let procurementConfigAppliedOnce = false;
 
+    const DEFAULT_PROCUREMENT_MULTIPLIERS = ['1', '1.5', '2', '3'];
+
+    function normalizeMultiplierStr(val) {
+      const n = Number(String(val ?? '').replace(',', '.'));
+      if (!Number.isFinite(n) || n < 0.5 || n > 20) return null;
+      return String(Math.round(n * 100) / 100);
+    }
+
+    function formatMultiplierLabelId(valStr) {
+      return String(valStr).replace('.', ',');
+    }
+
     function getProcurementConfig() {
       const raw = (settings && settings.procurementConfig && typeof settings.procurementConfig === 'object')
         ? settings.procurementConfig
         : {};
+      const customSet = new Set();
+      if (Array.isArray(raw.customMultipliers)) {
+        raw.customMultipliers.forEach(v => {
+          const norm = normalizeMultiplierStr(v);
+          if (norm && !DEFAULT_PROCUREMENT_MULTIPLIERS.includes(norm)) customSet.add(norm);
+        });
+      }
+      const customMultipliers = Array.from(customSet).sort((a, b) => Number(a) - Number(b));
+      const allAllowed = [...DEFAULT_PROCUREMENT_MULTIPLIERS, ...customMultipliers];
+      const rawMult = normalizeMultiplierStr(raw.defaultMultiplier);
       return {
-        defaultMultiplier: ['1', '1.5', '2', '3'].includes(String(raw.defaultMultiplier)) ? String(raw.defaultMultiplier) : '2',
+        defaultMultiplier: rawMult && allAllowed.includes(rawMult) ? rawMult : '2',
         defaultFilterMode: ['NEEDED', 'EMPTY', 'ALL'].includes(String(raw.defaultFilterMode)) ? String(raw.defaultFilterMode) : 'NEEDED',
-        autoSaveMinStock: Boolean(raw.autoSaveMinStock)
+        autoSaveMinStock: Boolean(raw.autoSaveMinStock),
+        customMultipliers
       };
+    }
+
+    function populateProcurementMultiplierSelects(selectedCfgVal, selectedMainVal) {
+      const cfg = getProcurementConfig();
+      const allValues = [...DEFAULT_PROCUREMENT_MULTIPLIERS, ...cfg.customMultipliers]
+        .sort((a, b) => Number(a) - Number(b));
+
+      const mainDescMap = {
+        '1': 'Tutup Kekurangan',
+        '1.5': 'Buffer 50%',
+        '2': 'Stok Aman 2 Periode',
+        '3': 'Stok Aman 3 Periode'
+      };
+
+      const cfgSel = document.getElementById('proc-cfg-multiplier');
+      if (cfgSel) {
+        const targetVal = selectedCfgVal || cfgSel.value || cfg.defaultMultiplier;
+        cfgSel.innerHTML = allValues.map(v => {
+          const isCustom = !DEFAULT_PROCUREMENT_MULTIPLIERS.includes(v);
+          return `<option value="${v}">${formatMultiplierLabelId(v)}x Perencanaan${isCustom ? ' (Kustom)' : ''}</option>`;
+        }).join('');
+        cfgSel.value = allValues.includes(String(targetVal)) ? String(targetVal) : cfg.defaultMultiplier;
+      }
+
+      const mainSel = document.getElementById('proc-target-multiplier');
+      if (mainSel) {
+        const targetVal = selectedMainVal || mainSel.value || cfg.defaultMultiplier;
+        mainSel.innerHTML = allValues.map(v => {
+          const desc = mainDescMap[v] || 'Target Kustom';
+          return `<option value="${v}">${formatMultiplierLabelId(v)}x Perencanaan Stok Pengadaan (${desc})</option>`;
+        }).join('');
+        mainSel.value = allValues.includes(String(targetVal)) ? String(targetVal) : cfg.defaultMultiplier;
+      }
+    }
+
+    function renderCustomProcurementMultiplierChips() {
+      const wrap = document.getElementById('proc-custom-mult-chips');
+      if (!wrap) return;
+      const cfg = getProcurementConfig();
+      if (cfg.customMultipliers.length === 0) {
+        wrap.innerHTML = '';
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = cfg.customMultipliers.map(v => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E6F4EA] border border-[#7FD486]/60 text-[10.5px] font-bold text-[#124E96]">
+          <span>${formatMultiplierLabelId(v)}x</span>
+          <button type="button" onclick="removeCustomProcurementMultiplier('${v}')" title="Hapus kelipatan ${formatMultiplierLabelId(v)}x"
+            class="text-rose-600 hover:text-rose-800 font-extrabold leading-none cursor-pointer">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function addCustomProcurementMultiplier() {
+      const inp = document.getElementById('proc-custom-mult-input');
+      if (!inp) return;
+      const norm = normalizeMultiplierStr(inp.value);
+      if (!norm) {
+        showToast('Masukkan angka kelipatan antara 0,5 hingga 20 (contoh: 2.5 atau 4).', 'warning');
+        inp.focus();
+        return;
+      }
+      const cfg = getProcurementConfig();
+      const allExisting = [...DEFAULT_PROCUREMENT_MULTIPLIERS, ...cfg.customMultipliers];
+      if (allExisting.includes(norm)) {
+        populateProcurementMultiplierSelects(norm);
+        inp.value = '';
+        showToast(`Kelipatan ${formatMultiplierLabelId(norm)}x sudah tersedia dan dipilih.`, 'info');
+        return;
+      }
+      const nextCustom = [...cfg.customMultipliers, norm].sort((a, b) => Number(a) - Number(b));
+      settings.procurementConfig = {
+        defaultMultiplier: cfg.defaultMultiplier,
+        defaultFilterMode: cfg.defaultFilterMode,
+        autoSaveMinStock: cfg.autoSaveMinStock,
+        customMultipliers: nextCustom
+      };
+      saveState(STORAGE_KEYS.SETTINGS, settings);
+      inp.value = '';
+      populateProcurementMultiplierSelects(norm);
+      renderCustomProcurementMultiplierChips();
+      showToast(`Kelipatan default ${formatMultiplierLabelId(norm)}x berhasil ditambahkan.`);
+    }
+
+    function removeCustomProcurementMultiplier(val) {
+      const cfg = getProcurementConfig();
+      const nextCustom = cfg.customMultipliers.filter(v => v !== String(val));
+      const nextDefault = cfg.defaultMultiplier === String(val) ? '2' : cfg.defaultMultiplier;
+      settings.procurementConfig = {
+        defaultMultiplier: nextDefault,
+        defaultFilterMode: cfg.defaultFilterMode,
+        autoSaveMinStock: cfg.autoSaveMinStock,
+        customMultipliers: nextCustom
+      };
+      saveState(STORAGE_KEYS.SETTINGS, settings);
+      const mainSel = document.getElementById('proc-target-multiplier');
+      const mainWasDeleted = mainSel && mainSel.value === String(val);
+      populateProcurementMultiplierSelects(nextDefault, mainWasDeleted ? nextDefault : undefined);
+      renderCustomProcurementMultiplierChips();
+      if (mainWasDeleted) recalcAllProcurementSuggestions();
+      showToast(`Kelipatan kustom ${formatMultiplierLabelId(val)}x dihapus.`, 'info');
     }
 
     function toggleProcurementSettingsPanel(forceState) {
@@ -11895,15 +12444,16 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
 
     function syncProcurementSettingsPanelUI() {
       const cfg = getProcurementConfig();
-      const multEl = document.getElementById('proc-cfg-multiplier');
+      populateProcurementMultiplierSelects(cfg.defaultMultiplier);
+      renderCustomProcurementMultiplierChips();
       const modeEl = document.getElementById('proc-cfg-filter-mode');
       const autoEl = document.getElementById('proc-cfg-autosave');
-      if (multEl) multEl.value = cfg.defaultMultiplier;
       if (modeEl) modeEl.value = cfg.defaultFilterMode;
       if (autoEl) autoEl.checked = cfg.autoSaveMinStock;
     }
 
     function saveProcurementConfig() {
+      const cfg = getProcurementConfig();
       const multVal = document.getElementById('proc-cfg-multiplier')?.value || '2';
       const modeVal = document.getElementById('proc-cfg-filter-mode')?.value || 'NEEDED';
       const autoVal = Boolean(document.getElementById('proc-cfg-autosave')?.checked);
@@ -11911,13 +12461,13 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       settings.procurementConfig = {
         defaultMultiplier: multVal,
         defaultFilterMode: modeVal,
-        autoSaveMinStock: autoVal
+        autoSaveMinStock: autoVal,
+        customMultipliers: cfg.customMultipliers
       };
       saveState(STORAGE_KEYS.SETTINGS, settings);
 
-      const mainMult = document.getElementById('proc-target-multiplier');
+      populateProcurementMultiplierSelects(multVal, multVal);
       const mainMode = document.getElementById('proc-filter-mode');
-      if (mainMult) mainMult.value = multVal;
       if (mainMode) mainMode.value = modeVal;
 
       if (autoVal && Object.keys(procurementMinStockDrafts).length > 0) {
@@ -12224,9 +12774,8 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
     function initProcurementView() {
       const cfg = getProcurementConfig();
       if (!procurementConfigAppliedOnce) {
-        const multEl = document.getElementById('proc-target-multiplier');
+        populateProcurementMultiplierSelects(cfg.defaultMultiplier, cfg.defaultMultiplier);
         const modeEl = document.getElementById('proc-filter-mode');
-        if (multEl) multEl.value = cfg.defaultMultiplier;
         if (modeEl) modeEl.value = cfg.defaultFilterMode;
         procurementConfigAppliedOnce = true;
       }
@@ -12401,12 +12950,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
         return;
       }
 
-      const procTotalPages = procPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(items.length / procPageSize));
-      if (procCurrentPage > procTotalPages) procCurrentPage = procTotalPages;
-      const procStartIdx = procPageSize >= 999999 ? 0 : (procCurrentPage - 1) * procPageSize;
-      const procPageItems = procPageSize >= 999999 ? items : items.slice(procStartIdx, procStartIdx + procPageSize);
-
-      tbody.innerHTML = procPageItems.map(m => {
+      window.MedikaProgressive.renderList('procurement-tbody', items, (m) => {
         const isDirtyMin = Object.prototype.hasOwnProperty.call(procurementMinStockDrafts, m.id);
         const minStock = Math.max(0, Number(isDirtyMin ? procurementMinStockDrafts[m.id] : (m.minStock || 0)));
         const currentStock = Math.max(0, Number(m.stock || 0));
@@ -12457,10 +13001,10 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
               1 ${m.largestUnit} = ${m.conversion} ${m.smallestUnit}
             </td>
             <td class="py-2.5 px-2.5 text-center">
-              <div class="inline-flex items-center gap-1">
+              <div class="inline-grid grid-cols-[64px_54px] items-center gap-1.5">
                 <input type="number" min="1" value="${orderQtyBig}" onchange="updateProcurementOrderQty('${m.id}', this.value)"
-                  class="w-16 text-center px-1.5 py-1 rounded-lg border-2 border-[#124E96]/40 bg-white font-extrabold text-[#124E96]" />
-                <span class="text-[10.5px] font-bold text-slate-700">${m.largestUnit}</span>
+                  class="w-full text-center px-1.5 py-1 rounded-lg border-2 border-[#124E96]/40 bg-white font-extrabold text-[#124E96] tabular-nums outline-none focus:border-[#124E96]" />
+                <span class="text-[10.5px] font-bold text-slate-700 text-left truncate" title="${m.largestUnit}">${m.largestUnit}</span>
               </div>
             </td>
             <td class="py-2.5 px-2.5 text-center font-extrabold text-emerald-700">
@@ -12471,8 +13015,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
             </td>
           </tr>
         `;
-      }).join('');
-      renderTablePaginationBar('proc-pagination-bar', items.length, procCurrentPage, procPageSize, 'setProcurementPage', 'setProcurementPageSize', 'item');
+      }, { initialBatch: 25, step: 30, colSpan: 9, statusBarId: 'proc-pagination-bar', unitWord: 'item' });
     }
 
     function transferSelectedDefektaToSp() {
@@ -17427,7 +17970,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const notes = document.getElementById('loan-notes').value.trim();
 
       if (!partner || !itemName) {
-        showToast('Nama Apotek Mitra dan Nama Obat wajib diisi.', 'error');
+        showToast('Nama Pihak / Mitra dan Nama Obat wajib diisi.', 'error');
         return;
       }
 
@@ -17478,7 +18021,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       };
 
       recordStockCardMutation(invItem.name, {
-        type: type === 'MEMINJAM' ? 'Pinjam dari Apotek Lain' : 'Pinjamkan ke Apotek Lain',
+        type: type === 'MEMINJAM' ? 'Pinjam Meminjam (Masuk)' : 'Pinjam Meminjam (Keluar)',
         refNo: docNo,
         note: `${type === 'MEMINJAM' ? 'Pinjam dari' : 'Dipinjamkan ke'} ${partner}${pic ? ' (PIC: ' + pic + ')' : ''}${notes ? ' • ' + notes : ''}`,
         qtyIn: type === 'MEMINJAM' ? qty : 0,
@@ -17507,7 +18050,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         ? `Konfirmasi pengembalian obat "${loan.itemName}" (${loan.qty} ${loan.unit}) kepada ${loan.partner}?\n\nStok di inventaris akan dikurangi kembali sebesar ${loan.qty} ${loan.unit}.`
         : `Konfirmasi penerimaan pengembalian obat "${loan.itemName}" (${loan.qty} ${loan.unit}) dari ${loan.partner}?\n\nStok di inventaris akan bertambah kembali sebesar ${loan.qty} ${loan.unit}.`;
 
-      showConfirmModal('Pengembalian Barang Antar Apotek', confirmMsg, () => {
+      showConfirmModal('Pengembalian Pinjam Meminjam', confirmMsg, () => {
         const invItem = inventory.find(m => m.name.toLowerCase() === loan.itemName.toLowerCase());
         if (isMeminjam) {
           if (!invItem || Number(invItem.stock || 0) < Number(loan.qty)) {
@@ -17522,7 +18065,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         }
 
         recordStockCardMutation(loan.itemName, {
-          type: isMeminjam ? 'Kembalikan Pinjaman Apotek' : 'Terima Pengembalian Pinjaman',
+          type: isMeminjam ? 'Pengembalian Pinjam Meminjam' : 'Terima Pengembalian Pinjam Meminjam',
           refNo: loan.docNo + '-RET',
           note: `${isMeminjam ? 'Dikembalikan ke' : 'Diterima kembali dari'} ${loan.partner}`,
           qtyIn: isMeminjam ? 0 : Number(loan.qty),
@@ -17612,7 +18155,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada data pinjam meminjam barang antar apotek yang sesuai.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Belum ada data pinjam meminjam yang sesuai.</td></tr>`;
         return;
       }
 
@@ -17648,10 +18191,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     }
 
     function printPharmacyLoansReport() {
-      document.getElementById('print-modal-title').textContent = 'Rekapitulasi Pinjam Meminjam Barang Antar Apotek';
+      document.getElementById('print-modal-title').textContent = 'Rekapitulasi Pinjam Meminjam';
       document.getElementById('print-area').innerHTML = `
         <div class="space-y-4 text-xs">
-          ${getPharmacyKopHtml('REKAP PINJAM MEMINJAM ANTAR APOTEK', `
+          ${getPharmacyKopHtml('REKAP PINJAM MEMINJAM', `
             <p class="text-[10.5px] text-slate-500 mt-1.5">Tanggal Cetak: ${new Date().toLocaleDateString('id-ID')}</p>
           `)}
           <table class="w-full border-collapse border border-slate-300 text-[11px]">
@@ -17660,7 +18203,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
                 <th class="border border-slate-300 py-1.5 px-2">No. Dokumen</th>
                 <th class="border border-slate-300 py-1.5 px-2">Tanggal</th>
                 <th class="border border-slate-300 py-1.5 px-2">Jenis</th>
-                <th class="border border-slate-300 py-1.5 px-2 text-left">Apotek Mitra</th>
+                <th class="border border-slate-300 py-1.5 px-2 text-left">Pihak / Mitra</th>
                 <th class="border border-slate-300 py-1.5 px-2 text-left">Nama Barang</th>
                 <th class="border border-slate-300 py-1.5 px-2 text-center">Jumlah</th>
                 <th class="border border-slate-300 py-1.5 px-2 text-center">Status</th>
@@ -18130,13 +18673,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         return;
       }
 
-      const opTotalPages = opnamePageSize >= 999999 ? 1 : Math.max(1, Math.ceil(filtered.length / opnamePageSize));
-      if (opnameCurrentPage > opTotalPages) opnameCurrentPage = opTotalPages;
-      const opStartIdx = opnamePageSize >= 999999 ? 0 : (opnameCurrentPage - 1) * opnamePageSize;
-      const opPageItems = opnamePageSize >= 999999 ? filtered : filtered.slice(opStartIdx, opStartIdx + opnamePageSize);
-
-      tbody.innerHTML = opPageItems.map((m, localIdx) => {
-        const idx = opStartIdx + localIdx;
+      window.MedikaProgressive.renderList('opname-tbody', filtered, (m, idx) => {
         if (!opnameDrafts[m.id]) {
           opnameDrafts[m.id] = { physical: Number(m.stock), note: '', systemStock: Number(m.stock) };
         }
@@ -18167,8 +18704,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
             </td>
           </tr>
         `;
-      }).join('');
-      renderTablePaginationBar('opname-pagination-bar', filtered.length, opnameCurrentPage, opnamePageSize, 'setOpnamePage', 'setOpnamePageSize', 'item');
+      }, { initialBatch: 25, step: 30, colSpan: 9, statusBarId: 'opname-pagination-bar', unitWord: 'item' });
     }
 
     function updateOpnameDraft(medId, field, val) {
@@ -19670,12 +20206,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         return;
       }
 
-      const scTotalPages = scPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(records.length / scPageSize));
-      if (scCurrentPage > scTotalPages) scCurrentPage = scTotalPages;
-      const scStartIdx = scPageSize >= 999999 ? 0 : (scCurrentPage - 1) * scPageSize;
-      const scPageItems = scPageSize >= 999999 ? records : records.slice(scStartIdx, scStartIdx + scPageSize);
-
-      tbody.innerHTML = scPageItems.map(r => {
+      window.MedikaProgressive.renderList('stockcard-tbody', records, (r) => {
         const unitLabel = r.unit || 'Unit';
         const be = getStockCardBatchAndExpiry(r);
         const ketText = r.note && r.note !== '-' ? `${r.type ? '[' + r.type + '] ' : ''}${r.note}` : (r.type || '-');
@@ -19693,8 +20224,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
             <td class="py-2.5 px-3 text-slate-700">${ketText}</td>
           </tr>
         `;
-      }).join('');
-      renderTablePaginationBar('sc-pagination-bar', records.length, scCurrentPage, scPageSize, 'setStockCardPage', 'setStockCardPageSize', 'mutasi');
+      }, { initialBatch: 30, step: 35, colSpan: 10, statusBarId: 'sc-pagination-bar', unitWord: 'mutasi' });
     }
 
     function printStockCardReport() {
@@ -19896,12 +20426,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           renderTablePaginationBar('so-pagination-bar', 0, 1, soPageSize, 'setStockOutPage', 'setStockOutPageSize', 'obat');
           return;
         }
-        const soSumTotalPages = soPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(summaryList.length / soPageSize));
-        if (soCurrentPage > soSumTotalPages) soCurrentPage = soSumTotalPages;
-        const soSumStart = soPageSize >= 999999 ? 0 : (soCurrentPage - 1) * soPageSize;
-        const soSumPageItems = soPageSize >= 999999 ? summaryList : summaryList.slice(soSumStart, soSumStart + soPageSize);
-        tbody.innerHTML = soSumPageItems.map((item, localIdx) => {
-          const idx = soSumStart + localIdx;
+        window.MedikaProgressive.renderList('so-table-tbody', summaryList, (item, idx) => {
           const avgPrice = item.totalQty > 0 ? Math.round(item.totalValue / item.totalQty) : 0;
           return `
             <tr class="hover:bg-[#F2F7FC]/60">
@@ -19914,8 +20439,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
               <td class="py-3 px-3 text-center text-slate-600">${item.lastDate ? new Date(item.lastDate).toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'}</td>
             </tr>
           `;
-        }).join('');
-        renderTablePaginationBar('so-pagination-bar', summaryList.length, soCurrentPage, soPageSize, 'setStockOutPage', 'setStockOutPageSize', 'obat');
+        }, { initialBatch: 30, step: 35, colSpan: 9, statusBarId: 'so-pagination-bar', unitWord: 'obat' });
         return;
       }
 
@@ -19943,13 +20467,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         return;
       }
 
-      const soDetTotalPages = soPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(rows.length / soPageSize));
-      if (soCurrentPage > soDetTotalPages) soCurrentPage = soDetTotalPages;
-      const soDetStart = soPageSize >= 999999 ? 0 : (soCurrentPage - 1) * soPageSize;
-      const soDetPageItems = soPageSize >= 999999 ? rows : rows.slice(soDetStart, soDetStart + soPageSize);
-
-      tbody.innerHTML = soDetPageItems.map((r, localIdx) => {
-        const idx = soDetStart + localIdx;
+      window.MedikaProgressive.renderList('so-table-tbody', rows, (r, idx) => {
         const dtText = r.date
           ? new Date(r.date).toLocaleString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
           : '-';
@@ -19979,8 +20497,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
             </td>
           </tr>
         `;
-      }).join('');
-      renderTablePaginationBar('so-pagination-bar', rows.length, soCurrentPage, soPageSize, 'setStockOutPage', 'setStockOutPageSize', 'item');
+      }, { initialBatch: 30, step: 35, colSpan: 11, statusBarId: 'so-pagination-bar', unitWord: 'item' });
     }
 
     function printStockOutReport() {
@@ -23013,13 +23530,7 @@ function printFinanceReport() {
         return;
       }
 
-      const mpTotalPages = mpPageSize >= 999999 ? 1 : Math.max(1, Math.ceil(list.length / mpPageSize));
-      if (mpCurrentPage > mpTotalPages) mpCurrentPage = mpTotalPages;
-      const mpStartIdx = mpPageSize >= 999999 ? 0 : (mpCurrentPage - 1) * mpPageSize;
-      const mpPageItems = mpPageSize >= 999999 ? list : list.slice(mpStartIdx, mpStartIdx + mpPageSize);
-
-      tbody.innerHTML = mpPageItems.map((m, localIdx) => {
-        const idx = mpStartIdx + localIdx;
+      window.MedikaProgressive.renderList('mp-table-tbody', list, (m, idx) => {
         const info = getEffectiveProductMargin(m);
         const u = getMarginProductMasterUnits(m);
         const draft = mpUnsavedDrafts[m.id] || null;
@@ -23134,8 +23645,7 @@ function printFinanceReport() {
             </td>
           </tr>
         `;
-      }).join('');
-      renderTablePaginationBar('mp-pagination-bar', list.length, mpCurrentPage, mpPageSize, 'setMarginProductPage', 'setMarginProductPageSize', 'produk');
+      }, { initialBatch: 25, step: 30, colSpan: 10, statusBarId: 'mp-pagination-bar', unitWord: 'produk' });
     }
 
     function loadSettingsForm() {
@@ -23448,8 +23958,8 @@ function printFinanceReport() {
       applyBranding();
       regenerateOrderNumber();
       showToast(isCurrentUserOwner()
-        ? 'Pengaturan Apotek, Logo, Tema & Profil berhasil disimpan!'
-        : 'Pengaturan Apotek, Logo & Tema berhasil disimpan!');
+        ? 'Pengaturan Aplikasi, Logo, Tema & Profil berhasil disimpan!'
+        : 'Pengaturan Aplikasi, Logo & Tema berhasil disimpan!');
     }
 
     // ==================== AUTO RESET CACHE, COOKIES & ONLINE UPDATE (GITHUB PAGES) ====================
@@ -23672,7 +24182,7 @@ function printFinanceReport() {
       { sheet: 'Biaya_Rutin', key: STORAGE_KEYS.OPEX_RECURRING, label: 'Biaya Rutin', getter: () => recurringOpex, setter: v => { recurringOpex = v; }, idPrefix: 'recx-' },
       { sheet: 'Tutup_Kasir_Shift', key: STORAGE_KEYS.CASHIER_CLOSINGS, label: 'Manajemen Shift', getter: () => cashierClosings, setter: v => { cashierClosings = v; }, idPrefix: 'cls-' },
       { sheet: 'Supplier_PBF', key: STORAGE_KEYS.SUPPLIERS, label: 'Supplier (PBF)', getter: () => suppliers, setter: v => { suppliers = v; }, idPrefix: 'sup-' },
-      { sheet: 'Pengaturan_Apotek', key: STORAGE_KEYS.SETTINGS, label: 'Pengaturan Apotek', getter: () => settings, setter: v => { settings = v; }, isSingleObject: true }
+      { sheet: 'Pengaturan_Apotek', key: STORAGE_KEYS.SETTINGS, label: 'Pengaturan Aplikasi', getter: () => settings, setter: v => { settings = v; }, isSingleObject: true }
     ];
 
     function getModuleRowCount(item) {
