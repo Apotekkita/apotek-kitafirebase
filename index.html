@@ -15546,22 +15546,39 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
       syncReceivingDueDateDefault(false);
 
+      const editLpbId = (document.getElementById('rec-edit-lpb-id')?.value || '').trim();
+      const editingLpb = editLpbId ? (goodsReceipts || []).find(x => String(x?.id || '') === editLpbId) : null;
+      const editingPo = editingLpb
+        ? purchaseOrders.find(x => String(x?.poNumber || '').trim() === String(editingLpb.poNumber || '').trim())
+        : null;
+
       const sel = document.getElementById('rec-po-select');
       if (sel) {
-        const currentSelected = sel.value;
+        const currentSelected = sel.value || (editingPo ? editingPo.id : '');
         const openPos = purchaseOrders.filter(po => po.status !== 'Diterima Lengkap' && po.status !== 'Dibatalkan');
-        sel.innerHTML = `<option value="">-- Pilih Surat Pesanan Aktif (${openPos.length}) --</option>` +
+        let optionsHtml = `<option value="">-- Pilih Surat Pesanan Aktif (${openPos.length}) --</option>` +
           openPos.map(po => `<option value="${po.id}">${po.poNumber} — ${po.supplier} (${po.date})</option>`).join('');
-        if (openPos.some(po => po.id === currentSelected)) {
-          sel.value = currentSelected;
+        if (editingPo && !openPos.some(po => po.id === editingPo.id)) {
+          optionsHtml += `<option value="${editingPo.id}">${editingPo.poNumber} — ${editingPo.supplier} (${editingPo.date}) [Mode Edit]</option>`;
+        }
+        sel.innerHTML = optionsHtml;
+        if (editingPo) {
+          sel.value = editingPo.id;
+          sel.disabled = true;
+        } else {
+          sel.disabled = false;
+          if (openPos.some(po => po.id === currentSelected)) {
+            sel.value = currentSelected;
+          }
         }
       }
       const cancelBtn = document.getElementById('btn-cancel-selected-po');
-      if (cancelBtn) cancelBtn.classList.toggle('hidden', !(sel && sel.value));
+      if (cancelBtn) cancelBtn.classList.toggle('hidden', Boolean(editingPo) || !(sel && sel.value));
       const closeRemBtn = document.getElementById('btn-close-remaining-po');
       if (closeRemBtn) {
         const selPo = sel && sel.value ? purchaseOrders.find(x => x.id === sel.value) : null;
         const showCloseRem = Boolean(
+          !editingPo &&
           selPo &&
           selPo.status !== 'Diterima Lengkap' &&
           selPo.status !== 'Dibatalkan' &&
