@@ -2428,6 +2428,13 @@
               Batal Edit
             </button>
           </div>
+          <div id="po-save-notif-banner" class="hidden flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <div class="flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+              <span id="po-save-notif-text" class="font-bold">Perubahan SP berhasil disimpan!</span>
+            </div>
+            <button type="button" onclick="document.getElementById('po-save-notif-banner')?.classList.add('hidden')" class="px-2 py-0.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold text-[11px] shrink-0 cursor-pointer">Tutup</button>
+          </div>
           <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
             <h3 id="po-form-title" class="text-sm font-extrabold text-slate-800">Form Pemesanan</h3>
             <span class="text-[11px] font-semibold text-[#124E96]">Apoteker Penanggung Jawab: <span id="sp-form-apj-label">apt. Diah Suci Ramadhani, S.Farm</span></span>
@@ -2654,7 +2661,7 @@
           </div>
 
           <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-            <table class="w-full text-left border-collapse min-w-[1060px]">
+            <table class="w-full text-left border-collapse min-w-[1320px]">
               <thead>
                 <tr class="bg-[#124E96] text-white text-[10px] font-bold uppercase tracking-wider">
                   <th class="py-2.5 px-3">NAMA BARANG</th>
@@ -2666,11 +2673,13 @@
                   <th class="py-2.5 px-3">TGL ED <span class="text-[#7FD486]">*</span></th>
                   <th class="py-2.5 px-3 text-right">HARGA BELI / SAT. BESAR</th>
                   <th class="py-2.5 px-3 text-center">DISKON (% / RP)</th>
+                  <th class="py-2.5 px-3 text-right">JUMLAH HARGA BELI</th>
+                  <th class="py-2.5 px-3 text-right">JUMLAH HARGA BELI + PPN</th>
                   <th class="py-2.5 px-3 text-center">BATCH</th>
                 </tr>
               </thead>
               <tbody id="receiving-items-tbody" class="divide-y divide-slate-200 text-xs">
-                <tr><td colspan="10" class="py-8 text-center text-slate-400">Pilih Surat Pesanan (SP) terlebih dahulu untuk memuat daftar barang.</td></tr>
+                <tr><td colspan="12" class="py-8 text-center text-slate-400">Pilih Surat Pesanan (SP) terlebih dahulu untuk memuat daftar barang.</td></tr>
               </tbody>
             </table>
           </div>
@@ -13783,10 +13792,6 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
     function editPurchaseOrder(poId) {
       const po = purchaseOrders.find(x => x.id === poId);
       if (!po) return;
-      if (po.status === 'Diterima Lengkap') {
-        showToast(`SP ${po.poNumber} sudah diterima lengkap sehingga tidak dapat diedit.`, 'warning');
-        return;
-      }
       if (po.status === 'Dibatalkan') {
         showToast(`SP ${po.poNumber} sudah dibatalkan sehingga tidak dapat diedit.`, 'warning');
         return;
@@ -13863,6 +13868,223 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
       showToast(`Memuat SP ${po.poNumber} untuk diedit.`, 'info');
     }
 
+    function syncReceivedLpbsWithUpdatedPo(updatedPo) {
+      if (!updatedPo || !updatedPo.poNumber) return 0;
+      const linkedLpbs = (goodsReceipts || []).filter(lpb => String(lpb?.poNumber || '').trim() === String(updatedPo.poNumber).trim());
+      if (linkedLpbs.length === 0) return 0;
+
+      const singleLpb = linkedLpbs.length === 1;
+      const poItems = Array.isArray(updatedPo.items) ? updatedPo.items : [];
+      const defaultEd = new Date();
+      defaultEd.setFullYear(defaultEd.getFullYear() + 2);
+      const defaultEdStr = defaultEd.toISOString().slice(0, 10);
+
+      linkedLpbs.forEach((lpb, lpbIdx) => {
+        const oldLpbTotal = Number(lpb.totalAmount || 0) > 0
+          ? Number(lpb.totalAmount)
+          : (Array.isArray(lpb.items) ? lpb.items.reduce((s, it) => s + Number(it?.lineAmount || 0), 0) : 0);
+
+        const oldSupplier = lpb.supplier || '';
+        lpb.supplier = updatedPo.supplier || lpb.supplier;
+
+        const existingLpbItems = Array.isArray(lpb.items) ? lpb.items : [];
+        const matchedPoKeys = new Set();
+        const updatedLpbItems = [];
+
+        existingLpbItems.forEach(lpbItem => {
+          if (!lpbItem) return;
+          const lpbNameLower = String(lpbItem.name || '').trim().toLowerCase();
+          const lpbBatchLower = String(lpbItem.batch || '').trim().toLowerCase();
+          const oldAdded = Math.max(0, Number(lpbItem.addedSmallestUnits || 0));
+
+          const matchedPoItem = poItems.find(pi =>
+            (lpbItem.masterId && pi.masterId && String(pi.masterId) === String(lpbItem.masterId)) ||
+            String(pi?.name || '').trim().toLowerCase() === lpbNameLower
+          );
+
+          const invMatch = inventory.find(m =>
+            String(m?.name || '').trim().toLowerCase() === lpbNameLower &&
+            (!lpbBatchLower || String(m?.batch || '').trim().toLowerCase() === lpbBatchLower)
+          ) || inventory.find(m => String(m?.name || '').trim().toLowerCase() === lpbNameLower);
+
+          if (!matchedPoItem) {
+            // Item dihapus dari SP -> kurangi stok yang sebelumnya masuk dari LPB ini
+            if (invMatch && oldAdded > 0) {
+              invMatch.stock = Math.max(0, Number(invMatch.stock || 0) - oldAdded);
+            }
+            return;
+          }
+
+          const poKey = String(matchedPoItem.masterId || matchedPoItem.name || '').trim().toLowerCase();
+          matchedPoKeys.add(poKey);
+
+          const newQtyBig = singleLpb
+            ? Math.max(0, Number(matchedPoItem.qtyOrdered || 0))
+            : Math.min(Math.max(0, Number(lpbItem.qtyReceivedBig || 0)), Math.max(0, Number(matchedPoItem.qtyOrdered || 0)));
+          const chosenUnit = (matchedPoItem.orderUnit || matchedPoItem.largestUnit || lpbItem.largestUnit || 'BOX').trim();
+          const effConv = Math.max(1, Number(typeof getEffectiveConvForUnit === 'function' ? getEffectiveConvForUnit(matchedPoItem, chosenUnit) : (matchedPoItem.conversion || lpbItem.conversion || 1)));
+          const newAdded = Math.max(0, newQtyBig * effConv);
+          const stockDelta = newAdded - oldAdded;
+
+          const newBuyPriceBig = Math.max(0, Number(matchedPoItem.price || 0));
+          const newDiscPct = Math.max(0, Math.min(100, Number(matchedPoItem.discountPct || 0)));
+          const withPpn = lpb.withPpn !== false && lpbItem.withPpn !== false;
+          const effPpnRate = withPpn ? Math.max(0, Number(matchedPoItem.ppnPct ?? lpbItem.ppnRate ?? getPharmacyPpnRate())) : 0;
+          const grossLine = newQtyBig * newBuyPriceBig;
+          const discAmtLine = Math.round(grossLine * (newDiscPct / 100) * 100) / 100;
+          const newLineAmount = calculateReceivingLineAmount(matchedPoItem, newQtyBig, newBuyPriceBig, newDiscPct, effPpnRate, 'PCT', null);
+          const newUnitBuyPrice = newAdded > 0 ? Math.round((newLineAmount / newAdded) * 100) / 100 : 0;
+
+          if (invMatch) {
+            invMatch.name = matchedPoItem.name || invMatch.name;
+            invMatch.supplier = updatedPo.supplier || invMatch.supplier;
+            invMatch.stock = Math.max(0, Number(invMatch.stock || 0) + stockDelta);
+            if (newUnitBuyPrice > 0) {
+              invMatch.buyPrice = newUnitBuyPrice;
+            }
+          }
+
+          updatedLpbItems.push({
+            ...lpbItem,
+            masterId: matchedPoItem.masterId || lpbItem.masterId || '',
+            name: matchedPoItem.name || lpbItem.name,
+            qtyOrderedSnapshot: `${matchedPoItem.qtyOrdered} ${chosenUnit}`,
+            qtyReceivedBig: newQtyBig,
+            largestUnit: chosenUnit,
+            conversion: effConv,
+            addedSmallestUnits: newAdded,
+            smallestUnit: matchedPoItem.smallestUnit || lpbItem.smallestUnit || 'Strip',
+            buyPriceBig: newBuyPriceBig,
+            unitBuyPrice: newUnitBuyPrice,
+            discountPct: newDiscPct,
+            discountType: 'PCT',
+            discountNominal: discAmtLine,
+            withPpn,
+            ppnRate: effPpnRate,
+            lineAmount: newLineAmount
+          });
+        });
+
+        // Jika hanya ada 1 LPB & ada item baru ditambahkan saat edit SP, tambahkan juga ke LPB & inventaris
+        if (singleLpb) {
+          poItems.forEach((poItem, idx) => {
+            const poKey = String(poItem.masterId || poItem.name || '').trim().toLowerCase();
+            if (matchedPoKeys.has(poKey)) return;
+            const qtyBig = Math.max(0, Number(poItem.qtyOrdered || 0));
+            if (qtyBig <= 0) return;
+
+            const chosenUnit = (poItem.orderUnit || poItem.largestUnit || 'BOX').trim();
+            const effConv = Math.max(1, Number(typeof getEffectiveConvForUnit === 'function' ? getEffectiveConvForUnit(poItem, chosenUnit) : (poItem.conversion || 1)));
+            const addedSmallest = qtyBig * effConv;
+            const buyPriceBig = Math.max(0, Number(poItem.price || 0));
+            const discPct = Math.max(0, Math.min(100, Number(poItem.discountPct || 0)));
+            const withPpn = lpb.withPpn !== false;
+            const effPpnRate = withPpn ? Math.max(0, Number(poItem.ppnPct ?? getPharmacyPpnRate())) : 0;
+            const discAmtLine = Math.round((qtyBig * buyPriceBig) * (discPct / 100) * 100) / 100;
+            const lineAmount = calculateReceivingLineAmount(poItem, qtyBig, buyPriceBig, discPct, effPpnRate, 'PCT', null);
+            const unitBuyPrice = addedSmallest > 0 ? Math.round((lineAmount / addedSmallest) * 100) / 100 : 0;
+            const batchCode = `BTH-${new Date().getFullYear().toString().slice(-2)}${String(idx + 1).padStart(2, '0')}E`;
+            const snapMaster = findLinkedMasterItem(poItem);
+
+            const invExist = inventory.find(m => String(m?.name || '').trim().toLowerCase() === String(poItem.name || '').trim().toLowerCase());
+            if (invExist) {
+              invExist.stock = Math.max(0, Number(invExist.stock || 0) + addedSmallest);
+              if (unitBuyPrice > 0) invExist.buyPrice = unitBuyPrice;
+              invExist.supplier = updatedPo.supplier || invExist.supplier;
+            } else {
+              const margin = Number(settings.profitMargin ?? 25);
+              const sellPrice = unitBuyPrice > 0 ? Math.round(unitBuyPrice * (1 + margin / 100)) : 0;
+              inventory.push({
+                id: 'INV-' + Date.now() + '-' + idx,
+                masterId: poItem.masterId || snapMaster?.id || '',
+                name: poItem.name,
+                category: poItem.drugClass || snapMaster?.drugClass || 'Bebas',
+                batch: batchCode,
+                expiry: defaultEdStr,
+                supplier: updatedPo.supplier || '',
+                factory: snapMaster?.factory || '',
+                buyPrice: unitBuyPrice,
+                sellPrice,
+                unit: poItem.smallestUnit || snapMaster?.smallestUnit || 'Strip',
+                largestUnit: poItem.largestUnit || snapMaster?.largestUnit || 'BOX',
+                mediumUnit: poItem.mediumUnit || snapMaster?.mediumUnit || '',
+                mediumConversion: Number(poItem.mediumConversion || snapMaster?.mediumConversion || 1),
+                conversion: Number(poItem.conversion || snapMaster?.conversion || 1),
+                stock: addedSmallest,
+                minStock: 10
+              });
+            }
+
+            updatedLpbItems.push({
+              masterId: poItem.masterId || snapMaster?.id || '',
+              code: snapMaster?.code || poItem.code || '-',
+              activeIngredient: snapMaster?.activeIngredient || poItem.activeIngredient || '',
+              factory: snapMaster?.factory || '',
+              qtyOrderedSnapshot: `${poItem.qtyOrdered} ${chosenUnit}`,
+              name: poItem.name,
+              qtyReceivedBig: qtyBig,
+              largestUnit: chosenUnit,
+              conversion: effConv,
+              addedSmallestUnits: addedSmallest,
+              smallestUnit: poItem.smallestUnit || 'Strip',
+              buyPriceBig,
+              unitBuyPrice,
+              discountPct: discPct,
+              discountType: 'PCT',
+              discountNominal: discAmtLine,
+              withPpn,
+              ppnRate: effPpnRate,
+              lineAmount,
+              batch: batchCode,
+              expiry: defaultEdStr
+            });
+          });
+        }
+
+        lpb.items = updatedLpbItems;
+        const newLpbTotal = Math.round(updatedLpbItems.reduce((s, it) => s + Number(it.lineAmount || 0), 0) * 100) / 100;
+        lpb.totalAmount = newLpbTotal;
+        lpb.updatedAt = new Date().toISOString();
+        lpb.updatedBy = currentUser?.name || lpb.receivedBy || '';
+
+        // Sinkronkan juga Hutang PBF yang terhubung dengan faktur LPB ini
+        const diffAmount = Math.round((newLpbTotal - oldLpbTotal) * 100) / 100;
+        const invKey = String(lpb.invoiceNo || '').trim().toLowerCase();
+        const linkedAp = (accountsPayable || []).find(ap =>
+          (invKey && String(ap?.invoiceNo || '').trim().toLowerCase() === invKey) ||
+          (lpb.lpbNumber && String(ap?.lpbNumber || '').trim() === String(lpb.lpbNumber).trim())
+        );
+        if (linkedAp) {
+          linkedAp.supplier = updatedPo.supplier || linkedAp.supplier;
+          if (diffAmount !== 0) {
+            linkedAp.totalAmount = Math.max(0, Math.round((Number(linkedAp.totalAmount || 0) + diffAmount) * 100) / 100);
+          }
+        }
+      });
+
+      // Hitung ulang qtyReceived pada SP berdasarkan seluruh LPB terkait
+      poItems.forEach(pi => {
+        const piNameLower = String(pi?.name || '').trim().toLowerCase();
+        const totalRecv = linkedLpbs.reduce((sum, lpb) => {
+          return sum + (lpb.items || []).reduce((s2, li) => {
+            const match = (pi.masterId && li.masterId && String(pi.masterId) === String(li.masterId)) ||
+              String(li?.name || '').trim().toLowerCase() === piNameLower;
+            return s2 + (match ? Number(li.qtyReceivedBig || 0) : 0);
+          }, 0);
+        }, 0);
+        pi.qtyReceived = totalRecv;
+      });
+
+      const allDone = poItems.length > 0 && poItems.every(it => Number(it.qtyReceived || 0) >= Number(it.qtyOrdered || 0));
+      const anyRecv = poItems.some(it => Number(it.qtyReceived || 0) > 0);
+      updatedPo.status = allDone ? 'Diterima Lengkap' : (anyRecv ? 'Diterima Sebagian' : 'Menunggu Pengiriman');
+
+      saveState(STORAGE_KEYS.RECEIPTS, goodsReceipts);
+      saveState(STORAGE_KEYS.INVENTORY, inventory);
+      saveState(STORAGE_KEYS.PAYABLES, accountsPayable);
+      return linkedLpbs.length;
+    }
+
     function syncActiveReceivingWithUpdatedPo(poId) {
       const sel = document.getElementById('rec-po-select');
       if (!sel) return;
@@ -13916,6 +14138,40 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
           updateReceivingTotalPreview();
         }
       }
+    }
+
+    let _pendingPoSaveCallback = null;
+    function openPoConfirmSaveModal(poNumber, linkedLpbCount, onConfirm) {
+      _pendingPoSaveCallback = typeof onConfirm === 'function' ? onConfirm : null;
+      const modal = document.getElementById('po-confirm-save-modal');
+      const numEl = document.getElementById('po-confirm-save-number');
+      const msgEl = document.getElementById('po-confirm-save-message');
+      if (numEl) numEl.textContent = poNumber || '-';
+      if (msgEl) {
+        if (linkedLpbCount > 0) {
+          msgEl.innerHTML = `<p class="font-bold text-slate-800">Apakah Anda yakin ingin menyimpan perubahan Surat Pesanan ini?</p><p>Perubahan ini akan otomatis memperbarui <strong class="text-[#124E96]">${linkedLpbCount} Penerimaan Pemesanan (LPB)</strong> yang sudah diterima, <strong>stok inventaris</strong>, dan <strong>hutang PBF</strong> terkait.</p>`;
+        } else {
+          msgEl.innerHTML = `<p class="font-bold text-slate-800">Apakah Anda yakin ingin menyimpan perubahan Surat Pesanan ini?</p><p>Perubahan akan langsung diperbarui pada daftar <strong>Penerimaan Pemesanan</strong>.</p>`;
+        }
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+    }
+
+    function closePoConfirmSaveModal() {
+      _pendingPoSaveCallback = null;
+      const modal = document.getElementById('po-confirm-save-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function executePendingPoSave() {
+      const cb = _pendingPoSaveCallback;
+      closePoConfirmSaveModal();
+      if (typeof cb === 'function') cb();
     }
 
     function savePurchaseOrder(e) {
@@ -13985,32 +14241,64 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
           showToast('Data Surat Pesanan yang diedit tidak ditemukan.', 'error');
           return;
         }
-        const invalidQtyItem = items.find(it => Number(it.qtyOrdered || 0) < Number(it.qtyReceived || 0));
-        if (invalidQtyItem) {
-          showToast(`Jumlah pesanan "${invalidQtyItem.name}" (${invalidQtyItem.qtyOrdered}) tidak boleh lebih kecil dari jumlah yang sudah diterima (${invalidQtyItem.qtyReceived}).`, 'error');
-          return;
-        }
+        const poCategoryVal = document.getElementById('po-category').value;
+        const poDateVal = document.getElementById('po-date').value;
+        const poNotesVal = document.getElementById('po-notes').value.trim();
+        const linkedLpbsCountCheck = (goodsReceipts || []).filter(lpb => String(lpb?.poNumber || '').trim() === String(existingPo.poNumber || '').trim()).length;
+        const wasAlreadyReceived = existingPo.status === 'Diterima Lengkap' || linkedLpbsCountCheck > 0;
 
-        existingPo.category = document.getElementById('po-category').value;
-        existingPo.date = document.getElementById('po-date').value;
-        existingPo.supplier = supplier;
-        existingPo.spType = spTypeVal;
-        existingPo.notes = document.getElementById('po-notes').value.trim();
-        existingPo.items = items;
-        existingPo.totalValue = totalValue;
-        existingPo.updatedAt = new Date().toISOString();
-        existingPo.updatedBy = currentUser.name;
+        openPoConfirmSaveModal(existingPo.poNumber, linkedLpbsCountCheck, () => {
+          if (wasAlreadyReceived) {
+            items.forEach(it => {
+              it.qtyReceived = Number(it.qtyOrdered || 0);
+            });
+          }
 
-        const allDone = items.every(it => Number(it.qtyReceived || 0) >= Number(it.qtyOrdered || 0));
-        const anyRecv = items.some(it => Number(it.qtyReceived || 0) > 0);
-        existingPo.status = allDone ? 'Diterima Lengkap' : (anyRecv ? 'Diterima Sebagian' : 'Menunggu Pengiriman');
+          existingPo.category = poCategoryVal;
+          existingPo.date = poDateVal;
+          existingPo.supplier = supplier;
+          existingPo.spType = spTypeVal;
+          existingPo.notes = poNotesVal;
+          existingPo.items = items;
+          existingPo.totalValue = totalValue;
+          existingPo.updatedAt = new Date().toISOString();
+          existingPo.updatedBy = currentUser.name;
 
-        saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
-        syncActiveReceivingWithUpdatedPo(existingPo.id);
-        updateAlertBadges();
-        resetOrderForm();
-        renderPurchaseOrdersHistory();
-        showToast(`Perubahan SP ${existingPo.poNumber} disimpan & langsung diperbarui di Penerimaan Pemesanan!`);
+          if (wasAlreadyReceived) {
+            existingPo.status = 'Diterima Lengkap';
+          } else {
+            const allDone = items.every(it => Number(it.qtyReceived || 0) >= Number(it.qtyOrdered || 0));
+            const anyRecv = items.some(it => Number(it.qtyReceived || 0) > 0);
+            existingPo.status = allDone ? 'Diterima Lengkap' : (anyRecv ? 'Diterima Sebagian' : 'Menunggu Pengiriman');
+          }
+
+          const syncedLpbCount = syncReceivedLpbsWithUpdatedPo(existingPo);
+          saveState(STORAGE_KEYS.ORDERS, purchaseOrders);
+          try { syncActiveReceivingWithUpdatedPo(existingPo.id); } catch (_) {}
+          try { updateAlertBadges(); } catch (_) {}
+          resetOrderForm();
+          try { renderPurchaseOrdersHistory(); } catch (_) {}
+          if (syncedLpbCount > 0) {
+            try { renderLpbHistoryTable(); } catch (_) {}
+            try { renderInventoryTable(); } catch (_) {}
+            try { renderPayablesTable(); } catch (_) {}
+            try { renderPosCatalog(); } catch (_) {}
+          }
+          const notifMsg = syncedLpbCount > 0
+            ? `Perubahan SP ${existingPo.poNumber} berhasil disimpan & otomatis memperbarui ${syncedLpbCount} Penerimaan Pemesanan (LPB), stok inventaris, dan hutang PBF terkait!`
+            : `Perubahan SP ${existingPo.poNumber} berhasil disimpan & langsung diperbarui di Penerimaan Pemesanan!`;
+          showToast(notifMsg, 'success');
+          const poBanner = document.getElementById('po-save-notif-banner');
+          const poBannerText = document.getElementById('po-save-notif-text');
+          if (poBanner && poBannerText) {
+            poBannerText.textContent = notifMsg;
+            poBanner.classList.remove('hidden');
+            clearTimeout(window._poSaveNotifTimer);
+            window._poSaveNotifTimer = setTimeout(() => {
+              poBanner.classList.add('hidden');
+            }, 6000);
+          }
+        });
         return;
       }
 
@@ -14130,6 +14418,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
               ? 'bg-rose-100 text-rose-800'
               : 'bg-amber-100 text-amber-800';
         const canCancel = po.status !== 'Diterima Lengkap' && po.status !== 'Dibatalkan';
+        const canEdit = po.status !== 'Dibatalkan';
         const hasReceivedSome = (po.items || []).some(it => Number(it.qtyReceived || 0) > 0);
         const hasRemainingSome = (po.items || []).some(it => Number(it.qtyOrdered || 0) > Number(it.qtyReceived || 0));
         const canCloseRemaining = canCancel && hasReceivedSome && hasRemainingSome;
@@ -14157,7 +14446,7 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
             <td class="py-3 px-3 text-center">
               <div class="inline-flex items-center justify-center gap-1.5 flex-wrap">
                 <button type="button" onclick="openSpPrintModalById('${po.id}')" class="px-2.5 py-1 rounded-lg bg-[#F2F7FC] hover:bg-[#D5E5F4] text-[#124E96] font-bold text-[11px]">Cetak SP</button>
-                ${canCancel ? `<button type="button" onclick="editPurchaseOrder('${po.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px]" title="Edit Surat Pesanan & sinkronkan langsung ke Penerimaan">Edit</button>` : ''}
+                ${canEdit ? `<button type="button" onclick="editPurchaseOrder('${po.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-[11px]" title="Edit Surat Pesanan & sinkronkan langsung ke Penerimaan">Edit</button>` : ''}
                 ${canCloseRemaining ? `<button type="button" onclick="closeRemainingPurchaseOrder('${po.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[11px]" title="Akhiri sisa pesanan & kurangi hutang PBF">Akhiri Sisa</button>` : ''}
                 ${canCancel
                   ? `<button type="button" onclick="cancelPurchaseOrder('${po.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px]">Batalkan</button>`
@@ -15028,7 +15317,13 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const buyPriceBig = priceVal > 0 ? priceVal : Number(poItem.price || 0);
         const discInfo = getReceivingRowDiscountInfo(tr, poItem, qtyRecv, buyPriceBig);
         totalDiscount += Math.max(0, Number(discInfo.discAmtLine || 0));
-        receivedTotal += calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discInfo.discPct, effPpnRate, discInfo.discType, discInfo.discNominal);
+        const lineBeforePpn = calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discInfo.discPct, 0, discInfo.discType, discInfo.discNominal);
+        const lineWithPpn = calculateReceivingLineAmount(poItem, qtyRecv, buyPriceBig, discInfo.discPct, effPpnRate, discInfo.discType, discInfo.discNominal);
+        const subCell = tr.querySelector('.rec-subtotal-cell');
+        if (subCell) subCell.textContent = formatRupiah(lineBeforePpn);
+        const ppnCell = tr.querySelector('.rec-total-ppn-cell');
+        if (ppnCell) ppnCell.textContent = formatRupiah(lineWithPpn);
+        receivedTotal += lineWithPpn;
       });
       totalDiscount = Math.round(totalDiscount * 1000000) / 1000000;
       receivedTotal = Math.round(receivedTotal * 100) / 100;
@@ -15306,7 +15601,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const po = purchaseOrders.find(x => x.id === poId);
       renderReceivingInvoiceQuickChips();
       if (!po) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Pilih Surat Pesanan (SP) terlebih dahulu untuk memuat daftar barang.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">Pilih Surat Pesanan (SP) terlebih dahulu untuk memuat daftar barang.</td></tr>`;
         updateReceivingTotalPreview();
         return;
       }
@@ -15347,7 +15642,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
             <td class="py-2.5 px-3 text-center font-semibold">${remaining} ${orderUnit}</td>
             <td class="py-2.5 px-3 text-center">
               <div class="flex flex-col items-center gap-1">
-                <input type="number" min="0" max="${remaining}" value="${remaining}"
+                <input type="number" min="0" value="${remaining}"
                   oninput="recalcReceivingRow(this)"
                   class="rec-qty-input w-20 text-center px-2 py-1.5 rounded-lg border border-slate-200 font-bold" />
                 <select onchange="onReceivingUnitChange(this)" title="Satuan penerimaan barang (ubah langsung tanpa mengulang)"
@@ -15385,6 +15680,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
                   class="rec-discount-input w-20 text-right px-2 py-1.5 text-xs font-semibold outline-none bg-transparent" />
               </div>
             </td>
+            <td class="py-2.5 px-3 text-right font-bold text-slate-700 whitespace-nowrap rec-subtotal-cell">Rp 0</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-[#124E96] whitespace-nowrap rec-total-ppn-cell">Rp 0</td>
             <td class="py-2.5 px-3 text-center">
               <button type="button" onclick="splitReceivingBatchRow(this, ${idx})"
                 class="px-2.5 py-1 rounded-lg bg-[#E6F4EA] hover:bg-[#7FD486]/40 text-[#124E96] font-bold text-[10.5px] whitespace-nowrap"
@@ -15451,7 +15748,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         <td class="py-2.5 px-3 text-center text-[11px] text-slate-400">Pecahan SP</td>
         <td class="py-2.5 px-3 text-center">
           <div class="flex flex-col items-center gap-1">
-            <input type="number" min="0" max="${remaining}" value="0"
+            <input type="number" min="0" value="0"
               oninput="recalcReceivingRow(this)"
               class="rec-qty-input w-20 text-center px-2 py-1.5 rounded-lg border border-[#124E96]/40 bg-white font-bold" />
             <select onchange="onReceivingUnitChange(this)" title="Satuan penerimaan barang (ubah langsung tanpa mengulang)"
@@ -15489,6 +15786,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
               class="rec-discount-input w-20 text-right px-2 py-1.5 text-xs font-semibold outline-none bg-transparent" />
           </div>
         </td>
+        <td class="py-2.5 px-3 text-right font-bold text-slate-700 whitespace-nowrap rec-subtotal-cell">Rp 0</td>
+        <td class="py-2.5 px-3 text-right font-extrabold text-[#124E96] whitespace-nowrap rec-total-ppn-cell">Rp 0</td>
         <td class="py-2.5 px-3 text-center">
           <button type="button" onclick="removeSplitBatchRow(this)"
             class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10.5px]">
@@ -15554,6 +15853,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       if (convLabel) convLabel.textContent = `1 ${chosenUnit} = ${effConv} ${smallUnit}`;
       recalcReceivingRow(tr.querySelector('.rec-qty-input'));
     }
+
+    function updateReceivingConvertedCell(inputEl) { recalcReceivingRow(inputEl); }
 
     function recalcReceivingRow(inputEl, fallbackConv = null, fallbackSmallUnit = null) {
       const tr = inputEl?.closest('tr');
@@ -15666,7 +15967,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       document.getElementById('receiving-form')?.reset();
       const tbody = document.getElementById('receiving-items-tbody');
       if (tbody) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Pilih Surat Pesanan (SP) terlebih dahulu untuk memuat daftar barang.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">Pilih Surat Pesanan (SP) terlebih dahulu untuk memuat daftar barang.</td></tr>`;
       }
       if (!silent) {
         initPenerimaanView();
@@ -15798,11 +16099,11 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
               </td>
               <td class="py-2.5 px-3 text-center font-semibold text-slate-600">${poItem.qtyOrdered || qtyRecv} ${poItem.orderUnit || poItem.largestUnit || orderUnit}</td>
               <td class="py-2.5 px-3 text-center">
-                <div class="inline-flex items-center gap-1">
-                  <input type="number" min="0" value="${qtyRecv}" oninput="updateReceivingConvertedCell(this)"
-                    class="rec-qty-input w-16 px-2 py-1.5 rounded-lg border border-slate-200 text-center font-extrabold text-[#124E96] outline-none focus:border-[#124E96]" />
+                <div class="inline-flex items-center justify-center gap-1.5 w-[152px] mx-auto">
+                  <input type="number" min="0" value="${qtyRecv}" oninput="recalcReceivingRow(this)"
+                    class="rec-qty-input w-16 shrink-0 px-2 py-1.5 rounded-lg border border-slate-200 text-center font-extrabold text-[#124E96] outline-none focus:border-[#124E96]" />
                   <select onchange="onReceivingUnitChange(this)"
-                    class="rec-unit-select px-1.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-700 outline-none focus:border-[#124E96]">
+                    class="rec-unit-select w-20 shrink-0 px-1.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-700 outline-none focus:border-[#124E96]">
                     ${unitChoices.map(u => `<option value="${u.replace(/"/g, '&quot;')}" ${u.toLowerCase() === orderUnit.toLowerCase() ? 'selected' : ''}>${u}</option>`).join('')}
                   </select>
                 </div>
@@ -15818,8 +16119,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
                 <input type="date" required value="${edVal}" class="rec-ed-input w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs outline-none focus:border-[#124E96]" />
               </td>
               <td class="py-2.5 px-3 text-right">
-                <input type="text" inputmode="decimal" value="${formatDecimalRupiahNumber(lpbItem.buyPriceBig ?? poItem.price ?? 0)}" oninput="updateReceivingTotalPreview()"
-                  class="currency-decimal-input rec-price-input w-28 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#124E96]" />
+                <input type="text" inputmode="decimal" value="${formatDecimalNumberId(lpbItem.buyPriceBig ?? poItem.price ?? 0, 6) || '0'}" placeholder="0,00"
+                  oninput="sanitizeDecimalPriceInput(this); updateReceivingTotalPreview();"
+                  onblur="formatDecimalPriceInputOnBlur(this); updateReceivingTotalPreview();"
+                  class="currency-decimal-input rec-price-input w-32 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 font-bold text-xs outline-none focus:border-[#124E96]" />
               </td>
               <td class="py-2.5 px-3 text-center">
                 <div class="inline-flex items-center gap-1">
@@ -15831,6 +16134,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
                     class="rec-discount-input ${discType === 'RP' ? 'currency-decimal-input w-24 text-right' : 'w-16 text-center'} px-2 py-1.5 rounded-lg border border-slate-200 font-bold text-xs text-amber-700 outline-none focus:border-[#124E96]" />
                 </div>
               </td>
+              <td class="py-2.5 px-3 text-right font-bold text-slate-700 whitespace-nowrap rec-subtotal-cell">Rp 0</td>
+              <td class="py-2.5 px-3 text-right font-extrabold text-[#124E96] whitespace-nowrap rec-total-ppn-cell">Rp 0</td>
               <td class="py-2.5 px-3 text-center">
                 ${isSplit
                   ? `<button type="button" onclick="removeReceivingSplitBatchRow(this)" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[10.5px]">Hapus</button>`
@@ -15840,7 +16145,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           `;
         }).join('');
 
-        tbody.innerHTML = rowsHtml || `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada item pada LPB ini.</td></tr>`;
+        tbody.innerHTML = rowsHtml || `<tr><td colspan="12" class="py-8 text-center text-slate-400">Tidak ada item pada LPB ini.</td></tr>`;
       }
 
       updateReceivingTotalPreview();
@@ -15981,6 +16286,15 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const unitSellPrice = Math.round(unitBuyPrice * (1 + margin / 100));
 
         poItem.qtyReceived = (poItem.qtyReceived || 0) + qtyRecv;
+        if (buyPriceBig > 0) {
+          poItem.price = buyPriceBig;
+        }
+        poItem.discountPct = discPct;
+        poItem.ppnPct = effPpnRate;
+        const poItemQtyForTotal = Math.max(0, Number(poItem.qtyOrdered || qtyRecv || 0));
+        const poItemSubtotal = poItemQtyForTotal * Number(poItem.price || 0);
+        const poItemAfterDisc = Math.max(0, poItemSubtotal * (1 - (Number(poItem.discountPct || 0) / 100)));
+        poItem.total = Math.round(poItemAfterDisc * (1 + (Number(poItem.ppnPct || 0) / 100)));
 
         const isSameMasterProduct = (m) => {
           if (poItem.masterId && m.masterId && m.masterId === poItem.masterId) return true;
@@ -16130,6 +16444,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
       const allCompleted = po.items.every(it => (it.qtyReceived || 0) >= it.qtyOrdered);
       po.status = allCompleted ? 'Diterima Lengkap' : 'Diterima Sebagian';
+      po.totalValue = po.items.reduce((sum, it) => sum + Number(it.total || 0), 0);
 
       const dueDateInput = (document.getElementById('rec-due-date')?.value || '').trim();
       const dueDateObj = new Date(recDate || new Date().toISOString().slice(0, 10));
@@ -25889,5 +26204,35 @@ function printFinanceReport() {
     }, { passive: true });
 
   </script>
+
+  <!-- ==================== MODAL KONFIRMASI SIMPAN PERUBAHAN SP ==================== -->
+  <div id="po-confirm-save-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-[#D5E5F4] w-full max-w-md overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#124E96] via-[#38BDF8] to-[#3F9B46]"></div>
+      <div class="p-6 space-y-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-[#F2F7FC] border border-[#D5E5F4] text-[#124E96] flex items-center justify-center shrink-0">
+            <i data-lucide="file-check-2" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 class="text-base font-extrabold text-[#124E96] leading-snug">Konfirmasi Simpan Perubahan SP</h3>
+            <p id="po-confirm-save-number" class="text-xs font-mono font-bold text-slate-600 mt-0.5">-</p>
+          </div>
+        </div>
+        <div id="po-confirm-save-message" class="rounded-2xl bg-[#F2F7FC]/80 border border-[#D5E5F4] p-3.5 text-xs text-slate-700 leading-relaxed space-y-1.5"></div>
+        <div class="flex items-center justify-end gap-2.5 pt-1">
+          <button type="button" onclick="closePoConfirmSaveModal()"
+            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
+            Batal
+          </button>
+          <button type="button" id="po-confirm-save-ok-btn" onclick="executePendingPoSave()"
+            class="px-5 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Ya, Simpan Perubahan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
