@@ -16263,6 +16263,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const receivedItems = [];
       let overwrittenZeroCount = 0;
       let totalReceivedAmount = 0;
+      const receivedPoItemIdxs = new Set();
 
       rows.forEach((tr, rowLoopIdx) => {
         const idx = Number(tr.getAttribute('data-rec-idx'));
@@ -16285,16 +16286,16 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
           : Math.round(unitBasePrice);
         const unitSellPrice = Math.round(unitBuyPrice * (1 + margin / 100));
 
+        const chosenRecvUnit = (tr.querySelector('.rec-unit-select')?.value || tr.getAttribute('data-order-unit') || poItem.orderUnit || poItem.largestUnit || 'BOX').trim();
+        receivedPoItemIdxs.add(idx);
         poItem.qtyReceived = (poItem.qtyReceived || 0) + qtyRecv;
+        poItem.orderUnit = chosenRecvUnit;
+        poItem.conversion = effConv;
         if (buyPriceBig > 0) {
           poItem.price = buyPriceBig;
         }
         poItem.discountPct = discPct;
         poItem.ppnPct = effPpnRate;
-        const poItemQtyForTotal = Math.max(0, Number(poItem.qtyOrdered || qtyRecv || 0));
-        const poItemSubtotal = poItemQtyForTotal * Number(poItem.price || 0);
-        const poItemAfterDisc = Math.max(0, poItemSubtotal * (1 - (Number(poItem.discountPct || 0) / 100)));
-        poItem.total = Math.round(poItemAfterDisc * (1 + (Number(poItem.ppnPct || 0) / 100)));
 
         const isSameMasterProduct = (m) => {
           if (poItem.masterId && m.masterId && m.masterId === poItem.masterId) return true;
@@ -16410,7 +16411,6 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         }
         totalReceivedAmount += lineAmount;
 
-        const chosenRecvUnit = (tr.querySelector('.rec-unit-select')?.value || tr.getAttribute('data-order-unit') || poItem.orderUnit || poItem.largestUnit || 'BOX').trim();
         const snapMaster = findLinkedMasterItem(poItem);
         receivedItems.push({
           masterId: poItem.masterId || snapMaster?.id || '',
@@ -16441,6 +16441,16 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         showToast('Masukkan minimal 1 item dengan jumlah diterima > 0.', 'warning');
         return;
       }
+
+      // Sesuaikan jumlah pesanan (qtyOrdered) & total pada SP sesuai hasil inputan Penerimaan Pemesanan
+      receivedPoItemIdxs.forEach(itemIdx => {
+        const it = po.items[itemIdx];
+        if (!it) return;
+        it.qtyOrdered = Math.max(0, Number(it.qtyReceived || 0));
+        const sub = it.qtyOrdered * Number(it.price || 0);
+        const afterDisc = Math.max(0, sub * (1 - (Number(it.discountPct || 0) / 100)));
+        it.total = Math.round(afterDisc * (1 + (Number(it.ppnPct || 0) / 100)));
+      });
 
       const allCompleted = po.items.every(it => (it.qtyReceived || 0) >= it.qtyOrdered);
       po.status = allCompleted ? 'Diterima Lengkap' : 'Diterima Sebagian';
