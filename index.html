@@ -5517,7 +5517,7 @@
   </div>
 
   <!-- Modal Konfirmasi Aksi -->
-  <div id="app-confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 flex items-center justify-center p-4">
+  <div id="app-confirm-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-[#D5E5F4] shadow-xl space-y-4">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
@@ -9157,9 +9157,15 @@ function renderDashboardCharts() {
       const target = posCart.find(c => getCartItemKey(c) === cartKey || c.id === cartKey);
       if (!target) return;
       const key = getCartItemKey(target);
-      posCart = posCart.filter(c => getCartItemKey(c) !== key);
-      renderPosCart();
-      showToast(`"${target.name}" dihapus dari keranjang.`, 'info');
+      showConfirmModal(
+        'Hapus Item dari Keranjang',
+        `Apakah Anda yakin ingin menghapus "${target.name}" (${target.qty} ${target.unit || ''}) dari keranjang transaksi?`,
+        () => {
+          posCart = posCart.filter(c => getCartItemKey(c) !== key);
+          renderPosCart();
+          showToast(`"${target.name}" dihapus dari keranjang.`, 'info');
+        }
+      );
     }
 
     function updateCartQty(cartKey, delta) {
@@ -9172,7 +9178,8 @@ function renderDashboardCharts() {
       const mult = Math.max(1, Number(item.unitMultiplier || 1));
       const next = Number(item.qty || 0) + delta;
       if (next <= 0) {
-        posCart = posCart.filter(c => getCartItemKey(c) !== key);
+        removeCartItem(key);
+        return;
       } else {
         const usedOther = getPosCartUsedBaseStock(item.id, key);
         if (usedOther + next * mult > Number(med.stock || 0)) {
@@ -9257,8 +9264,16 @@ function renderDashboardCharts() {
     }
 
     function clearPosCart() {
-      posCart = [];
-      renderPosCart();
+      if (!Array.isArray(posCart) || posCart.length === 0) return;
+      showConfirmModal(
+        'Kosongkan Keranjang Transaksi',
+        `Apakah Anda yakin ingin menghapus semua (${posCart.length}) item dari keranjang transaksi kasir?`,
+        () => {
+          posCart = [];
+          renderPosCart();
+          showToast('Keranjang transaksi berhasil dikosongkan.', 'info');
+        }
+      );
     }
 
     function renderPosCart() {
@@ -10873,13 +10888,21 @@ Hapus permanen data tersebut dari database Kartu Stok?`)) {
 
     function deleteMedicine(id) {
       const target = inventory.find(m => m.id === id);
-      inventory = inventory.filter(m => m.id !== id);
-      saveState(STORAGE_KEYS.INVENTORY, inventory);
-      if (target && target.name) {
-        purgeAllItemHistoryFromDatabase(target.name, target.batch || null, target.masterId || null);
-      }
-      refreshAllViews();
-      showToast('Obat & seluruh riwayat terkait berhasil dihapus otomatis dari database.', 'info');
+      if (!target) return;
+      const batchLabel = target.batch ? ` (Batch: ${target.batch})` : '';
+      showConfirmModal(
+        'Hapus Stok Obat',
+        `Apakah Anda yakin ingin menghapus "${target.name}"${batchLabel} dari Inventaris & Stok Obat?\n\nData obat beserta seluruh riwayat terkait pada database akan ikut terhapus secara permanen.`,
+        () => {
+          inventory = inventory.filter(m => m.id !== id);
+          saveState(STORAGE_KEYS.INVENTORY, inventory);
+          if (target && target.name) {
+            purgeAllItemHistoryFromDatabase(target.name, target.batch || null, target.masterId || null);
+          }
+          refreshAllViews();
+          showToast('Obat & seluruh riwayat terkait berhasil dihapus otomatis dari database.', 'info');
+        }
+      );
     }
 
     // ==================== MASTER DATA BARANG ====================
@@ -12098,19 +12121,26 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
 
     function deleteMasterItem(id) {
       const target = masterItems.find(x => x.id === id);
-      masterItems = masterItems.filter(x => x.id !== id);
-      saveState(STORAGE_KEYS.MASTER_ITEMS, masterItems);
-      if (target && target.name) {
-        const key = target.name.trim().toLowerCase();
-        const beforeInv = inventory.length;
-        inventory = inventory.filter(m => m.masterId !== target.id && String(m.name || '').trim().toLowerCase() !== key);
-        if (inventory.length !== beforeInv) {
-          saveState(STORAGE_KEYS.INVENTORY, inventory);
+      if (!target) return;
+      showConfirmModal(
+        'Hapus Master Data Barang',
+        `Apakah Anda yakin ingin menghapus "${target.name}" dari Master Data Barang?\n\nStok di Inventaris & seluruh riwayat terkait produk ini di semua menu akan ikut terhapus secara permanen.`,
+        () => {
+          masterItems = masterItems.filter(x => x.id !== id);
+          saveState(STORAGE_KEYS.MASTER_ITEMS, masterItems);
+          if (target && target.name) {
+            const key = target.name.trim().toLowerCase();
+            const beforeInv = inventory.length;
+            inventory = inventory.filter(m => m.masterId !== target.id && String(m.name || '').trim().toLowerCase() !== key);
+            if (inventory.length !== beforeInv) {
+              saveState(STORAGE_KEYS.INVENTORY, inventory);
+            }
+            purgeAllItemHistoryFromDatabase(target.name, null, target.id);
+          }
+          refreshAllViews();
+          showToast('Produk & seluruh riwayat terkait di semua menu berhasil dihapus otomatis dari database.', 'info');
         }
-        purgeAllItemHistoryFromDatabase(target.name, null, target.id);
-      }
-      refreshAllViews();
-      showToast('Produk & seluruh riwayat terkait di semua menu berhasil dihapus otomatis dari database.', 'info');
+      );
     }
 
     function refreshMasterUnitDatalists() {
@@ -12477,22 +12507,28 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
     }
 
     function removeCustomProcurementMultiplier(val) {
-      const cfg = getProcurementConfig();
-      const nextCustom = cfg.customMultipliers.filter(v => v !== String(val));
-      const nextDefault = cfg.defaultMultiplier === String(val) ? '2' : cfg.defaultMultiplier;
-      settings.procurementConfig = {
-        defaultMultiplier: nextDefault,
-        defaultFilterMode: cfg.defaultFilterMode,
-        autoSaveMinStock: cfg.autoSaveMinStock,
-        customMultipliers: nextCustom
-      };
-      saveState(STORAGE_KEYS.SETTINGS, settings);
-      const mainSel = document.getElementById('proc-target-multiplier');
-      const mainWasDeleted = mainSel && mainSel.value === String(val);
-      populateProcurementMultiplierSelects(nextDefault, mainWasDeleted ? nextDefault : undefined);
-      renderCustomProcurementMultiplierChips();
-      if (mainWasDeleted) recalcAllProcurementSuggestions();
-      showToast(`Kelipatan kustom ${formatMultiplierLabelId(val)}x dihapus.`, 'info');
+      showConfirmModal(
+        'Hapus Kelipatan Kustom',
+        `Apakah Anda yakin ingin menghapus kelipatan pengadaan kustom ${formatMultiplierLabelId(val)}x?`,
+        () => {
+          const cfg = getProcurementConfig();
+          const nextCustom = cfg.customMultipliers.filter(v => v !== String(val));
+          const nextDefault = cfg.defaultMultiplier === String(val) ? '2' : cfg.defaultMultiplier;
+          settings.procurementConfig = {
+            defaultMultiplier: nextDefault,
+            defaultFilterMode: cfg.defaultFilterMode,
+            autoSaveMinStock: cfg.autoSaveMinStock,
+            customMultipliers: nextCustom
+          };
+          saveState(STORAGE_KEYS.SETTINGS, settings);
+          const mainSel = document.getElementById('proc-target-multiplier');
+          const mainWasDeleted = mainSel && mainSel.value === String(val);
+          populateProcurementMultiplierSelects(nextDefault, mainWasDeleted ? nextDefault : undefined);
+          renderCustomProcurementMultiplierChips();
+          if (mainWasDeleted) recalcAllProcurementSuggestions();
+          showToast(`Kelipatan kustom ${formatMultiplierLabelId(val)}x dihapus.`, 'info');
+        }
+      );
     }
 
     function toggleProcurementSettingsPanel(forceState) {
@@ -13318,8 +13354,16 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
         showToast('Minimal harus terdapat 1 baris item pemesanan.', 'warning');
         return;
       }
-      orderDraftRows = orderDraftRows.filter(r => r.rowId !== rowId);
-      renderOrderDraftTable();
+      const targetRow = orderDraftRows.find(r => r.rowId === rowId);
+      const rowLabel = targetRow && targetRow.name ? `"${targetRow.name}"` : 'baris item ini';
+      showConfirmModal(
+        'Hapus Baris Item Pemesanan',
+        `Apakah Anda yakin ingin menghapus ${rowLabel} dari daftar pemesanan (SP)?`,
+        () => {
+          orderDraftRows = orderDraftRows.filter(r => r.rowId !== rowId);
+          renderOrderDraftTable();
+        }
+      );
     }
 
     function onOrderRowSearchInput(rowId, typedName) {
@@ -14544,20 +14588,32 @@ Satuan ini sedang dipakai oleh ${masterCount} barang di Master Data${meta.isSmal
     }
 
     function clearSpPrintDate(poId) {
-      document.querySelectorAll('#print-area .sp-date-editable').forEach(el => {
-        el.innerText = '';
-      });
-      saveSpPrintNotes(poId, false);
-      showToast('Tanggal pada Surat Pesanan dikosongkan.');
+      showConfirmModal(
+        'Kosongkan Tanggal Surat Pesanan',
+        'Apakah Anda yakin ingin mengosongkan tanggal pada tampilan cetak Surat Pesanan ini?',
+        () => {
+          document.querySelectorAll('#print-area .sp-date-editable').forEach(el => {
+            el.innerText = '';
+          });
+          saveSpPrintNotes(poId, false);
+          showToast('Tanggal pada Surat Pesanan dikosongkan.');
+        }
+      );
     }
 
     function clearAllSpPrintNotes(poId) {
-      const cells = document.querySelectorAll('#print-area .sp-ket-editable[data-item-idx]');
-      cells.forEach(cell => {
-        cell.innerText = '';
-      });
-      saveSpPrintNotes(poId, false);
-      showToast('Semua keterangan pada Surat Pesanan dikosongkan.');
+      showConfirmModal(
+        'Kosongkan Semua Keterangan SP',
+        'Apakah Anda yakin ingin menghapus semua keterangan pada tampilan cetak Surat Pesanan ini?',
+        () => {
+          const cells = document.querySelectorAll('#print-area .sp-ket-editable[data-item-idx]');
+          cells.forEach(cell => {
+            cell.innerText = '';
+          });
+          saveSpPrintNotes(poId, false);
+          showToast('Semua keterangan pada Surat Pesanan dikosongkan.');
+        }
+      );
     }
 
     function openSpPrintModalById(poId) {
@@ -15839,8 +15895,22 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
     }
 
     function removeSplitBatchRow(btnEl) {
-      btnEl.closest('tr')?.remove();
-      updateReceivingTotalPreview();
+      const tr = btnEl?.closest('tr');
+      if (!tr) return;
+      const batchVal = (tr.querySelector('.rec-batch-input')?.value || '').trim();
+      const label = batchVal ? `baris Split Batch (${batchVal})` : 'baris Split Batch ini';
+      showConfirmModal(
+        'Hapus Baris Split Batch',
+        `Apakah Anda yakin ingin menghapus ${label} dari daftar penerimaan?`,
+        () => {
+          tr.remove();
+          updateReceivingTotalPreview();
+        }
+      );
+    }
+
+    function removeReceivingSplitBatchRow(btnEl) {
+      removeSplitBatchRow(btnEl);
     }
 
     function getReceivingUnitTier(poItem, unitName) {
@@ -18992,12 +19062,18 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
     function removeOpnameReasonTemplate(text) {
       if (!Array.isArray(settings.opnameReasonTemplates)) return;
-      settings.opnameReasonTemplates = settings.opnameReasonTemplates.filter(
-        x => String(x || '').trim().toLowerCase() !== String(text || '').trim().toLowerCase()
+      showConfirmModal(
+        'Hapus Template Alasan',
+        `Apakah Anda yakin ingin menghapus template alasan "${text}"?`,
+        () => {
+          settings.opnameReasonTemplates = settings.opnameReasonTemplates.filter(
+            x => String(x || '').trim().toLowerCase() !== String(text || '').trim().toLowerCase()
+          );
+          saveState(STORAGE_KEYS.SETTINGS, settings);
+          refreshOpnameReasonTemplatesUI();
+          showToast(`Template alasan "${text}" dihapus.`, 'info');
+        }
       );
-      saveState(STORAGE_KEYS.SETTINGS, settings);
-      refreshOpnameReasonTemplatesUI();
-      showToast(`Template alasan "${text}" dihapus.`, 'info');
     }
 
     function resetOpnameFilters() {
@@ -22286,13 +22362,20 @@ function printFinanceReport() {
 
     function deleteSupplier(id) {
       const target = suppliers.find(s => s.id === id);
-      suppliers = suppliers.filter(s => s.id !== id);
-      saveState(STORAGE_KEYS.SUPPLIERS, suppliers);
-      if (target && target.name) {
-        purgeSupplierHistoryFromDatabase(target.name);
-      }
-      refreshAllViews();
-      showToast('Supplier & seluruh riwayat transaksi PBF terkait berhasil dihapus dari database.', 'info');
+      if (!target) return;
+      showConfirmModal(
+        'Hapus Data Supplier (PBF)',
+        `Apakah Anda yakin ingin menghapus supplier "${target.name}"?\n\nSeluruh riwayat transaksi PBF terkait pada database akan ikut terhapus secara permanen.`,
+        () => {
+          suppliers = suppliers.filter(s => s.id !== id);
+          saveState(STORAGE_KEYS.SUPPLIERS, suppliers);
+          if (target && target.name) {
+            purgeSupplierHistoryFromDatabase(target.name);
+          }
+          refreshAllViews();
+          showToast('Supplier & seluruh riwayat transaksi PBF terkait berhasil dihapus dari database.', 'info');
+        }
+      );
     }
 
     // ==================== PENGGUNA & HAK AKSES ====================
@@ -23891,22 +23974,28 @@ function printFinanceReport() {
     function clearBulkSpecialDiscountDisplayedProducts() {
       const rows = document.querySelectorAll('#mp-table-tbody tr[data-med-id]');
       if (rows.length === 0) return;
-      let count = 0;
-      rows.forEach(tr => {
-        const medId = tr.getAttribute('data-med-id');
-        const med = inventory.find(m => m.id === medId);
-        if (!med) return;
-        med.specialDiscountPct = null;
-        med.specialPrice = null;
-        delete mpUnsavedDrafts[medId];
-        count++;
-      });
-      const bulkInp = document.getElementById('mp-bulk-special-disc-input');
-      if (bulkInp) bulkInp.value = '';
-      saveState(STORAGE_KEYS.INVENTORY, inventory);
-      renderMarginProductTable();
-      onMarginProductSelectChange();
-      showToast(`Diskon & harga khusus direset untuk ${count} item produk.`, 'info');
+      showConfirmModal(
+        'Hapus Diskon & Harga Khusus Massal',
+        `Apakah Anda yakin ingin menghapus/mereset pengaturan diskon & harga khusus pada ${rows.length} produk yang sedang ditampilkan?`,
+        () => {
+          let count = 0;
+          rows.forEach(tr => {
+            const medId = tr.getAttribute('data-med-id');
+            const med = inventory.find(m => m.id === medId);
+            if (!med) return;
+            med.specialDiscountPct = null;
+            med.specialPrice = null;
+            delete mpUnsavedDrafts[medId];
+            count++;
+          });
+          const bulkInp = document.getElementById('mp-bulk-special-disc-input');
+          if (bulkInp) bulkInp.value = '';
+          saveState(STORAGE_KEYS.INVENTORY, inventory);
+          renderMarginProductTable();
+          onMarginProductSelectChange();
+          showToast(`Diskon & harga khusus direset untuk ${count} item produk.`, 'info');
+        }
+      );
     }
 
     function renderMarginProductTable() {
