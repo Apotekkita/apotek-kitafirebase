@@ -7499,6 +7499,13 @@
       return Boolean(currentUser && String(currentUser.role || '').trim().toLowerCase() === 'owner');
     }
 
+    function isCurrentUserAdminOrOwner() {
+      if (!currentUser) return false;
+      const role = String(currentUser.role || '').trim().toLowerCase();
+      const uname = String(currentUser.username || '').trim().toLowerCase();
+      return role === 'owner' || role === 'admin' || uname === 'admin';
+    }
+
     function renumberSettingsSectionHeadings() {
       const form = document.querySelector('#tab-settings form');
       if (!form) return;
@@ -19486,9 +19493,9 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const tbody = document.getElementById('transactions-tbody');
       if (!tbody) return;
       ensureAutoTodayDateRange('trx-date-start', 'trx-date-end', false);
-      const isDev = isCurrentUserOwner();
+      const canSeeAllTrx = isCurrentUserAdminOrOwner();
 
-      const visibleTransactions = (isDev
+      const visibleTransactions = (canSeeAllTrx
         ? transactions.slice()
         : transactions.filter(t => !isDeveloperCashierName(t.cashier))
       ).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
@@ -19567,9 +19574,9 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const fCashier = document.getElementById('trx-filter-cashier')?.value || 'ALL';
       const fMethod = document.getElementById('trx-filter-method')?.value || 'ALL';
 
-      const isDev = isCurrentUserOwner();
+      const canSeeAllTrx = isCurrentUserAdminOrOwner();
       return transactions.filter(t => {
-        if (!isDev && isDeveloperCashierName(t.cashier)) return false;
+        if (!canSeeAllTrx && isDeveloperCashierName(t.cashier)) return false;
         const recDate = toLocalDateKey(t.date);
         if (startDate && recDate < startDate) return false;
         if (endDate && recDate > endDate) return false;
@@ -19611,10 +19618,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         return rec;
       };
 
-      const isDev = isCurrentUserOwner();
+      const canSeeAllTrx = isCurrentUserAdminOrOwner();
       // Hanya tampilkan akun yang benar-benar memiliki transaksi; jika belum ada transaksi, tabel kosong
       trxList.forEach(t => {
-        if (!isDev && isDeveloperCashierName(t.cashier)) return;
+        if (!canSeeAllTrx && isDeveloperCashierName(t.cashier)) return;
         const rec = ensureRec(t.cashier);
         const amt = Number(t.grandTotal || 0);
         rec.count += 1;
@@ -19633,7 +19640,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         if (endDate && recDate > endDate) return;
         const oUser = (o.user || '').trim();
         if (!oUser) return;
-        if (!isDev && isDeveloperCashierName(oUser)) return;
+        if (!canSeeAllTrx && isDeveloperCashierName(oUser)) return;
         if (fCashier !== 'ALL' && oUser.toLowerCase() !== fCashier.trim().toLowerCase()) return;
         let existingKey = null;
         for (const k of map.keys()) {
@@ -19661,7 +19668,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
 
     function canViewSalesByAccount() {
       if (!currentUser) return false;
-      if (isCurrentUserOwner()) return true;
+      if (isCurrentUserAdminOrOwner()) return true;
       const liveUser = users.find(u => u.id === currentUser.id) || currentUser;
       return Array.isArray(liveUser.permissions) && liveUser.permissions.includes('sales_by_account');
     }
