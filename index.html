@@ -16398,13 +16398,6 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         const chosenRecvUnit = (tr.querySelector('.rec-unit-select')?.value || tr.getAttribute('data-order-unit') || poItem.orderUnit || poItem.largestUnit || 'BOX').trim();
         receivedPoItemIdxs.add(idx);
         poItem.qtyReceived = (poItem.qtyReceived || 0) + qtyRecv;
-        poItem.orderUnit = chosenRecvUnit;
-        poItem.conversion = effConv;
-        if (buyPriceBig > 0) {
-          poItem.price = buyPriceBig;
-        }
-        poItem.discountPct = discPct;
-        poItem.ppnPct = effPpnRate;
 
         const isSameMasterProduct = (m) => {
           if (poItem.masterId && m.masterId && m.masterId === poItem.masterId) return true;
@@ -16551,19 +16544,11 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         return;
       }
 
-      // Sesuaikan jumlah pesanan (qtyOrdered) & total pada SP sesuai hasil inputan Penerimaan Pemesanan
-      receivedPoItemIdxs.forEach(itemIdx => {
-        const it = po.items[itemIdx];
-        if (!it) return;
-        it.qtyOrdered = Math.max(0, Number(it.qtyReceived || 0));
-        const sub = it.qtyOrdered * Number(it.price || 0);
-        const afterDisc = Math.max(0, sub * (1 - (Number(it.discountPct || 0) / 100)));
-        it.total = Math.round(afterDisc * (1 + (Number(it.ppnPct || 0) / 100)));
-      });
-
-      const allCompleted = po.items.every(it => (it.qtyReceived || 0) >= it.qtyOrdered);
+      // Pertahankan data asli Pemesanan (qtyOrdered, satuan, harga, diskon, PPN, dan totalValue SP)
+      // agar perbedaan antara pesanan awal dan barang yang datang tetap terlihat jelas,
+      // namun penerimaan tetap fleksibel menerima jumlah lebih besar dari jumlah pesanan.
+      const allCompleted = po.items.every(it => Number(it.qtyReceived || 0) >= Number(it.qtyOrdered || 0));
       po.status = allCompleted ? 'Diterima Lengkap' : 'Diterima Sebagian';
-      po.totalValue = po.items.reduce((sum, it) => sum + Number(it.total || 0), 0);
 
       const dueDateInput = (document.getElementById('rec-due-date')?.value || '').trim();
       const dueDateObj = new Date(recDate || new Date().toISOString().slice(0, 10));
