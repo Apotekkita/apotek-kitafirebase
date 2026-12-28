@@ -9513,8 +9513,6 @@ function renderDashboardCharts() {
         });
         return { ...item, buyPrice: buyPriceSnap, batch: med ? (med.batch || '-') : (item.batch || '-'), expiry: med ? (med.expiry || '-') : (item.expiry || '-') };
       });
-      saveState(STORAGE_KEYS.INVENTORY, inventory);
-
       const finalTrx = {
         ...trx,
         id: 'TRX-' + Date.now(),
@@ -9524,7 +9522,12 @@ function renderDashboardCharts() {
       };
 
       transactions.unshift(finalTrx);
-      saveState(STORAGE_KEYS.TRANSACTIONS, transactions);
+      // Simpan serentak (atomic batch) ke Firebase agar stok, kartu stok, dan riwayat transaksi tersimpan bersamaan di iOS/Android/Desktop
+      saveStateBatch({
+        [STORAGE_KEYS.INVENTORY]: inventory,
+        [STORAGE_KEYS.STOCK_CARDS]: stockCards,
+        [STORAGE_KEYS.TRANSACTIONS]: transactions
+      });
       pendingCheckoutDraft = null;
 
       if (typeof window.playCashRegisterSound === 'function') {
@@ -25558,16 +25561,80 @@ function printFinanceReport() {
 
     // Timpa fungsi saveState secara aman:
     // Tidak akan menimpa database Firebase sebelum pembacaan awal selesai (hasInitialCloudSync === true)
+    const lastCloudJsonByKey = new Map();
+    const deferredBeforeInitialSync = new Map();
+
+    const safeLocalStorageSet = (k, jsonStr) => {
+      try {
+        localStorage.setItem(k, jsonStr);
+      } catch (lsErr) {
+        // Di iOS Safari (kuota 5MB / Mode Privat), kegagalan localStorage TIDAK BOLEH menghentikan simpan ke Firebase
+        console.warn('localStorage penuh/tidak tersedia (lanjut simpan online Firebase):', k, lsErr?.name || lsErr);
+      }
+    };
+
+    const safeLocalStorageGet = (k) => {
+      try {
+        return localStorage.getItem(k);
+      } catch (lsErr) {
+        return null;
+      }
+    };
+
+    const flushDeferredCloudWrites = () => {
+      if (!hasInitialCloudSync || deferredBeforeInitialSync.size === 0) return;
+      const batchUpdates = {};
+      const now = Date.now();
+      deferredBeforeInitialSync.forEach((entry, k) => {
+        if (!SYNCED_KEYS.includes(k)) return;
+        let finalJson = entry.jsonStr;
+        // Jika key adalah transaksi, gabungkan transaksi baru lokal dengan data cloud agar tidak saling menimpa
+        if (k === STORAGE_KEYS.TRANSACTIONS && Array.isArray(transactions)) {
+          try {
+            const localArr = JSON.parse(entry.jsonStr);
+            if (Array.isArray(localArr)) {
+              const seenIds = new Set(transactions.map(t => t && t.id).filter(Boolean));
+              const merged = [...transactions];
+              localArr.forEach(item => {
+                if (item && item.id && !seenIds.has(item.id)) {
+                  merged.unshift(item);
+                  seenIds.add(item.id);
+                }
+              });
+              transactions = merged;
+              finalJson = JSON.stringify(transactions);
+            }
+          } catch (_) {}
+        }
+        lastCloudJsonByKey.set(k, finalJson);
+        pendingCloudWrites.set(k, { jsonStr: finalJson, ts: now });
+        batchUpdates[k] = finalJson;
+      });
+      deferredBeforeInitialSync.clear();
+      if (Object.keys(batchUpdates).length > 0) {
+        update(ref(cloudDb, CLOUD_BASE_PATH), batchUpdates).catch(err => {
+          console.error('Gagal mengirim antrean sinkronisasi ke cloud:', err);
+        });
+      }
+    };
+
+    // Timpa fungsi saveState secara aman (iOS-safe & Online-First):
+    // Tidak akan menimpa database Firebase sebelum pembacaan awal selesai (hasInitialCloudSync === true)
     const originalSaveState = window.saveState;
     window.saveState = function (key, value) {
       try {
         const jsonStr = JSON.stringify(value);
-        localStorage.setItem(key, jsonStr);
+        // 1. Simpan ke localStorage secara terisolasi (tidak memblokir Firebase jika kuota iOS penuh)
+        safeLocalStorageSet(key, jsonStr);
+        // 2. Selalu simpan online secara real-time ke Firebase Realtime Database
         if (!isSyncingFromCloud && hasInitialCloudSync && SYNCED_KEYS.includes(key)) {
+          lastCloudJsonByKey.set(key, jsonStr);
           pendingCloudWrites.set(key, { jsonStr, ts: Date.now() });
           set(ref(cloudDb, CLOUD_BASE_PATH + '/' + key), jsonStr).catch(err => {
             console.error('Gagal sinkron ke cloud:', err);
           });
+        } else if (!isSyncingFromCloud && !hasInitialCloudSync && SYNCED_KEYS.includes(key)) {
+          deferredBeforeInitialSync.set(key, { jsonStr, ts: Date.now() });
         }
       } catch (e) {
         if (typeof originalSaveState === 'function') originalSaveState(key, value);
@@ -25582,10 +25649,13 @@ function printFinanceReport() {
       try {
         Object.entries(entries).forEach(([key, value]) => {
           const jsonStr = JSON.stringify(value);
-          localStorage.setItem(key, jsonStr);
+          safeLocalStorageSet(key, jsonStr);
           if (!isSyncingFromCloud && hasInitialCloudSync && SYNCED_KEYS.includes(key)) {
+            lastCloudJsonByKey.set(key, jsonStr);
             pendingCloudWrites.set(key, { jsonStr, ts: now });
             cloudUpdates[key] = jsonStr;
+          } else if (!isSyncingFromCloud && !hasInitialCloudSync && SYNCED_KEYS.includes(key)) {
+            deferredBeforeInitialSync.set(key, { jsonStr, ts: now });
           }
         });
         if (Object.keys(cloudUpdates).length > 0) {
@@ -25601,10 +25671,12 @@ function printFinanceReport() {
     // Sinkronisasi Real-Time khusus untuk ruang database apotek ini saja (Mode Aman / Non-Destruktif)
     onValue(ref(cloudDb, CLOUD_BASE_PATH), (snapshot) => {
       const data = snapshot.val();
+      const wasInitial = !hasInitialCloudSync;
       hasInitialCloudSync = true;
       if (!data) {
         // Jangan otomatis menimpa/mengunggah data dummy saat cloud kosong;
         // Data baru hanya akan diunggah saat pengguna benar-benar menyimpan perubahan.
+        if (wasInitial) flushDeferredCloudWrites();
         return;
       }
 
@@ -25618,6 +25690,7 @@ function printFinanceReport() {
           if (pending) {
             if (data[k] === pending.jsonStr) {
               pendingCloudWrites.delete(k);
+              lastCloudJsonByKey.set(k, data[k]);
               return null;
             }
             if (Date.now() - pending.ts < 8000) {
@@ -25625,9 +25698,11 @@ function printFinanceReport() {
             }
             pendingCloudWrites.delete(k);
           }
-          if (localStorage.getItem(k) === data[k]) return null;
+          const prevKnown = lastCloudJsonByKey.has(k) ? lastCloudJsonByKey.get(k) : safeLocalStorageGet(k);
+          if (prevKnown === data[k]) return null;
+          lastCloudJsonByKey.set(k, data[k]);
           adaPerubahan = true;
-          localStorage.setItem(k, data[k]);
+          safeLocalStorageSet(k, data[k]);
           return JSON.parse(data[k]);
         };
 
@@ -25671,6 +25746,7 @@ function printFinanceReport() {
         isSyncingFromCloud = false;
         window.__isSyncingFromCloud = false;
       }
+      if (wasInitial) flushDeferredCloudWrites();
     });
 
     // Listener khusus Real-Time untuk Input Pendapatan Karyawan (Manajemen Shift)
