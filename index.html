@@ -19493,12 +19493,10 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const tbody = document.getElementById('transactions-tbody');
       if (!tbody) return;
       ensureAutoTodayDateRange('trx-date-start', 'trx-date-end', false);
-      const canSeeAllTrx = isCurrentUserAdminOrOwner();
 
-      const visibleTransactions = (canSeeAllTrx
-        ? transactions.slice()
-        : transactions.filter(t => !isDeveloperCashierName(t.cashier))
-      ).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+      // Tampilkan seluruh riwayat transaksi dari semua akun (termasuk transaksi yang diinput akun admin/owner)
+      const visibleTransactions = transactions.slice()
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
 
       const cashierEl = document.getElementById('trx-filter-cashier');
       if (cashierEl) {
@@ -19574,9 +19572,7 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
       const fCashier = document.getElementById('trx-filter-cashier')?.value || 'ALL';
       const fMethod = document.getElementById('trx-filter-method')?.value || 'ALL';
 
-      const canSeeAllTrx = isCurrentUserAdminOrOwner();
       return transactions.filter(t => {
-        if (!canSeeAllTrx && isDeveloperCashierName(t.cashier)) return false;
         const recDate = toLocalDateKey(t.date);
         if (startDate && recDate < startDate) return false;
         if (endDate && recDate > endDate) return false;
@@ -19618,10 +19614,8 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         return rec;
       };
 
-      const canSeeAllTrx = isCurrentUserAdminOrOwner();
-      // Hanya tampilkan akun yang benar-benar memiliki transaksi; jika belum ada transaksi, tabel kosong
+      // Tampilkan semua akun yang memiliki transaksi (termasuk transaksi dari akun admin/owner)
       trxList.forEach(t => {
-        if (!canSeeAllTrx && isDeveloperCashierName(t.cashier)) return;
         const rec = ensureRec(t.cashier);
         const amt = Number(t.grandTotal || 0);
         rec.count += 1;
@@ -19640,7 +19634,6 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
         if (endDate && recDate > endDate) return;
         const oUser = (o.user || '').trim();
         if (!oUser) return;
-        if (!canSeeAllTrx && isDeveloperCashierName(oUser)) return;
         if (fCashier !== 'ALL' && oUser.toLowerCase() !== fCashier.trim().toLowerCase()) return;
         let existingKey = null;
         for (const k of map.keys()) {
