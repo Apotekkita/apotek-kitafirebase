@@ -1199,6 +1199,15 @@
         <!-- Pojok Kanan: Update Online, Notifikasi, Dashboard, Jam, Nama Lengkap User & Keluar -->
         <div class="flex items-center flex-wrap justify-end gap-1.5 sm:gap-2 ml-auto">
 
+          <!-- 0A. Indikator Status Cloud & Antrean Offline IndexedDB -->
+          <button type="button" id="topbar-sync-queue-btn" onclick="window.flushOfflineSyncQueueNow && window.flushOfflineSyncQueueNow(true)"
+            title="Status sinkronisasi cloud & antrean offline IndexedDB (klik untuk kirim ulang)"
+            class="hidden px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+            <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5 text-amber-200"></i>
+            <span id="topbar-sync-queue-label" class="text-[11px] font-extrabold whitespace-nowrap">Antrean: 0</span>
+          </button>
+
           <!-- 0. Tombol Reset Cache & Cek Update Online (GitHub) -->
           <button type="button" id="btn-check-online-update" onclick="forceResetCacheAndReload()" title="Reset Cache & Cookies lalu Cek Update Online (GitHub)"
             class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center gap-1.5 shrink-0">
@@ -5103,6 +5112,66 @@
             </div>
           </div>
         </div>
+
+        <!-- Kartu Optimasi Kuota Firebase, Antrean Offline IndexedDB & Arsip Data Lama -->
+        <div class="bg-white rounded-3xl p-6 border border-[#D5E5F4] space-y-4 shadow-2xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-[#E6F4EA] border border-[#7FD486]/60 text-[#15803D] flex items-center justify-center shrink-0">
+                <i data-lucide="archive" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-[#124E96]">Hemat Kuota Firebase, Antrean Offline (IndexedDB) &amp; Arsip Data Lama</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Transaksi kasir kini disimpan incremental per-item + dilindungi antrean offline IndexedDB. Arsipkan data lama secara berkala agar database tetap ringan.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+              <button type="button" onclick="refreshDatabaseStorageStats()" class="px-3 py-1.5 rounded-xl bg-[#F2F7FC] hover:bg-[#D5E5F4] border border-[#D5E5F4] text-[#124E96] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Cek Ukuran
+              </button>
+              <button type="button" onclick="window.flushOfflineSyncQueueNow && window.flushOfflineSyncQueueNow(true)" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Kirim Antrean (<span id="backup-offline-queue-count">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-2xl bg-[#F2F7FC]/70 border border-[#D5E5F4]">
+              <p class="text-[10.5px] font-semibold text-slate-500">Total Ukuran Aktif</p>
+              <p id="db-stat-total-size" class="text-base font-extrabold text-[#124E96] mt-0.5">-</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#F2F7FC]/70 border border-[#D5E5F4]">
+              <p class="text-[10.5px] font-semibold text-slate-500">Riwayat Transaksi</p>
+              <p id="db-stat-trx-size" class="text-base font-extrabold text-slate-800 mt-0.5">-</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#F2F7FC]/70 border border-[#D5E5F4]">
+              <p class="text-[10.5px] font-semibold text-slate-500">Kartu Stok</p>
+              <p id="db-stat-sc-size" class="text-base font-extrabold text-slate-800 mt-0.5">-</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#F2F7FC]/70 border border-[#D5E5F4]">
+              <p class="text-[10.5px] font-semibold text-slate-500">Inventaris &amp; Master</p>
+              <p id="db-stat-inv-size" class="text-base font-extrabold text-slate-800 mt-0.5">-</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 bg-amber-50/70 border border-amber-200 rounded-2xl p-4 text-xs">
+            <div class="space-y-1.5 flex-1">
+              <p class="font-extrabold text-amber-900">Arsipkan Transaksi &amp; Kartu Stok Lama</p>
+              <p class="text-[11px] text-amber-800 leading-snug">Sistem akan <strong>mengunduh file arsip JSON otomatis</strong> ke perangkat Anda terlebih dahulu sebelum membersihkan data lama dari database cloud aktif.</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <label for="archive-months-select" class="text-[11px] font-bold text-slate-700">Arsipkan data lebih lama dari:</label>
+                <select id="archive-months-select" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-white font-bold text-[#124E96] text-xs outline-none">
+                  <option value="3">3 Bulan Terakhir</option>
+                  <option value="6" selected>6 Bulan Terakhir</option>
+                  <option value="12">12 Bulan (1 Tahun) Terakhir</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" onclick="archiveOldCloudData()" class="px-4 py-2.5 rounded-xl bg-[#124E96] hover:bg-[#0D2E54] text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-xs shrink-0 cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i> Unduh Arsip &amp; Ringankan Database
+            </button>
+          </div>
+        </div>
       </section>
       </main>
     </div>
@@ -8264,7 +8333,7 @@
       else if (tabName === 'users') renderUsersGrid();
       else if (tabName === 'settings') loadSettingsForm();
       else if (tabName === 'marginproduk') initMarginProductView();
-      else if (tabName === 'backupexcel') renderExcelBackupSummary();
+      else if (tabName === 'backupexcel') { renderExcelBackupSummary(); if (typeof window.refreshDatabaseStorageStats === 'function') window.refreshDatabaseStorageStats(); }
     }
 
     function scheduleAlertBadgesUpdate() {
@@ -9516,7 +9585,8 @@ function renderDashboardCharts() {
           qtyIn: 0,
           qtyOut: deductStock,
           balanceAfter: nextStock,
-          date: nowIso
+          date: nowIso,
+          skipSave: true
         });
         return { ...item, buyPrice: buyPriceSnap, batch: med ? (med.batch || '-') : (item.batch || '-'), expiry: med ? (med.expiry || '-') : (item.expiry || '-') };
       });
@@ -9529,12 +9599,20 @@ function renderDashboardCharts() {
       };
 
       transactions.unshift(finalTrx);
-      // Simpan serentak (atomic batch) ke Firebase agar stok, kartu stok, dan riwayat transaksi tersimpan bersamaan di iOS/Android/Desktop
-      saveStateBatch({
-        [STORAGE_KEYS.INVENTORY]: inventory,
-        [STORAGE_KEYS.STOCK_CARDS]: stockCards,
-        [STORAGE_KEYS.TRANSACTIONS]: transactions
-      });
+      // Hemat kuota Firebase: simpan transaksi baru secara incremental (1 node kecil ~500 byte) + batch stok & kartu stok
+      if (typeof window.saveTransactionIncremental === 'function') {
+        window.saveTransactionIncremental(finalTrx);
+        saveStateBatch({
+          [STORAGE_KEYS.INVENTORY]: inventory,
+          [STORAGE_KEYS.STOCK_CARDS]: stockCards
+        });
+      } else {
+        saveStateBatch({
+          [STORAGE_KEYS.INVENTORY]: inventory,
+          [STORAGE_KEYS.STOCK_CARDS]: stockCards,
+          [STORAGE_KEYS.TRANSACTIONS]: transactions
+        });
+      }
       pendingCheckoutDraft = null;
 
       if (typeof window.playCashRegisterSound === 'function') {
@@ -20493,13 +20571,25 @@ Status SP akan ditutup menjadi "Diterima Lengkap" dan sisa barang tidak lagi men
               note: `Pengembalian stok karena transaksi ${trx.invoiceNo} dihapus`,
               qtyIn: retQty,
               qtyOut: 0,
-              balanceAfter: med ? Number(med.stock || 0) : null
+              balanceAfter: med ? Number(med.stock || 0) : null,
+              skipSave: true
             });
           });
 
           transactions = transactions.filter(x => x.id !== trxId);
-          saveState(STORAGE_KEYS.INVENTORY, inventory);
-          saveState(STORAGE_KEYS.TRANSACTIONS, transactions);
+          if (typeof window.deleteTransactionIncremental === 'function') {
+            window.deleteTransactionIncremental(trxId);
+            saveStateBatch({
+              [STORAGE_KEYS.INVENTORY]: inventory,
+              [STORAGE_KEYS.STOCK_CARDS]: stockCards
+            });
+          } else {
+            saveStateBatch({
+              [STORAGE_KEYS.INVENTORY]: inventory,
+              [STORAGE_KEYS.STOCK_CARDS]: stockCards,
+              [STORAGE_KEYS.TRANSACTIONS]: transactions
+            });
+          }
           refreshTransactionDependentViews();
           showToast(`Transaksi ${trx.invoiceNo} dihapus & stok dikembalikan.`, 'info');
         }
@@ -25364,7 +25454,7 @@ function printFinanceReport() {
 <!-- ==================== KONEKSI REAL-TIME FIREBASE (SIAP PAKAI) ==================== -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getDatabase, ref, set, update, remove, onDisconnect, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+  import { getDatabase, ref, set, update, remove, onDisconnect, onValue, onChildAdded, onChildChanged, onChildRemoved, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
   const DEFAULT_FIREBASE_CONFIG = {
     apiKey: "AIzaSyDlPocJ1dzkVp_T5-V35oF9RqDyLFgGdQI",
@@ -25563,13 +25653,18 @@ function printFinanceReport() {
     // Tidak akan menimpa database Firebase sebelum pembacaan awal selesai (hasInitialCloudSync === true)
     const lastCloudJsonByKey = new Map();
     const deferredBeforeInitialSync = new Map();
+    const syncedKeysReceived = new Set();
+    let legacyTransactions = Array.isArray(transactions) ? transactions.slice() : [];
+    const streamTrxMap = new Map();
+    const TRX_STREAM_PATH = CLOUD_BASE_PATH + '/_trx_stream';
+    let isFirebaseConnected = true;
 
     const safeLocalStorageSet = (k, jsonStr) => {
       try {
         localStorage.setItem(k, jsonStr);
       } catch (lsErr) {
-        // Di iOS Safari (kuota 5MB / Mode Privat), kegagalan localStorage TIDAK BOLEH menghentikan simpan ke Firebase
-        console.warn('localStorage penuh/tidak tersedia (lanjut simpan online Firebase):', k, lsErr?.name || lsErr);
+        // Di iOS Safari (kuota 5MB / Mode Privat), kegagalan localStorage TIDAK BOLEH menghentikan simpan ke IndexedDB & Firebase
+        console.warn('localStorage penuh/tidak tersedia (lanjut ke IndexedDB & Firebase):', k, lsErr?.name || lsErr);
       }
     };
 
@@ -25581,6 +25676,270 @@ function printFinanceReport() {
       }
     };
 
+    // ==================== INDEXEDDB CACHE & ANTREAN OFFLINE (TAHAN KUOTA FIREBASE HABIS & iOS) ====================
+    const IDB_NAME = 'MedikaOneOfflineDB_' + activeTenantId;
+    const IDB_VERSION = 1;
+    let _idbPromise = null;
+
+    function openOfflineIdb() {
+      if (_idbPromise) return _idbPromise;
+      _idbPromise = new Promise((resolve) => {
+        if (typeof indexedDB === 'undefined') { resolve(null); return; }
+        try {
+          const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains('kv_cache')) {
+              db.createObjectStore('kv_cache', { keyPath: 'key' });
+            }
+            if (!db.objectStoreNames.contains('offline_queue')) {
+              db.createObjectStore('offline_queue', { keyPath: 'qid' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+      return _idbPromise;
+    }
+
+    async function idbPutCache(key, value) {
+      const db = await openOfflineIdb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('kv_cache', 'readwrite');
+          tx.objectStore('kv_cache').put({ key, value, ts: Date.now() });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    async function idbGetAllCache() {
+      const db = await openOfflineIdb();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('kv_cache', 'readonly');
+          const req = tx.objectStore('kv_cache').getAll();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        } catch (_) { resolve([]); }
+      });
+    }
+
+    async function idbEnqueueWrite(entry) {
+      const db = await openOfflineIdb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('offline_queue', 'readwrite');
+          tx.objectStore('offline_queue').put(entry);
+          tx.oncomplete = () => { updateOfflineQueueBadge(); resolve(true); };
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    async function idbRemoveQueueItem(qid) {
+      const db = await openOfflineIdb();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('offline_queue', 'readwrite');
+          tx.objectStore('offline_queue').delete(qid);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+
+    async function idbGetAllQueue() {
+      const db = await openOfflineIdb();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('offline_queue', 'readonly');
+          const req = tx.objectStore('offline_queue').getAll();
+          req.onsuccess = () => {
+            const list = Array.isArray(req.result) ? req.result : [];
+            list.sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+            resolve(list);
+          };
+          req.onerror = () => resolve([]);
+        } catch (_) { resolve([]); }
+      });
+    }
+
+    async function updateOfflineQueueBadge() {
+      const list = await idbGetAllQueue();
+      const count = list.length;
+      const btn = document.getElementById('topbar-sync-queue-btn');
+      const lbl = document.getElementById('topbar-sync-queue-label');
+      const bkCnt = document.getElementById('backup-offline-queue-count');
+      if (bkCnt) bkCnt.textContent = String(count);
+      if (btn && lbl) {
+        if (count > 0) {
+          btn.classList.remove('hidden');
+          lbl.textContent = isFirebaseConnected ? `Antrean: ${count}` : `Offline (${count})`;
+        } else {
+          btn.classList.add('hidden');
+        }
+      }
+      return count;
+    }
+
+    let _isFlushingQueue = false;
+    async function flushOfflineSyncQueue(notifyUser = false) {
+      if (_isFlushingQueue) return;
+      const list = await idbGetAllQueue();
+      if (list.length === 0) {
+        await updateOfflineQueueBadge();
+        if (notifyUser && typeof showToast === 'function') {
+          showToast('Semua data sudah tersinkronisasi ke Firebase.', 'success');
+        }
+        return;
+      }
+      _isFlushingQueue = true;
+      let sent = 0;
+      let failed = 0;
+      try {
+        for (const item of list) {
+          try {
+            if (item.op === 'set') {
+              await set(ref(cloudDb, item.path), item.payload);
+            } else if (item.op === 'update') {
+              await update(ref(cloudDb, item.path), item.payload);
+            } else if (item.op === 'remove') {
+              await remove(ref(cloudDb, item.path));
+            }
+            await idbRemoveQueueItem(item.qid);
+            sent++;
+          } catch (err) {
+            failed++;
+            console.warn('Antrean offline masih tertahan (kuota/jaringan):', item.path, err?.code || err?.message || err);
+            break;
+          }
+        }
+      } finally {
+        _isFlushingQueue = false;
+        await updateOfflineQueueBadge();
+      }
+      if (notifyUser && typeof showToast === 'function') {
+        if (sent > 0 && failed === 0) {
+          showToast(`${sent} antrean data offline berhasil dikirim ke Firebase!`, 'success');
+        } else if (failed > 0) {
+          showToast(`Firebase belum dapat menerima data (${list.length - sent} antrean tetap aman tersimpan di IndexedDB).`, 'warning');
+        }
+      }
+    }
+    window.flushOfflineSyncQueueNow = flushOfflineSyncQueue;
+
+    async function cloudWriteWithOfflineFallback(op, path, payload, dedupeKey = null) {
+      const qid = dedupeKey ? ('q_' + dedupeKey) : ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+      try {
+        if (op === 'set') {
+          await set(ref(cloudDb, path), payload);
+        } else if (op === 'update') {
+          await update(ref(cloudDb, path), payload);
+        } else if (op === 'remove') {
+          await remove(ref(cloudDb, path));
+        }
+        if (dedupeKey) await idbRemoveQueueItem(qid);
+        updateOfflineQueueBadge();
+      } catch (err) {
+        console.warn('Simpan ke Firebase gagal (dialihkan aman ke antrean offline IndexedDB):', path, err?.code || err?.message || err);
+        await idbEnqueueWrite({ qid, op, path, payload, ts: Date.now() });
+      }
+    }
+
+    // Hydrate awal dari IndexedDB jika localStorage kosong/terbatas di iOS atau saat kuota cloud habis
+    (async () => {
+      try {
+        const cachedEntries = await idbGetAllCache();
+        if (cachedEntries.length > 0 && !hasInitialCloudSync) {
+          let hydrated = false;
+          cachedEntries.forEach(({ key, value }) => {
+            if (typeof value !== 'string') return;
+            if (key === '__trx_stream_cache__') {
+              try {
+                const arr = JSON.parse(value);
+                if (Array.isArray(arr)) {
+                  arr.forEach(t => { if (t && t.id) streamTrxMap.set(t.id, t); });
+                  hydrated = true;
+                }
+              } catch (_) {}
+              return;
+            }
+            if (!safeLocalStorageGet(key) && SYNCED_KEYS.includes(key)) {
+              try {
+                const parsed = JSON.parse(value);
+                applySingleKeyValue(key, parsed, value, true);
+                hydrated = true;
+              } catch (_) {}
+            }
+          });
+          if (hydrated) {
+            rebuildMergedTransactions(false);
+            if (currentUser && typeof refreshAllViews === 'function') refreshAllViews();
+          }
+        }
+        updateOfflineQueueBadge();
+      } catch (_) {}
+    })();
+
+    // ==================== MERGE TRANSAKSI INCREMENTAL (_trx_stream) + LEGACY ====================
+    function rebuildMergedTransactions(triggerUi = true) {
+      const byId = new Map();
+      if (Array.isArray(legacyTransactions)) {
+        legacyTransactions.forEach(t => {
+          if (t && t.id) byId.set(t.id, t);
+        });
+      }
+      streamTrxMap.forEach((t, id) => {
+        if (t && (t.id || id)) byId.set(t.id || id, t);
+      });
+      const merged = Array.from(byId.values()).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+      transactions = merged;
+      try {
+        const streamArr = Array.from(streamTrxMap.values());
+        idbPutCache('__trx_stream_cache__', JSON.stringify(streamArr));
+        safeLocalStorageSet(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(merged));
+      } catch (_) {}
+      if (triggerUi && currentUser && typeof window.refreshTransactionDependentViews === 'function') {
+        window.refreshTransactionDependentViews();
+      }
+    }
+
+    window.saveTransactionIncremental = function (trxObj) {
+      if (!trxObj || !trxObj.id) return;
+      streamTrxMap.set(trxObj.id, trxObj);
+      rebuildMergedTransactions(false);
+      cloudWriteWithOfflineFallback('set', TRX_STREAM_PATH + '/' + trxObj.id, trxObj, 'trx_' + trxObj.id);
+    };
+
+    window.deleteTransactionIncremental = function (trxId) {
+      if (!trxId) return;
+      const wasInStream = streamTrxMap.has(trxId);
+      if (wasInStream) {
+        streamTrxMap.delete(trxId);
+        cloudWriteWithOfflineFallback('remove', TRX_STREAM_PATH + '/' + trxId, null, 'trx_' + trxId);
+      }
+      const prevLegacyLen = legacyTransactions.length;
+      legacyTransactions = legacyTransactions.filter(t => t && t.id !== trxId);
+      if (legacyTransactions.length !== prevLegacyLen) {
+        const jsonStr = JSON.stringify(legacyTransactions);
+        lastCloudJsonByKey.set(STORAGE_KEYS.TRANSACTIONS, jsonStr);
+        pendingCloudWrites.set(STORAGE_KEYS.TRANSACTIONS, { jsonStr, ts: Date.now() });
+        idbPutCache(STORAGE_KEYS.TRANSACTIONS, jsonStr);
+        cloudWriteWithOfflineFallback('set', CLOUD_BASE_PATH + '/' + STORAGE_KEYS.TRANSACTIONS, jsonStr, 'key_' + STORAGE_KEYS.TRANSACTIONS);
+      }
+      rebuildMergedTransactions(false);
+    };
+
     const flushDeferredCloudWrites = () => {
       if (!hasInitialCloudSync || deferredBeforeInitialSync.size === 0) return;
       const batchUpdates = {};
@@ -25588,21 +25947,18 @@ function printFinanceReport() {
       deferredBeforeInitialSync.forEach((entry, k) => {
         if (!SYNCED_KEYS.includes(k)) return;
         let finalJson = entry.jsonStr;
-        // Jika key adalah transaksi, gabungkan transaksi baru lokal dengan data cloud agar tidak saling menimpa
         if (k === STORAGE_KEYS.TRANSACTIONS && Array.isArray(transactions)) {
           try {
             const localArr = JSON.parse(entry.jsonStr);
             if (Array.isArray(localArr)) {
               const seenIds = new Set(transactions.map(t => t && t.id).filter(Boolean));
-              const merged = [...transactions];
               localArr.forEach(item => {
                 if (item && item.id && !seenIds.has(item.id)) {
-                  merged.unshift(item);
+                  window.saveTransactionIncremental(item);
                   seenIds.add(item.id);
                 }
               });
-              transactions = merged;
-              finalJson = JSON.stringify(transactions);
+              return;
             }
           } catch (_) {}
         }
@@ -25612,27 +25968,27 @@ function printFinanceReport() {
       });
       deferredBeforeInitialSync.clear();
       if (Object.keys(batchUpdates).length > 0) {
-        update(ref(cloudDb, CLOUD_BASE_PATH), batchUpdates).catch(err => {
-          console.error('Gagal mengirim antrean sinkronisasi ke cloud:', err);
-        });
+        cloudWriteWithOfflineFallback('update', CLOUD_BASE_PATH, batchUpdates, 'batch_deferred');
       }
     };
 
-    // Timpa fungsi saveState secara aman (iOS-safe & Online-First):
+    // Timpa fungsi saveState secara aman (iOS-safe, Hemat Kuota, & Antrean Offline IndexedDB):
     // Tidak akan menimpa database Firebase sebelum pembacaan awal selesai (hasInitialCloudSync === true)
     const originalSaveState = window.saveState;
     window.saveState = function (key, value) {
       try {
         const jsonStr = JSON.stringify(value);
-        // 1. Simpan ke localStorage secara terisolasi (tidak memblokir Firebase jika kuota iOS penuh)
         safeLocalStorageSet(key, jsonStr);
-        // 2. Selalu simpan online secara real-time ke Firebase Realtime Database
+        if (SYNCED_KEYS.includes(key)) idbPutCache(key, jsonStr);
+
         if (!isSyncingFromCloud && hasInitialCloudSync && SYNCED_KEYS.includes(key)) {
+          if (lastCloudJsonByKey.get(key) === jsonStr) return;
+          if (key === STORAGE_KEYS.TRANSACTIONS && Array.isArray(value)) {
+            legacyTransactions = value.filter(t => t && !streamTrxMap.has(t.id));
+          }
           lastCloudJsonByKey.set(key, jsonStr);
           pendingCloudWrites.set(key, { jsonStr, ts: Date.now() });
-          set(ref(cloudDb, CLOUD_BASE_PATH + '/' + key), jsonStr).catch(err => {
-            console.error('Gagal sinkron ke cloud:', err);
-          });
+          cloudWriteWithOfflineFallback('set', CLOUD_BASE_PATH + '/' + key, jsonStr, 'key_' + key);
         } else if (!isSyncingFromCloud && !hasInitialCloudSync && SYNCED_KEYS.includes(key)) {
           deferredBeforeInitialSync.set(key, { jsonStr, ts: Date.now() });
         }
@@ -25650,7 +26006,9 @@ function printFinanceReport() {
         Object.entries(entries).forEach(([key, value]) => {
           const jsonStr = JSON.stringify(value);
           safeLocalStorageSet(key, jsonStr);
+          if (SYNCED_KEYS.includes(key)) idbPutCache(key, jsonStr);
           if (!isSyncingFromCloud && hasInitialCloudSync && SYNCED_KEYS.includes(key)) {
+            if (lastCloudJsonByKey.get(key) === jsonStr) return;
             lastCloudJsonByKey.set(key, jsonStr);
             pendingCloudWrites.set(key, { jsonStr, ts: now });
             cloudUpdates[key] = jsonStr;
@@ -25658,195 +26016,323 @@ function printFinanceReport() {
             deferredBeforeInitialSync.set(key, { jsonStr, ts: now });
           }
         });
-        if (Object.keys(cloudUpdates).length > 0) {
-          update(ref(cloudDb, CLOUD_BASE_PATH), cloudUpdates).catch(err => {
-            console.error('Gagal sinkron batch ke cloud:', err);
-          });
+        const updateKeys = Object.keys(cloudUpdates);
+        if (updateKeys.length > 0) {
+          cloudWriteWithOfflineFallback('update', CLOUD_BASE_PATH, cloudUpdates, 'batch_' + updateKeys.sort().join('_'));
         }
       } catch (e) {
         console.error('Gagal menyimpan batch state:', e);
       }
     };
 
-    // Sinkronisasi Real-Time khusus untuk ruang database apotek ini saja (Mode Aman / Non-Destruktif)
-    onValue(ref(cloudDb, CLOUD_BASE_PATH), (snapshot) => {
-      const data = snapshot.val();
-      const wasInitial = !hasInitialCloudSync;
-      hasInitialCloudSync = true;
-      if (!data) {
-        // Jangan otomatis menimpa/mengunggah data dummy saat cloud kosong;
-        // Data baru hanya akan diunggah saat pengguna benar-benar menyimpan perubahan.
-        if (wasInitial) flushDeferredCloudWrites();
+    // Terapkan 1 key dari cloud ke state aplikasi tanpa mengunduh ulang 15 key lainnya
+    function applySingleKeyValue(key, parsed, rawStr, silent = false) {
+      if (key === STORAGE_KEYS.SETTINGS) {
+        if (parsed && typeof parsed === 'object') {
+          settings = {
+            ...getDefaultSettings(),
+            ...parsed,
+            theme: { ...getDefaultTheme(), ...(parsed.theme || {}) },
+            receiptConfig: { ...getDefaultReceiptConfig(), ...(parsed.receiptConfig || {}) }
+          };
+          if (!silent) applyBranding();
+        }
+      } else if (key === STORAGE_KEYS.USERS) {
+        if (Array.isArray(parsed)) users = parsed;
+      } else if (key === STORAGE_KEYS.INVENTORY) {
+        if (Array.isArray(parsed)) inventory = parsed;
+      } else if (key === STORAGE_KEYS.MASTER_ITEMS) {
+        if (Array.isArray(parsed)) {
+          masterItems = parsed;
+          if (typeof invalidateMasterItemLookupCache === 'function') invalidateMasterItemLookupCache();
+        }
+      } else if (key === STORAGE_KEYS.ORDERS) {
+        if (Array.isArray(parsed)) purchaseOrders = parsed;
+      } else if (key === STORAGE_KEYS.RECEIPTS) {
+        if (Array.isArray(parsed)) goodsReceipts = parsed;
+      } else if (key === STORAGE_KEYS.TRANSACTIONS) {
+        if (Array.isArray(parsed)) {
+          legacyTransactions = parsed;
+          rebuildMergedTransactions(false);
+        }
+      } else if (key === STORAGE_KEYS.SUPPLIERS) {
+        if (Array.isArray(parsed)) suppliers = parsed;
+      } else if (key === STORAGE_KEYS.STOCK_CARDS) {
+        if (parsed && typeof parsed === 'object') stockCards = parsed;
+      } else if (key === STORAGE_KEYS.LOANS) {
+        if (Array.isArray(parsed)) pharmacyLoans = parsed;
+      } else if (key === STORAGE_KEYS.RETURNS) {
+        if (Array.isArray(parsed)) returnsList = parsed;
+      } else if (key === STORAGE_KEYS.PAYABLES) {
+        if (Array.isArray(parsed)) payablesList = parsed;
+      } else if (key === STORAGE_KEYS.OPEX) {
+        if (Array.isArray(parsed)) operatingExpenses = parsed;
+      } else if (key === STORAGE_KEYS.OPEX_RECURRING) {
+        if (Array.isArray(parsed)) recurringOpex = parsed;
+      } else if (key === STORAGE_KEYS.CASHIER_CLOSINGS) {
+        if (Array.isArray(parsed)) cashierClosings = parsed;
+      } else if (key === STORAGE_KEYS.OPNAME_AGENDAS) {
+        if (Array.isArray(parsed)) opnameAgendas = parsed;
+      }
+      if (!silent) {
+        safeLocalStorageSet(key, rawStr);
+        idbPutCache(key, rawStr);
+      }
+    }
+
+    let _uiRefreshDebounce = null;
+    function scheduleCloudUiRefresh(changedKey) {
+      if (!currentUser) return;
+      if (changedKey === STORAGE_KEYS.TRANSACTIONS || changedKey === STORAGE_KEYS.OPEX) {
+        if (typeof window.refreshTransactionDependentViews === 'function') {
+          window.refreshTransactionDependentViews();
+        }
+        return;
+      }
+      if (changedKey === STORAGE_KEYS.CASHIER_CLOSINGS && currentTab === 'shift') {
+        initCashierClosingSection();
+        return;
+      }
+      clearTimeout(_uiRefreshDebounce);
+      _uiRefreshDebounce = setTimeout(() => {
+        if (!currentUser) return;
+        if (typeof refreshAllViews === 'function') refreshAllViews();
+        if (typeof refreshActiveReceivingRowsFromMaster === 'function') refreshActiveReceivingRowsFromMaster();
+      }, 120);
+    }
+
+    function markKeyInitiallySynced(key) {
+      syncedKeysReceived.add(key);
+      if (!hasInitialCloudSync && syncedKeysReceived.size >= SYNCED_KEYS.length) {
+        hasInitialCloudSync = true;
+        flushDeferredCloudWrites();
+        flushOfflineSyncQueue(false);
+      }
+    }
+
+    // Fallback aman: jika beberapa node belum ada/lambat, aktifkan sinkronisasi setelah 5 detik
+    setTimeout(() => {
+      if (!hasInitialCloudSync) {
+        hasInitialCloudSync = true;
+        flushDeferredCloudWrites();
+        flushOfflineSyncQueue(false);
+      }
+    }, 5000);
+
+    // ==================== LISTENER PER-KEY (HEMAT KUOTA HINGGA 95%!) ====================
+    // Tidak lagi mendengarkan root CLOUD_BASE_PATH, sehingga heartbeat _active_sessions
+    // atau perubahan 1 modul TIDAK pernah mengunduh ulang seluruh database!
+    SYNCED_KEYS.forEach((key) => {
+      onValue(ref(cloudDb, CLOUD_BASE_PATH + '/' + key), (snapshot) => {
+        const raw = snapshot.val();
+        if (typeof raw !== 'string') {
+          markKeyInitiallySynced(key);
+          return;
+        }
+        const pending = pendingCloudWrites.get(key);
+        if (pending) {
+          if (raw === pending.jsonStr) {
+            pendingCloudWrites.delete(key);
+            lastCloudJsonByKey.set(key, raw);
+            markKeyInitiallySynced(key);
+            return;
+          }
+          if (Date.now() - pending.ts < 8000) {
+            markKeyInitiallySynced(key);
+            return;
+          }
+          pendingCloudWrites.delete(key);
+        }
+        const prevKnown = lastCloudJsonByKey.has(key) ? lastCloudJsonByKey.get(key) : safeLocalStorageGet(key);
+        if (prevKnown === raw) {
+          lastCloudJsonByKey.set(key, raw);
+          markKeyInitiallySynced(key);
+          return;
+        }
+        lastCloudJsonByKey.set(key, raw);
+        isSyncingFromCloud = true;
+        window.__isSyncingFromCloud = true;
+        try {
+          const parsed = JSON.parse(raw);
+          applySingleKeyValue(key, parsed, raw, false);
+          scheduleCloudUiRefresh(key);
+        } catch (err) {
+          console.error('Gagal membaca data cloud untuk', key, err);
+        } finally {
+          isSyncingFromCloud = false;
+          window.__isSyncingFromCloud = false;
+        }
+        markKeyInitiallySynced(key);
+      }, (err) => {
+        console.warn('Koneksi listener cloud terganggu untuk', key, err?.code || err);
+        markKeyInitiallySynced(key);
+      });
+    });
+
+    // ==================== LISTENER INCREMENTAL TRANSAKSI (_trx_stream) ====================
+    const trxStreamRef = ref(cloudDb, TRX_STREAM_PATH);
+    let _trxStreamUiTimer = null;
+    const scheduleTrxStreamMerge = () => {
+      clearTimeout(_trxStreamUiTimer);
+      _trxStreamUiTimer = setTimeout(() => {
+        rebuildMergedTransactions(true);
+      }, 80);
+    };
+
+    onChildAdded(trxStreamRef, (snap) => {
+      const val = snap.val();
+      if (!val || typeof val !== 'object') return;
+      const id = val.id || snap.key;
+      if (!id) return;
+      const existing = streamTrxMap.get(id);
+      if (existing && JSON.stringify(existing) === JSON.stringify(val)) return;
+      streamTrxMap.set(id, { ...val, id });
+      scheduleTrxStreamMerge();
+    });
+
+    onChildChanged(trxStreamRef, (snap) => {
+      const val = snap.val();
+      if (!val || typeof val !== 'object') return;
+      const id = val.id || snap.key;
+      if (!id) return;
+      streamTrxMap.set(id, { ...val, id });
+      scheduleTrxStreamMerge();
+    });
+
+    onChildRemoved(trxStreamRef, (snap) => {
+      const id = snap.key;
+      if (id && streamTrxMap.has(id)) {
+        streamTrxMap.delete(id);
+        scheduleTrxStreamMerge();
+      }
+    });
+
+    // Pantau status koneksi Firebase & jaringan untuk auto-flush antrean offline IndexedDB
+    onValue(ref(cloudDb, '.info/connected'), (snap) => {
+      isFirebaseConnected = Boolean(snap.val());
+      updateOfflineQueueBadge();
+      if (isFirebaseConnected) {
+        flushOfflineSyncQueue(false);
+      }
+    });
+    window.addEventListener('online', () => {
+      flushOfflineSyncQueue(false);
+    });
+    setInterval(() => {
+      if (navigator.onLine) flushOfflineSyncQueue(false);
+    }, 30000);
+
+    // ==================== STATISTIK UKURAN DATABASE & ARSIP DATA LAMA ====================
+    function formatByteSize(bytes) {
+      const b = Number(bytes || 0);
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+      return (b / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    window.refreshDatabaseStorageStats = function () {
+      const byteLen = (obj) => {
+        try { return new Blob([JSON.stringify(obj || [])]).size; } catch (_) { return 0; }
+      };
+      const trxBytes = byteLen(transactions);
+      const scBytes = byteLen(stockCards);
+      const invBytes = byteLen(inventory) + byteLen(masterItems);
+      const otherBytes = byteLen(purchaseOrders) + byteLen(goodsReceipts) + byteLen(suppliers) +
+        byteLen(pharmacyLoans) + byteLen(returnsList) + byteLen(payablesList) +
+        byteLen(operatingExpenses) + byteLen(cashierClosings) + byteLen(opnameAgendas);
+      const totalBytes = trxBytes + scBytes + invBytes + otherBytes;
+
+      const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+      setTxt('db-stat-total-size', formatByteSize(totalBytes));
+      setTxt('db-stat-trx-size', `${formatByteSize(trxBytes)} (${transactions.length} trx)`);
+      const scCount = Object.values(stockCards || {}).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
+      setTxt('db-stat-sc-size', `${formatByteSize(scBytes)} (${scCount} mutasi)`);
+      setTxt('db-stat-inv-size', `${formatByteSize(invBytes)} (${inventory.length} stok)`);
+      updateOfflineQueueBadge();
+    };
+
+    window.archiveOldCloudData = function () {
+      const months = Math.max(1, Number(document.getElementById('archive-months-select')?.value || 6));
+      const cutoff = new Date();
+      cutoff.setMonth(cutoff.getMonth() - months);
+      const cutoffMs = cutoff.getTime();
+      const cutoffLabel = cutoff.toISOString().slice(0, 10);
+
+      const oldTrx = transactions.filter(t => t && t.date && new Date(t.date).getTime() < cutoffMs);
+      const oldScByKey = {};
+      let oldScCount = 0;
+      Object.entries(stockCards || {}).forEach(([k, arr]) => {
+        if (!Array.isArray(arr)) return;
+        const oldEntries = arr.filter(e => e && e.date && new Date(e.date).getTime() < cutoffMs);
+        if (oldEntries.length > 0) {
+          oldScByKey[k] = oldEntries;
+          oldScCount += oldEntries.length;
+        }
+      });
+
+      if (oldTrx.length === 0 && oldScCount === 0) {
+        showToast(`Tidak ada transaksi atau kartu stok lebih lama dari ${months} bulan (sebelum ${cutoffLabel}).`, 'info');
         return;
       }
 
-      let adaPerubahan = false;
-      isSyncingFromCloud = true;
-      window.__isSyncingFromCloud = true;
-      try {
-        const parseSafe = (k) => {
-          if (typeof data[k] !== 'string') return null;
-          const pending = pendingCloudWrites.get(k);
-          if (pending) {
-            if (data[k] === pending.jsonStr) {
-              pendingCloudWrites.delete(k);
-              lastCloudJsonByKey.set(k, data[k]);
-              return null;
-            }
-            if (Date.now() - pending.ts < 8000) {
-              return null;
-            }
-            pendingCloudWrites.delete(k);
-          }
-          const prevKnown = lastCloudJsonByKey.has(k) ? lastCloudJsonByKey.get(k) : safeLocalStorageGet(k);
-          if (prevKnown === data[k]) return null;
-          lastCloudJsonByKey.set(k, data[k]);
-          adaPerubahan = true;
-          safeLocalStorageSet(k, data[k]);
-          return JSON.parse(data[k]);
-        };
+      showConfirmModal(
+        'Arsipkan & Ringankan Database Cloud',
+        `Ditemukan ${oldTrx.length} transaksi & ${oldScCount} mutasi kartu stok sebelum ${cutoffLabel}.
 
-        // Gabungkan settings secara non-destruktif agar field fitur baru tetap terisi default tanpa menghapus data lama
-        const vSettings = parseSafe(STORAGE_KEYS.SETTINGS);
-        if (vSettings && typeof vSettings === 'object') {
-          settings = {
-            ...getDefaultSettings(),
-            ...vSettings,
-            theme: { ...getDefaultTheme(), ...(vSettings.theme || {}) },
-            receiptConfig: { ...getDefaultReceiptConfig(), ...(vSettings.receiptConfig || {}) }
+1. File arsip JSON akan diunduh otomatis ke perangkat Anda.
+2. Data lama tersebut lalu dibersihkan dari database cloud aktif agar hemat kuota Firebase.
+
+Lanjutkan proses pengarsipan?`,
+        () => {
+          const archivePayload = {
+            app: 'MedikaOne',
+            tenantId: activeTenantId,
+            archivedAt: new Date().toISOString(),
+            cutoffDate: cutoffLabel,
+            monthsKept: months,
+            transactionsCount: oldTrx.length,
+            stockCardMutationsCount: oldScCount,
+            transactions: oldTrx,
+            stockCards: oldScByKey
           };
-        }
-        const vUsers = parseSafe(STORAGE_KEYS.USERS); if (Array.isArray(vUsers)) users = vUsers;
-        const vInv = parseSafe(STORAGE_KEYS.INVENTORY); if (Array.isArray(vInv)) inventory = vInv;
-        const vMaster = parseSafe(STORAGE_KEYS.MASTER_ITEMS); if (Array.isArray(vMaster)) masterItems = vMaster;
-        const vOrders = parseSafe(STORAGE_KEYS.ORDERS); if (Array.isArray(vOrders)) purchaseOrders = vOrders;
-        const vReceipts = parseSafe(STORAGE_KEYS.RECEIPTS); if (Array.isArray(vReceipts)) goodsReceipts = vReceipts;
-        const vTrx = parseSafe(STORAGE_KEYS.TRANSACTIONS); if (Array.isArray(vTrx)) transactions = vTrx;
-        const vSup = parseSafe(STORAGE_KEYS.SUPPLIERS); if (Array.isArray(vSup)) suppliers = vSup;
-        const vSc = parseSafe(STORAGE_KEYS.STOCK_CARDS); if (vSc) stockCards = vSc;
-        const vLoans = parseSafe(STORAGE_KEYS.LOANS); if (Array.isArray(vLoans)) pharmacyLoans = vLoans;
-        const vRet = parseSafe(STORAGE_KEYS.RETURNS); if (Array.isArray(vRet)) returnsList = vRet;
-        const vPay = parseSafe(STORAGE_KEYS.PAYABLES); if (Array.isArray(vPay)) payablesList = vPay;
-        const vOpex = parseSafe(STORAGE_KEYS.OPEX); if (Array.isArray(vOpex)) operatingExpenses = vOpex;
-        const vRecOpex = parseSafe(STORAGE_KEYS.OPEX_RECURRING); if (Array.isArray(vRecOpex)) recurringOpex = vRecOpex;
-        const vClose = parseSafe(STORAGE_KEYS.CASHIER_CLOSINGS); if (Array.isArray(vClose)) cashierClosings = vClose;
-        const vOpname = parseSafe(STORAGE_KEYS.OPNAME_AGENDAS); if (Array.isArray(vOpname)) opnameAgendas = vOpname;
+          const blob = new Blob([JSON.stringify(archivePayload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `MedikaOne-Arsip-Sebelum-${cutoffLabel}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
 
-        if (adaPerubahan) {
-          if (typeof invalidateMasterItemLookupCache === 'function') invalidateMasterItemLookupCache();
-          applyBranding();
-          if (currentUser) {
-            refreshAllViews();
-            if (typeof refreshActiveReceivingRowsFromMaster === 'function') refreshActiveReceivingRowsFromMaster();
-          }
-        }
-      } catch (e) {
-        console.error('Gagal membaca data cloud:', e);
-      } finally {
-        isSyncingFromCloud = false;
-        window.__isSyncingFromCloud = false;
-      }
-      if (wasInitial) flushDeferredCloudWrites();
-    });
+          const oldTrxIds = new Set(oldTrx.map(t => t.id));
+          oldTrxIds.forEach(id => {
+            if (streamTrxMap.has(id)) {
+              streamTrxMap.delete(id);
+              cloudWriteWithOfflineFallback('remove', TRX_STREAM_PATH + '/' + id, null, 'trx_' + id);
+            }
+          });
+          legacyTransactions = legacyTransactions.filter(t => !t || !oldTrxIds.has(t.id));
+          transactions = transactions.filter(t => !t || !oldTrxIds.has(t.id));
 
-    // Listener khusus Real-Time untuk Input Pendapatan Karyawan (Manajemen Shift)
-    onValue(ref(cloudDb, CLOUD_BASE_PATH + '/' + STORAGE_KEYS.CASHIER_CLOSINGS), (snap) => {
-      const raw = snap.val();
-      if (typeof raw !== 'string') return;
-      const pending = pendingCloudWrites.get(STORAGE_KEYS.CASHIER_CLOSINGS);
-      if (pending) {
-        if (raw === pending.jsonStr) {
-          pendingCloudWrites.delete(STORAGE_KEYS.CASHIER_CLOSINGS);
-          return;
-        }
-        if (Date.now() - pending.ts < 8000) return;
-        pendingCloudWrites.delete(STORAGE_KEYS.CASHIER_CLOSINGS);
-      }
-      if (localStorage.getItem(STORAGE_KEYS.CASHIER_CLOSINGS) === raw) return;
-      isSyncingFromCloud = true;
-      window.__isSyncingFromCloud = true;
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          cashierClosings = parsed;
-          localStorage.setItem(STORAGE_KEYS.CASHIER_CLOSINGS, raw);
-          if (currentUser && currentTab === 'shift') {
-            initCashierClosingSection();
-          }
-        }
-      } catch (err) {
-        console.error('Gagal sinkron real-time pendapatan shift:', err);
-      } finally {
-        isSyncingFromCloud = false;
-        window.__isSyncingFromCloud = false;
-      }
-    });
+          const nextStockCards = {};
+          Object.entries(stockCards || {}).forEach(([k, arr]) => {
+            if (!Array.isArray(arr)) return;
+            const kept = arr.filter(e => !e || !e.date || new Date(e.date).getTime() >= cutoffMs);
+            if (kept.length > 0) nextStockCards[k] = kept;
+          });
+          stockCards = nextStockCards;
 
-    // Listener khusus Real-Time untuk Riwayat Transaksi Penjualan
-    onValue(ref(cloudDb, CLOUD_BASE_PATH + '/' + STORAGE_KEYS.TRANSACTIONS), (snap) => {
-      const raw = snap.val();
-      if (typeof raw !== 'string') return;
-      const pending = pendingCloudWrites.get(STORAGE_KEYS.TRANSACTIONS);
-      if (pending) {
-        if (raw === pending.jsonStr) {
-          pendingCloudWrites.delete(STORAGE_KEYS.TRANSACTIONS);
-          return;
+          saveStateBatch({
+            [STORAGE_KEYS.TRANSACTIONS]: legacyTransactions,
+            [STORAGE_KEYS.STOCK_CARDS]: stockCards
+          });
+          rebuildMergedTransactions(true);
+          window.refreshDatabaseStorageStats();
+          showToast(`Arsip diunduh! ${oldTrx.length} transaksi & ${oldScCount} mutasi lama berhasil diringankan dari cloud.`, 'success');
         }
-        if (Date.now() - pending.ts < 8000) return;
-        pendingCloudWrites.delete(STORAGE_KEYS.TRANSACTIONS);
-      }
-      if (localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) === raw) return;
-      isSyncingFromCloud = true;
-      window.__isSyncingFromCloud = true;
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          transactions = parsed;
-          localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, raw);
-          if (currentUser && typeof window.refreshTransactionDependentViews === 'function') {
-            window.refreshTransactionDependentViews();
-          }
-        }
-      } catch (err) {
-        console.error('Gagal sinkron real-time riwayat transaksi:', err);
-      } finally {
-        isSyncingFromCloud = false;
-        window.__isSyncingFromCloud = false;
-      }
-    });
-
-    // Listener khusus Real-Time untuk Biaya Operasional (memengaruhi Riwayat Transaksi Per Akun & Keuangan)
-    onValue(ref(cloudDb, CLOUD_BASE_PATH + '/' + STORAGE_KEYS.OPEX), (snap) => {
-      const raw = snap.val();
-      if (typeof raw !== 'string') return;
-      const pending = pendingCloudWrites.get(STORAGE_KEYS.OPEX);
-      if (pending) {
-        if (raw === pending.jsonStr) {
-          pendingCloudWrites.delete(STORAGE_KEYS.OPEX);
-          return;
-        }
-        if (Date.now() - pending.ts < 8000) return;
-        pendingCloudWrites.delete(STORAGE_KEYS.OPEX);
-      }
-      if (localStorage.getItem(STORAGE_KEYS.OPEX) === raw) return;
-      isSyncingFromCloud = true;
-      window.__isSyncingFromCloud = true;
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          operatingExpenses = parsed;
-          localStorage.setItem(STORAGE_KEYS.OPEX, raw);
-          if (currentUser && typeof window.refreshTransactionDependentViews === 'function') {
-            window.refreshTransactionDependentViews();
-          }
-        }
-      } catch (err) {
-        console.error('Gagal sinkron real-time biaya operasional:', err);
-      } finally {
-        isSyncingFromCloud = false;
-        window.__isSyncingFromCloud = false;
-      }
-    });
+      );
+    };
 
     // Sinkronisasi Real-Time antar Tab pada browser yang sama
     window.addEventListener('storage', (ev) => {
@@ -25970,7 +26456,7 @@ function printFinanceReport() {
         if (_activeSessionHeartbeat) clearInterval(_activeSessionHeartbeat);
         const sessionLoginAt = now;
         _activeSessionHeartbeat = setInterval(() => {
-          if (!currentUser) return;
+          if (!currentUser || document.visibilityState === 'hidden') return;
           const liveEnv = detectClientEnvironment();
           const livePayload = {
             sessionId: sid,
@@ -25989,7 +26475,7 @@ function printFinanceReport() {
             onDisconnect(sessionRef).remove().catch(() => {});
             set(sessionRef, livePayload).catch(() => {});
           } catch (e) {}
-        }, 45000);
+        }, 120000);
       }
     };
 
